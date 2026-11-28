@@ -3,6 +3,7 @@ import {test} from 'node:test'
 import {readdir, readFile} from 'node:fs/promises'
 import {join} from 'node:path'
 import {optimize} from 'svgo'
+import config from '../docusaurus.config.js'
 
 const diagramsDir = new URL('../static/img/diagrams/', import.meta.url)
 const mdxImgPath = new URL('../src/theme/MDXComponents/Img/index.js', import.meta.url)
@@ -52,4 +53,36 @@ test('MDXImg registry matches static/img/diagrams/*.svg bidirectionally', async 
 
   assert.deepEqual([...imports.keys()].sort(), fileSlugs, 'Imported diagram SVGs must match static/img/diagrams/*.svg')
   assert.deepEqual([...registered.keys()].sort(), fileSlugs, 'DIAGRAMS registry keys must match static/img/diagrams/*.svg')
+})
+
+test('beforeDefaultRemarkPlugins preserves existing diagram URLs for MDXImg', () => {
+  const plugins = config.presets?.[0]?.[1]?.docs?.beforeDefaultRemarkPlugins
+  assert.ok(Array.isArray(plugins) && plugins.length > 0, 'Expected docs.beforeDefaultRemarkPlugins to be a non-empty array.')
+
+  const runPlugins = tree => {
+    for (const entry of plugins) {
+      const plugin = Array.isArray(entry) ? entry[0] : entry
+      const options = Array.isArray(entry) ? entry[1] : undefined
+      plugin(options)(tree)
+    }
+    return tree
+  }
+
+  const existingTree = runPlugins({
+    type: 'root',
+    children: [{type: 'paragraph', children: [{type: 'image', url: '/img/diagrams/concepts-wire-formats.svg'}]}]
+  })
+  assert.equal(existingTree.children[0].children[0].url, 'pathname:///img/diagrams/concepts-wire-formats.svg')
+
+  const missingTree = runPlugins({
+    type: 'root',
+    children: [{type: 'image', url: '/img/diagrams/missing-diagram.svg'}]
+  })
+  assert.equal(missingTree.children[0].url, '/img/diagrams/missing-diagram.svg')
+
+  const otherTree = runPlugins({
+    type: 'root',
+    children: [{type: 'image', url: '/img/favicon.svg'}]
+  })
+  assert.equal(otherTree.children[0].url, '/img/favicon.svg')
 })

@@ -1,4 +1,23 @@
+import {existsSync} from 'node:fs'
+import {dirname, resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {themes} from 'prism-react-renderer'
+
+const siteDir = dirname(fileURLToPath(import.meta.url))
+
+function preserveDiagramUrls() {
+  return tree => {
+    const walk = node => {
+      if (node && node.type === 'image' && typeof node.url === 'string' && /^\/img\/diagrams\/[a-z0-9-]+\.svg$/.test(node.url)) {
+        if (existsSync(resolve(siteDir, 'static', node.url.slice(1)))) {
+          node.url = `pathname://${node.url}`
+        }
+      }
+      if (Array.isArray(node?.children)) node.children.forEach(walk)
+    }
+    walk(tree)
+  }
+}
 
 const repository = process.env.GITHUB_REPOSITORY?.split('/')
 const owner = repository?.[0] || 'rizukirr'
@@ -36,7 +55,8 @@ export default {
     docs: {
       sidebarPath: './sidebars.js',
       exclude: ['**/plans/**', '**/specs/**', '**/notes/**', '**/reviews/**', '**/verifications/**'],
-      editUrl: 'https://github.com/rizukirr/freyja/edit/main/'
+      editUrl: 'https://github.com/rizukirr/freyja/edit/main/',
+      beforeDefaultRemarkPlugins: [preserveDiagramUrls]
     },
     blog: {
       blogTitle: 'Freyja field notes',
