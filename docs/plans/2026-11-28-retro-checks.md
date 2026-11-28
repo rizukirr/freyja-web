@@ -16,7 +16,7 @@
 **Files:**
 - Create: `test/low-level-calls.test.mjs`
 
-- [ ] Step 1: Create `test/low-level-calls.test.mjs`:
+- [x] Step 1: Create `test/low-level-calls.test.mjs`:
 
 ```js
 import assert from 'node:assert/strict'
@@ -73,6 +73,6 @@ test('docs lead with Agent outside the low-level pages', async () => {
 })
 ```
 
-- [ ] Step 2: Run `npm test`.
-- [ ] Step 3: Run `printf 'client.generate(&request)\n' >> docs/getting-started.md`, then `npm test`, which must exit non-zero, then `git checkout -- docs/getting-started.md` to restore the file.
-- [ ] Step 4: Commit `test/low-level-calls.test.mjs` alone as "Test that the docs lead with Agent outside the low-level pages".
+- [x] Step 2: Run `npm test`.
+- [x] Step 3: Run `printf 'client.generate(&request)\n' >> docs/getting-started.md`, then `npm test`, which must exit non-zero, then `git checkout -- docs/getting-started.md` to restore the file.
+- [x] Step 4: Commit `test/low-level-calls.test.mjs` alone as "Test that the docs lead with Agent outside the low-level pages".
