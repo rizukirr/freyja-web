@@ -117,6 +117,14 @@ for _ in 0..5 {
 
 Each round sends the request, runs every tool call the model asked for, and appends the assistant turn plus the results before sending again. The bound on rounds is not optional, since a model that keeps asking for tools would otherwise loop forever. `examples/tool_loop.rs` in the repository is the full version. `Agent` runs this loop for you, with guards, hooks and a token budget.
 
+### One result per call
+
+Each `Message::tool_result` answers exactly one call id. When the model requests three tools in one turn, you send three result messages. The loop over `tool_calls()` already does this.
+
+### Parallel calls arrive together
+
+A model may ask for several tools at once. `tool_calls()` yields all of them. Run them concurrently if they are independent, but send every result back before the next request. A call left unanswered is an error on most providers.
+
 ## Where to go next
 
 - [Building an agent](building-an-agent.md) for the loop without writing it yourself

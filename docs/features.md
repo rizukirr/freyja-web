@@ -22,7 +22,7 @@ What Freyja does today, and what it does not. The second list matters as much as
 | Token accounting | Yes, normalized across providers |
 | Streaming | Yes, on every dialect, see [Streaming](reference/streaming.md) |
 
-Streaming delivers the same answer incrementally, and a drained stream converts back into the same `GenerateResponse`, so `Agent::send_streaming` runs the same loop as `send`. Tool-call arguments and reasoning blobs are assembled for you and surface only once complete, so nothing stitches partial JSON.
+Streaming delivers the same answer incrementally, and a drained stream converts back into the same `GenerateResponse`, so `Conversation::send_streaming` runs the same loop as `send`. Tool-call arguments and reasoning blobs are assembled for you and surface only once complete, so nothing stitches partial JSON.
 
 ### Building agents
 
