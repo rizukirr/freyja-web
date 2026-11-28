@@ -5,10 +5,11 @@ import {join} from 'node:path'
 import {optimize} from 'svgo'
 
 const diagramsDir = new URL('../static/img/diagrams/', import.meta.url)
+const mdxImgPath = new URL('../src/theme/MDXComponents/Img/index.js', import.meta.url)
 
 test('all diagram SVGs are well-formed, tokenized, responsive, and free of colliding IDs', async () => {
   const entries = (await readdir(diagramsDir)).filter(name => name.endsWith('.svg')).sort()
-  assert.ok(entries.length >= 4, 'Expected diagram SVG files to exist.')
+  assert.ok(entries.length >= 14, 'Expected at least 14 diagram SVG files to exist.')
   for (const name of entries) {
     const content = await readFile(join(diagramsDir.pathname, name), 'utf8')
     assert.match(content, /^<svg\b[^>]*xmlns="http:\/\/www\.w3\.org\/2000\/svg"/, `${name}: missing svg root or xmlns`)
@@ -24,4 +25,31 @@ test('all diagram SVGs are well-formed, tokenized, responsive, and free of colli
     }
     optimize(content, {path: name})
   }
+})
+
+test('MDXImg registry matches static/img/diagrams/*.svg bidirectionally', async () => {
+  const fileSlugs = (await readdir(diagramsDir))
+    .filter(name => name.endsWith('.svg'))
+    .map(name => name.replace(/\.svg$/, ''))
+    .sort()
+  assert.ok(fileSlugs.length >= 14, `Expected at least 14 diagram SVGs, found ${fileSlugs.length}.`)
+
+  const source = await readFile(mdxImgPath, 'utf8')
+  const imports = new Map()
+  for (const [, component, slug] of source.matchAll(/^import\s+([A-Za-z0-9]+)\s+from\s+'@site\/static\/img\/diagrams\/([a-z0-9-]+)\.svg'$/gm)) {
+    assert.ok(!imports.has(slug), `Duplicate diagram import for ${slug}`)
+    imports.set(slug, component)
+  }
+
+  const registryMatch = source.match(/const DIAGRAMS = \{([\s\S]*?)\}/)
+  assert.ok(registryMatch, 'MDXImg must declare a DIAGRAMS lookup object.')
+  const registered = new Map()
+  for (const [, slug, component] of registryMatch[1].matchAll(/'([a-z0-9-]+)':\s*([A-Za-z0-9]+)/g)) {
+    assert.ok(!registered.has(slug), `Duplicate DIAGRAMS entry for ${slug}`)
+    assert.equal(imports.get(slug), component, `DIAGRAMS['${slug}'] must map to the imported component for ${slug}.svg`)
+    registered.set(slug, component)
+  }
+
+  assert.deepEqual([...imports.keys()].sort(), fileSlugs, 'Imported diagram SVGs must match static/img/diagrams/*.svg')
+  assert.deepEqual([...registered.keys()].sort(), fileSlugs, 'DIAGRAMS registry keys must match static/img/diagrams/*.svg')
 })
