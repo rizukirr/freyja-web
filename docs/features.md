@@ -16,13 +16,13 @@ What Freyja does today, and what it does not. The second list matters as much as
 | Reasoning effort | Yes, on every dialect; a level a vendor lacks is that vendor's rejection |
 | Asking before sending | `Client::check`, no network call and no key used |
 | Structured output | JSON schema, and free JSON where the provider offers it |
-| Typed responses | `generate_as::<T>()` deserializes for you |
+| Typed responses | `generate_as::<T>()` deserializes for you, see [Typed output](calling-the-model-directly.md#typed-output) |
 | Strict-mode schemas | `strict_schema()` rewrites a schema into the subset OpenAI accepts |
 | Vendor-only fields | `extra_for()`, scoped to a dialect so the request stays portable |
 | Token accounting | Yes, normalized across providers |
 | Streaming | Yes, on every dialect, see [Streaming](reference/streaming.md) |
 
-Streaming delivers the same answer incrementally, and a drained stream converts back into the same `GenerateResponse`, so a tool loop written against `generate` keeps working. Tool-call arguments and reasoning blobs are assembled for you and surface only once complete, so nothing stitches partial JSON.
+Streaming delivers the same answer incrementally, and a drained stream converts back into the same `GenerateResponse`, so `Agent::send_streaming` runs the same loop as `send`. Tool-call arguments and reasoning blobs are assembled for you and surface only once complete, so nothing stitches partial JSON.
 
 ### Building agents
 

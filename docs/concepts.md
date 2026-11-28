@@ -98,17 +98,15 @@ That is the whole rule. You do not need to know what is inside.
 //    `from_env` returns an error naming the key variable when it is unset.
 let client = Client::from_env(EndpointPreset::Anthropic)?;
 
-// 2. Describe what you want, in neutral terms.
-let request = GenerateRequest::new()
-    .message(Message::text(Role::User, "What is 20 + 22?"))
-    .tools([add_tool]);
+// 2. Hand it to an agent, with the tools it may use.
+let agent = Agent::new(client).tool(add).max_turns(5);
 
-// 3. Send it. Freyja converts, posts, and converts back.
-let response = client.generate(&request).await?;
+// 3. Ask. The agent builds the neutral request, sends it, runs the tools
+//    the model asks for and sends the results back.
+let run = agent.ask("What is 20 + 22?").await?;
 
-// 4. Read a neutral response, whatever vendor produced it.
-if response.has_tool_calls() { /* ... */ }
-println!("{}", response.output_text());
+// 4. Read the answer, whatever vendor produced it.
+println!("{}", run.answer);
 ```
 
-Next: [Building an agent](building-an-agent.md) turns step 4 into a loop.
+Under the agent is the neutral request and response, and [Calling the model directly](calling-the-model-directly.md) shows them. Next: [Building an agent](building-an-agent.md) explains the loop the agent runs.
