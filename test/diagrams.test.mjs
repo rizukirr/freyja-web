@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {test} from 'node:test'
 import {readdir, readFile} from 'node:fs/promises'
 import {join} from 'node:path'
+import {optimize} from 'svgo'
 
 const diagramsDir = new URL('../static/img/diagrams/', import.meta.url)
 
@@ -18,5 +19,9 @@ test('all diagram SVGs are well-formed, tokenized, responsive, and free of colli
     assert.doesNotMatch(content, /<script\b/i, `${name}: must not contain script elements`)
     assert.match(content, /var\(--color-/, `${name}: must use site CSS color tokens`)
     assert.match(content, /var\(--color-[a-z0-9-]+,\s*#[0-9a-fA-F]{6}\)/, `${name}: color tokens must include hex fallbacks`)
+    for (const [, body] of content.matchAll(/<!--([\s\S]*?)-->/g)) {
+      assert.doesNotMatch(body, /--/, `${name}: XML comment must not contain "--"`)
+    }
+    optimize(content, {path: name})
   }
 })

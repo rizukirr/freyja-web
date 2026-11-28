@@ -16,7 +16,7 @@
   <text x="196" y="131" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="500" fill="var(--color-ink, #202722)">"does this deployment allow labels?"</text>
   <text x="196" y="155" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-muted, #59645d)">changes monthly &#183; operator tells Freyja via EndpointConfig</text>
 
-  <!-- Layer 3: WIRE FORMAT (highlighted with --color-accent) -->
+  <!-- Layer 3: WIRE FORMAT (highlighted with accent color) -->
   <rect x="24" y="190" width="712" height="74" rx="6" fill="var(--color-paper-3, #e6e9df)" stroke="var(--color-accent, #245b45)" stroke-width="1.75"/>
   <text x="44" y="231" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" letter-spacing="0.08em" fill="var(--color-accent, #245b45)">WIRE FORMAT</text>
   <line x1="176" y1="204" x2="176" y2="250" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
