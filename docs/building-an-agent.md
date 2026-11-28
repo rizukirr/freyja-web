@@ -6,12 +6,7 @@ Everything here runs. `examples/tool_loop.rs` is the finished version, and `carg
 
 ## The shape of it
 
-```
-   you ──── question + tool declarations ────→ model
-   you ←─── "run add(20, 22)" ────────────────  model
-   you ──── "42" ──────────────────────────────→ model
-   you ←─── "20 + 22 is 42" ───────────────────  model
-```
+![Sequence diagram showing the agent tool loop between Your code and Model, with tool execution staying local](/img/diagrams/agent-tool-loop.svg)
 
 The model never runs anything. It asks, you execute, you report back. That boundary is the whole security model: nothing happens that your code did not choose to do.
 

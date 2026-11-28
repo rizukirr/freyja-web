@@ -2,25 +2,7 @@
 
 ## Layout
 
-```
-src/
-├── lib.rs                  # crate docs and flat public re-exports
-├── client.rs               # Client: conversion, transport, and dispatch
-├── dialect/
-│   ├── mod.rs              # public Dialect and private WireDialect
-│   ├── refusal.rs          # capability refusals
-│   ├── openai_responses/   # request, response, and stream conversions
-│   ├── openai_chat/
-│   ├── gemini/
-│   └── anthropic/
-├── endpoint/
-│   ├── mod.rs              # EndpointConfig, Auth, and endpoint behaviour
-│   └── presets.rs          # maintained EndpointPreset values
-├── error.rs                # Error and TransportError
-├── model/                  # neutral requests, responses, messages, and tools
-├── stream/                 # SSE framing, decoding, assembly, and public events
-└── transport/              # shared HTTP request and status handling
-```
+![Freyja src crate layout across public API, dispatch core, and crate-private internal bands](/img/diagrams/architecture-crate-layout.svg)
 
 The crate exposes both a flat style and categorized modules. For example,
 `freyja::EndpointConfig` and `freyja::endpoint::EndpointConfig` name the same
@@ -60,14 +42,7 @@ one place.
 
 ## Request flow
 
-```
-GenerateRequest
-  -> Dialect selected by EndpointConfig
-  -> private WireDialect::build
-  -> transport::post
-  -> private WireDialect::parse
-  -> GenerateResponse
-```
+![Six-stage request pipeline from GenerateRequest to GenerateResponse with Client::check stopping at WireDialect::build](/img/diagrams/architecture-request-flow.svg)
 
 `Client::check` uses the same build path without sending a request. A dialect
 may reject a request only when its wire format has nowhere to represent a
@@ -83,12 +58,7 @@ of the name of the wire format it happens to speak.
 Streaming has three private layers beneath the public `EventStream` and
 `StreamEvent` types:
 
-```
-response bytes
-  -> stream::SseBuffer       frames, independent of dialect
-  -> dialect::<name>::Decoder RawDelta values, dialect-specific
-  -> stream::Assembler       neutral events and GenerateResponse
-```
+![Four-stage streaming pipeline showing shared dialect-independent layers and the dialect-specific decoder](/img/diagrams/architecture-streaming-pipeline.svg)
 
 The decoder converts frames to private `RawDelta` values. The assembler then
 coalesces text, completes tool-call arguments, and captures the normalized
