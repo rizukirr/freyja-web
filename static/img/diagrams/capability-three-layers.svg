@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Three layers of knowledge: Model, Endpoint, and Wire Format">
+  <title>Three layers of knowledge</title>
+  <rect width="760" height="280" rx="8" fill="var(--color-paper, #f8f6f0)"/>
+
+  <!-- Layer 1: MODEL (muted surface) -->
+  <rect x="24" y="18" width="712" height="72" rx="6" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25" stroke-dasharray="5 4"/>
+  <text x="44" y="58" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" letter-spacing="0.08em" fill="var(--color-muted, #59645d)">MODEL</text>
+  <line x1="176" y1="32" x2="176" y2="76" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="196" y="45" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="500" fill="var(--color-ink-2, #3e4c42)">"will gpt-5.6 accept reasoning effort 'max'?"</text>
+  <text x="196" y="69" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-muted, #59645d)">changes weekly &#183; nobody knows in advance</text>
+
+  <!-- Layer 2: ENDPOINT (paper-2 surface) -->
+  <rect x="24" y="104" width="712" height="72" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="44" y="144" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" letter-spacing="0.08em" fill="var(--color-ink-2, #3e4c42)">ENDPOINT</text>
+  <line x1="176" y1="118" x2="176" y2="162" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="196" y="131" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="500" fill="var(--color-ink, #202722)">"does this deployment allow labels?"</text>
+  <text x="196" y="155" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-muted, #59645d)">changes monthly &#183; operator tells Freyja via EndpointConfig</text>
+
+  <!-- Layer 3: WIRE FORMAT (highlighted with --color-accent) -->
+  <rect x="24" y="190" width="712" height="74" rx="6" fill="var(--color-paper-3, #e6e9df)" stroke="var(--color-accent, #245b45)" stroke-width="1.75"/>
+  <text x="44" y="231" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" letter-spacing="0.08em" fill="var(--color-accent, #245b45)">WIRE FORMAT</text>
+  <line x1="176" y1="204" x2="176" y2="250" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="196" y="218" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="600" fill="var(--color-ink, #202722)">"is there a field for this at all?"</text>
+  <text x="196" y="243" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-ink-2, #3e4c42)">changes yearly &#183; provable by construction</text>
+
+  <!-- Pill badge -->
+  <rect x="526" y="203" width="192" height="24" rx="12" fill="var(--color-accent, #245b45)"/>
+  <text x="622" y="219" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="500" fill="var(--color-accent-ink, #f8f6f0)">Only layer Freyja can see</text>
+</svg>

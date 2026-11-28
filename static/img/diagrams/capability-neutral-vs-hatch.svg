@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Feature admission: the neutral model versus extra_for escape hatch">
+  <title>Neutral model versus escape hatch</title>
+  <rect width="760" height="280" rx="8" fill="var(--color-paper, #f8f6f0)"/>
+
+  <!-- Top pill -->
+  <rect x="290" y="16" width="180" height="34" rx="17" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="380" y="38" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="13" font-weight="500" fill="var(--color-ink, #202722)">A vendor feature</text>
+
+  <!-- Arrow down -->
+  <line x1="380" y1="50" x2="380" y2="67" stroke="var(--color-muted, #59645d)" stroke-width="1.5"/>
+  <polygon points="375.5,66 384.5,66 380,74" fill="var(--color-muted, #59645d)"/>
+
+  <!-- Decision card -->
+  <rect x="130" y="74" width="500" height="60" rx="6" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5"/>
+  <text x="380" y="99" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="500" fill="var(--color-ink, #202722)">Do 2+ dialects have a wire location for it,</text>
+  <text x="380" y="119" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="500" fill="var(--color-ink, #202722)">and does it name an intent rather than a field?</text>
+
+  <!-- Left branch (yes) -->
+  <line x1="194" y1="134" x2="194" y2="173" stroke="var(--color-accent, #245b45)" stroke-width="1.5"/>
+  <polygon points="189.5,172 198.5,172 194,180" fill="var(--color-accent, #245b45)"/>
+  <rect x="171" y="146" width="46" height="20" rx="10" fill="var(--color-paper-3, #e6e9df)" stroke="var(--color-accent, #245b45)" stroke-width="1.25"/>
+  <text x="194" y="160" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600" fill="var(--color-accent, #245b45)">yes</text>
+
+  <rect x="32" y="180" width="324" height="82" rx="6" fill="var(--color-paper-3, #e6e9df)" stroke="var(--color-accent, #245b45)" stroke-width="1.75"/>
+  <text x="194" y="208" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="14" font-weight="600" fill="var(--color-accent, #245b45)">The neutral model</text>
+  <text x="194" y="230" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" fill="var(--color-ink, #202722)">11 fields, genuinely portable</text>
+  <text x="194" y="248" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" fill="var(--color-ink-2, #3e4c42)">one name per capability</text>
+
+  <!-- Right branch (no) -->
+  <line x1="566" y1="134" x2="566" y2="173" stroke="var(--color-muted, #59645d)" stroke-width="1.5"/>
+  <polygon points="561.5,172 570.5,172 566,180" fill="var(--color-muted, #59645d)"/>
+  <rect x="546" y="146" width="40" height="20" rx="10" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="566" y="160" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" font-weight="600" fill="var(--color-muted, #59645d)">no</text>
+
+  <rect x="404" y="180" width="324" height="82" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="566" y="208" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="600" fill="var(--color-ink, #202722)">extra_for(dialect, ...)</text>
+  <text x="566" y="230" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" fill="var(--color-muted, #59645d)">reachable, scoped, and</text>
+  <text x="566" y="248" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12.5" fill="var(--color-muted, #59645d)">unportable on purpose</text>
+</svg>

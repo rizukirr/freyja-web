@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" role="img" aria-label="Failure asymmetry: a wrong refusal versus a wrong send">
+  <title>Asymmetry of failure</title>
+  <rect width="760" height="250" rx="8" fill="var(--color-paper, #f8f6f0)"/>
+
+  <!-- Left card: A wrong refusal -->
+  <rect x="24" y="16" width="344" height="218" rx="8" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-amber, #8b571e)" stroke-width="1.5"/>
+  <path d="M 32 16 H 360 A 8 8 0 0 1 368 24 V 60 H 24 V 24 A 8 8 0 0 1 32 16 Z" fill="var(--color-caution, #f3ead3)"/>
+  <line x1="24" y1="60" x2="368" y2="60" stroke="var(--color-amber, #8b571e)" stroke-width="1.25"/>
+  <text x="44" y="43" font-family="'IBM Plex Sans', sans-serif" font-size="14" font-weight="600" fill="var(--color-amber, #8b571e)">A wrong refusal</text>
+
+  <circle cx="46" cy="82" r="3" fill="var(--color-amber, #8b571e)"/>
+  <text x="60" y="87" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="500" fill="var(--color-ink, #202722)">Silent</text>
+  <line x1="40" y1="104" x2="352" y2="104" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+
+  <circle cx="46" cy="125" r="3" fill="var(--color-amber, #8b571e)"/>
+  <text x="60" y="130" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" fill="var(--color-ink-2, #3e4c42)">Permanent</text>
+  <line x1="40" y1="147" x2="352" y2="147" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+
+  <circle cx="46" cy="168" r="3" fill="var(--color-amber, #8b571e)"/>
+  <text x="60" y="173" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" fill="var(--color-ink-2, #3e4c42)">No signal to the caller</text>
+  <line x1="40" y1="190" x2="352" y2="190" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+
+  <circle cx="46" cy="211" r="3" fill="var(--color-amber, #8b571e)"/>
+  <text x="60" y="216" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="600" fill="var(--color-amber, #8b571e)">Costs a capability</text>
+
+  <!-- Right card: A wrong send -->
+  <rect x="392" y="16" width="344" height="218" rx="8" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-accent, #245b45)" stroke-width="1.5"/>
+  <path d="M 400 16 H 728 A 8 8 0 0 1 736 24 V 60 H 392 V 24 A 8 8 0 0 1 400 16 Z" fill="var(--color-paper-3, #e6e9df)"/>
+  <line x1="392" y1="60" x2="736" y2="60" stroke="var(--color-accent, #245b45)" stroke-width="1.25"/>
+  <text x="412" y="43" font-family="'IBM Plex Sans', sans-serif" font-size="14" font-weight="600" fill="var(--color-accent, #245b45)">A wrong send</text>
+
+  <circle cx="414" cy="82" r="3" fill="var(--color-accent, #245b45)"/>
+  <text x="428" y="87" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="500" fill="var(--color-ink, #202722)">Loud</text>
+  <line x1="408" y1="104" x2="720" y2="104" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+
+  <circle cx="414" cy="125" r="3" fill="var(--color-accent, #245b45)"/>
+  <text x="428" y="130" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" fill="var(--color-ink-2, #3e4c42)">Stops the day the vendor changes</text>
+  <line x1="408" y1="147" x2="720" y2="147" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+
+  <circle cx="414" cy="168" r="3" fill="var(--color-accent, #245b45)"/>
+  <text x="428" y="173" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" fill="var(--color-ink-2, #3e4c42)"><tspan font-family="'IBM Plex Mono', monospace" font-size="12.5" font-weight="500">BadRequest</tspan> with the vendor's text</text>
+  <line x1="408" y1="190" x2="720" y2="190" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+
+  <circle cx="414" cy="211" r="3" fill="var(--color-accent, #245b45)"/>
+  <text x="428" y="216" font-family="'IBM Plex Sans', sans-serif" font-size="13.5" font-weight="600" fill="var(--color-accent, #245b45)">Costs one round trip</text>
+</svg>
