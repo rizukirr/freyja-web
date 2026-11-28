@@ -15,21 +15,7 @@ Open `http://localhost:3000/freyja-web/`. The homepage includes a keyboard-acces
 
 ## Documentation source
 
-The committed `docs/` directory is a snapshot of the public Markdown documentation in the Freyja repository. A checkout of the Rust library is not required to build or deploy this website.
-
-To refresh the snapshot from the sibling `../freyja` checkout:
-
-```bash
-npm run sync-docs
-```
-
-To use a different checkout:
-
-```bash
-npm run sync-docs -- /absolute/path/to/freyja
-```
-
-The sync imports tracked public Markdown files and excludes plans, specs, notes, reviews, and verification reports. It gives README landing pages stable routes, links the roadmap back to GitHub, updates the installation version from Cargo.toml, and reconciles the four content inconsistencies found during the initial review. It does not modify the Rust repository. Make enduring documentation edits upstream, refresh, and review the diff before committing the snapshot.
+The `docs/` directory is the Freyja documentation. Edit it here. The Rust repository no longer carries a copy.
 
 ## Write a blog post
 

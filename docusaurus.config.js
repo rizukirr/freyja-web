@@ -55,7 +55,7 @@ export default {
     docs: {
       sidebarPath: './sidebars.js',
       exclude: ['**/plans/**', '**/specs/**', '**/notes/**', '**/reviews/**', '**/verifications/**'],
-      editUrl: 'https://github.com/rizukirr/freyja/edit/main/',
+      editUrl: 'https://github.com/rizukirr/freyja-web/edit/main/',
       beforeDefaultRemarkPlugins: [preserveDiagramUrls]
     },
     blog: {
