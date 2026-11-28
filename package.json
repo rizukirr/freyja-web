@@ -1,0 +1,30 @@
+{
+  "name": "freyja-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Documentation and field notes for Freyja, the provider-neutral Rust LLM library.",
+  "scripts": {
+    "start": "docusaurus start --host 127.0.0.1",
+    "build": "docusaurus build",
+    "serve": "docusaurus serve --host 127.0.0.1",
+    "sync-docs": "node scripts/sync-docs.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "node scripts/check-browser.mjs"
+  },
+  "dependencies": {
+    "@docusaurus/core": "3.10.2",
+    "@docusaurus/preset-classic": "3.10.2",
+    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@fontsource/ibm-plex-sans": "^5.2.8",
+    "@mdx-js/react": "^3.1.1",
+    "prism-react-renderer": "^2.4.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "engines": {
+    "node": ">=22.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.19.0"
+  }
+}

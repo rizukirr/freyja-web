@@ -1,0 +1,36 @@
+[
+ {
+  "shape": "field manual",
+  "theme": "custom",
+  "axes": "light/grotesk/chromatic-green",
+  "hero": "left-aligned agent statement beside provider-switching Rust code",
+  "nav": "wordmark and guide, providers, reference, blog destinations",
+  "footer": "reading and source index",
+  "imagery": "real Rust agent code, no photographs",
+  "photos": [],
+  "entry": "src/pages/index.js",
+  "fingerprint": {
+   "lead": "agent code",
+   "alignment": "left",
+   "sequence": "hero/reading/tools/blog/footer",
+   "surfaces": "paper/tint/paper/paper",
+   "action": "hero and contextual reading links",
+   "chrome": "standard documentation shell"
+  },
+  "sections": [
+   "Agent entrance",
+   "Learning index",
+   "Typed tools",
+   "Blog index",
+   "Footer"
+  ],
+  "signature": "One Agent::ask example with a changing EndpointPreset",
+  "waived": [],
+  "prompt": "Create a separate Freyja documentation and blog site using Docusaurus and GitHub Pages, with the approved Nordic field manual design and Agent-based header.",
+  "review": "in-thread, ship",
+  "sweep": "0 FAIL, 0 REFLEX, 0 WARN, 5 dismissed",
+  "modes": "light+dark",
+  "date": "2026-11-28",
+  "mode": "build"
+ }
+]

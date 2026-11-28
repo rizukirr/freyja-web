@@ -1,0 +1,60 @@
+{
+  "scanned": "2026-11-28",
+  "scope": "Self-contained Docusaurus documentation and blog website, created separately from the Rust library.",
+  "findings": {
+    "fonts": "No existing website font stack or font assets found.",
+    "palette": "No existing design.md, DESIGN.md, brand specification or website color tokens found.",
+    "motion": "No existing website motion system found.",
+    "spacing": "No existing website spacing system found.",
+    "framework": "Rust workspace, edition 2024, minimum Rust 1.88. Cargo.toml:1-12. No package.json or Docusaurus application found.",
+    "product": "Provider-neutral LLM client and agent library. README.md:5-15 and README.md:39-64. The product material is Rust source and examples rather than a graphical application.",
+    "content": "28 tracked Markdown documents organized into learning guides, providers, reference and internals. docs/README.md:7-56. Ignored docs/plans and docs/specs are private working material and should be excluded from the public site.",
+    "status": "Crate version 0.5.0, with an unstable API and an explicit production-readiness warning. Cargo.toml:3 and README.md:7-8.",
+    "hosting": "Git remote is https://github.com/rizukirr/freyja. Existing CI builds rustdoc but contains no website deployment. .github/workflows/ci.yml:85-94.",
+    "content_drift": [
+      "docs/getting-started.md:16 specifies freyja 0.1 while Cargo.toml:3 specifies 0.5.0.",
+      "docs/getting-started.md:22 describes only three dependencies, while Cargo.toml:26-35 lists additional dependencies.",
+      "docs/getting-started.md:83 says Gemini refuses tool_choice, while src/dialect/refusal.rs:7-11 states it is mapped.",
+      "docs/introduction.md:32 says automatic tool dispatch is absent, while src/agent.rs:448-479 implements the loop and dispatch."
+    ],
+    "checks": [
+      "Read-only relative file-link scan across 42 local Markdown files found zero missing file targets. This does not verify URL fragments or generated Docusaurus routes.",
+      "Candidate light palette contrast: body 14.14:1, primary links 7.31:1, muted text 5.71:1, white button text 7.90:1.",
+      "Candidate dark palette contrast: body 14.73:1, primary links 9.34:1. No browser rendering or complete accessibility audit has run."
+    ]
+  },
+  "preserve": [
+    "Existing Markdown content as the authoritative documentation source.",
+    "Learning, providers, reference and contributor information architecture.",
+    "Direct technical writing, executable Rust examples and honest capability boundaries.",
+    "docs.rs as the generated Rust API reference."
+  ],
+  "introduce": [
+    "Proposed restrained forest-green and warm-paper palette with a coordinated dark mode.",
+    "Code-led documentation entrance and a readable documentation shell.",
+    "Proposed Docusaurus application in website/ consuming the existing docs/ directory.",
+    "Proposed GitHub Pages deployment with repository-aware paths."
+  ],
+  "pending": null,
+  "approved": {
+    "material": "Real Rust source and documentation",
+    "audience": "Rust developers building AI agents",
+    "use": "Start building an agent and find the relevant documentation",
+    "tone": "Technical Nordic field manual",
+    "fonts": [
+      "IBM Plex Sans",
+      "IBM Plex Mono"
+    ],
+    "anchor": "#245b45",
+    "latest_steering": "Header uses Agent::ask instead of a raw client request."
+  },
+  "verification": {
+    "unit_tests": "4 passed",
+    "production_build": "Passed with strict links and anchors",
+    "browser": "Provider selection, keyboard navigation, persistent theme, six documentation/blog routes, mobile overflow and menu, no-script rendering, and zero page errors passed",
+    "hallmark": "0 FAIL, 0 REFLEX, 0 WARN, 5 dismissed findings",
+    "contrast": "10 text pairings per theme, minimum 5.31:1 light and 6.69:1 dark",
+    "reviews": "Hero and finish reviews in-thread",
+    "deployment": "GitHub Pages workflow prepared, not published"
+  }
+}

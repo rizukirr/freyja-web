@@ -1,0 +1,86 @@
+import {themes} from 'prism-react-renderer'
+
+const repository = process.env.GITHUB_REPOSITORY?.split('/')
+const owner = repository?.[0] || 'rizukirr'
+const project = repository?.[1] || 'freyja-web'
+const codeTheme = {
+  ...themes.github,
+  plain: {color: 'var(--color-code-ink)', backgroundColor: 'var(--color-code)'},
+  styles: [
+    {types: ['comment', 'prolog'], style: {color: 'var(--color-code-muted)'}},
+    {types: ['keyword', 'builtin', 'boolean'], style: {color: 'var(--color-code-keyword)'}},
+    {types: ['string', 'char', 'attr-value'], style: {color: 'var(--color-code-string)'}},
+    {types: ['function', 'class-name'], style: {color: 'var(--color-code-function)'}},
+    {types: ['number', 'constant'], style: {color: 'var(--color-code-number)'}},
+    {types: ['punctuation', 'operator'], style: {color: 'var(--color-code-ink)'}}
+  ]
+}
+
+export default {
+  title: 'Freyja',
+  tagline: 'Rust agents. Your choice of provider.',
+  favicon: 'img/favicon.svg',
+  url: process.env.SITE_URL || `https://${owner}.github.io`,
+  baseUrl: process.env.BASE_URL || (project.endsWith('.github.io') ? '/' : `/${project}/`),
+  organizationName: owner,
+  projectName: project,
+  trailingSlash: true,
+  onBrokenLinks: 'throw',
+  onBrokenAnchors: 'throw',
+  markdown: {
+    format: 'detect',
+    hooks: {onBrokenMarkdownLinks: 'throw', onBrokenMarkdownImages: 'throw'}
+  },
+  i18n: {defaultLocale: 'en', locales: ['en']},
+  presets: [['classic', {
+    docs: {
+      sidebarPath: './sidebars.js',
+      exclude: ['**/plans/**', '**/specs/**', '**/notes/**', '**/reviews/**', '**/verifications/**'],
+      editUrl: 'https://github.com/rizukirr/freyja/edit/main/'
+    },
+    blog: {
+      blogTitle: 'Freyja field notes',
+      blogDescription: 'Release notes and engineering decisions from the Freyja Rust library.',
+      showReadingTime: true,
+      blogSidebarTitle: 'Field notes',
+      blogSidebarCount: 'ALL',
+      onInlineTags: 'throw',
+      onUntruncatedBlogPosts: 'throw',
+      feedOptions: {type: ['rss', 'atom'], title: 'Freyja field notes', language: 'en'}
+    },
+    theme: {customCss: './src/css/custom.css'}
+  }]],
+  themeConfig: {
+    metadata: [{name: 'theme-color', content: '#245B45'}],
+    colorMode: {defaultMode: 'light', respectPrefersColorScheme: true},
+    navbar: {
+      title: 'freyja',
+      hideOnScroll: false,
+      items: [
+        {to: '/docs/introduction', label: 'Guide', position: 'left'},
+        {to: '/docs/providers', label: 'Providers', position: 'left'},
+        {to: '/docs/reference/client', label: 'Reference', position: 'left'},
+        {to: '/blog', label: 'Blog', position: 'left'},
+        {href: 'https://github.com/rizukirr/freyja', label: 'GitHub', position: 'right'}
+      ]
+    },
+    footer: {
+      style: 'light',
+      links: [
+        {title: 'Read', items: [
+          {label: 'Getting started', to: '/docs/getting-started'},
+          {label: 'Building an agent', to: '/docs/building-an-agent'},
+          {label: 'Field notes', to: '/blog'}
+        ]},
+        {title: 'Build', items: [
+          {label: 'Rust API', href: 'https://docs.rs/freyja'},
+          {label: 'Source code', href: 'https://github.com/rizukirr/freyja'},
+          {label: 'crates.io', href: 'https://crates.io/crates/freyja'}
+        ]}
+      ],
+      copyright: 'Freyja is open source, under the MIT license.'
+    },
+    prism: {theme: codeTheme, darkTheme: codeTheme, additionalLanguages: ['rust', 'toml', 'bash', 'json', 'http']},
+    tableOfContents: {minHeadingLevel: 2, maxHeadingLevel: 3}
+  }
+}

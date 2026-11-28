@@ -1,0 +1,24 @@
+export default {
+  guide: [
+    {type: 'doc', id: 'index', label: 'Documentation'},
+    {type: 'category', label: 'Start here', collapsed: false, items: [
+      'introduction', 'getting-started', 'concepts', 'features'
+    ]},
+    {type: 'category', label: 'Build with Freyja', collapsed: false, items: [
+      'building-an-agent', 'extending'
+    ]},
+    {type: 'category', label: 'Providers', link: {type: 'doc', id: 'providers/index'}, items: [
+      'providers/openai', 'providers/anthropic', 'providers/gemini', 'providers/openai-chat', 'providers/custom'
+    ]},
+    {type: 'category', label: 'Reference', items: [
+      'reference/client', 'reference/requests', 'reference/messages', 'reference/tools',
+      'reference/storage', 'reference/responses', 'reference/streaming', 'reference/errors',
+      {type: 'category', label: 'Wire formats', items: [
+        'reference/wire/openai', 'reference/wire/anthropic', 'reference/wire/gemini', 'reference/wire/openai-chat'
+      ]}
+    ]},
+    {type: 'category', label: 'Contributing', items: [
+      'internals/architecture', 'internals/capability-model', 'internals/adding-a-dialect'
+    ]}
+  ]
+}

@@ -1,0 +1,9 @@
+node_modules/
+build/
+.docusaurus/
+.cache/
+.env
+.DS_Store
+.hallmark/screenshots/
+.hallmark/shots/
+.hallmark/render-*.json
