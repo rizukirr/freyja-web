@@ -116,7 +116,7 @@ test('all diagram SVGs are well-formed, tokenized, responsive, and free of colli
 - Modify: `src/css/custom.css:140-144`
 - Modify: `test/diagrams.test.mjs`
 
-- [ ] Step 1: Create `src/theme/MDXComponents/Img/index.js` importing all 14 SVGs from `@site/static/img/diagrams/*.svg` via Docusaurus's built-in SVGR plugin and rendering matched diagram paths inline inside `<span className="doc-diagram">`:
+- [x] Step 1: Create `src/theme/MDXComponents/Img/index.js` importing all 14 SVGs from `@site/static/img/diagrams/*.svg` via Docusaurus's built-in SVGR plugin and rendering matched diagram paths inline inside `<span className="doc-diagram">`:
 
 ```jsx
 import React from 'react'
@@ -166,7 +166,7 @@ export default function MDXImg(props) {
 }
 ```
 
-- [ ] Step 2: Append responsive diagram container rules to `src/css/custom.css`:
+- [x] Step 2: Append responsive diagram container rules to `src/css/custom.css`:
 
 ```css
 .doc-diagram {
@@ -194,9 +194,9 @@ export default function MDXImg(props) {
 }
 ```
 
-- [ ] Step 3: Update `test/diagrams.test.mjs` so it also verifies that every file in `static/img/diagrams/` is registered in `src/theme/MDXComponents/Img/index.js` and every registered name has a matching `.svg` file (exact bidirectional set equality, at least 14 files).
-- [ ] Step 4: Run `npm test && npm run build`
-- [ ] Step 5: Commit `src/theme/MDXComponents/Img/index.js`, `src/css/custom.css`, and `test/diagrams.test.mjs` with message `feat: inline themed documentation SVG diagrams via MDXImg`
+- [x] Step 3: Update `test/diagrams.test.mjs` so it also verifies that every file in `static/img/diagrams/` is registered in `src/theme/MDXComponents/Img/index.js` and every registered name has a matching `.svg` file (exact bidirectional set equality, at least 14 files).
+- [x] Step 4: Run `npm test && npm run build`
+- [x] Step 5: Commit `src/theme/MDXComponents/Img/index.js`, `src/css/custom.css`, and `test/diagrams.test.mjs` with message `feat: inline themed documentation SVG diagrams via MDXImg`
 
 ### Task 5: Wire sync-docs diagram transforms and update documentation pages → verify: `npm test` and `npm run build` both exit 0 and every documentation page resolves all diagram links
 
