@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Client::stream fragment assembly: EventStream passes text and refusal deltas through live, buffers tool arguments and reasoning chunks until complete, emits Done, and converts via into_response() to GenerateResponse.">
+  <text x="14" y="24" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="600" fill="var(--color-ink, #202722)">Client::stream</text>
+  <text x="132" y="24" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-muted, #59645d)">fragment assembly</text>
+
+  <rect x="14" y="38" width="140" height="188" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25" />
+  <text x="84" y="57" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12" font-weight="600" fill="var(--color-ink-2, #3e4c42)">Vendor SSE chunks</text>
+
+  <rect x="22" y="78" width="54" height="28" rx="4" fill="var(--color-code, #e9ede4)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1" />
+  <text x="49" y="96" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="var(--color-code-ink, #243b2c)">"The "</text>
+  <rect x="82" y="78" width="48" height="28" rx="4" fill="var(--color-code, #e9ede4)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1" />
+  <text x="106" y="96" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="var(--color-code-ink, #243b2c)">"ans"</text>
+  <text x="141" y="95" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="var(--color-muted, #59645d)">...</text>
+
+  <rect x="22" y="130" width="54" height="28" rx="4" fill="var(--color-code, #e9ede4)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1" />
+  <text x="49" y="148" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="var(--color-code-ink, #243b2c)">{"a":</text>
+  <rect x="82" y="130" width="48" height="28" rx="4" fill="var(--color-code, #e9ede4)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1" />
+  <text x="106" y="148" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="var(--color-code-ink, #243b2c)">20}</text>
+  <text x="141" y="147" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="var(--color-muted, #59645d)">...</text>
+
+  <rect x="22" y="178" width="124" height="36" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1" stroke-dasharray="3 3" />
+  <text x="84" y="193" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-ink-2, #3e4c42)">opaque reasoning</text>
+  <text x="84" y="207" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">chunks</text>
+
+  <line x1="154" y1="92" x2="165" y2="92" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="164,88 172,92 164,96" fill="var(--color-ink-2, #3e4c42)" />
+  <line x1="154" y1="144" x2="165" y2="144" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="164,140 172,144 164,148" fill="var(--color-ink-2, #3e4c42)" />
+  <line x1="154" y1="196" x2="165" y2="196" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="164,192 172,196 164,200" fill="var(--color-ink-2, #3e4c42)" />
+
+  <rect x="172" y="38" width="188" height="240" rx="6" fill="var(--color-paper-3, #e6e9df)" stroke="var(--color-accent, #245b45)" stroke-width="1.5" />
+  <text x="266" y="57" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="600" fill="var(--color-ink, #202722)">EventStream</text>
+
+  <rect x="182" y="70" width="168" height="44" rx="5" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-accent, #245b45)" stroke-width="1.25" stroke-dasharray="4 3" />
+  <text x="266" y="89" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" font-weight="600" fill="var(--color-accent, #245b45)">pass-through deltas</text>
+  <text x="266" y="105" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">streamed unbuffered</text>
+
+  <rect x="182" y="122" width="168" height="44" rx="5" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25" />
+  <text x="266" y="141" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" font-weight="600" fill="var(--color-ink, #202722)">tool argument assembler</text>
+  <text x="266" y="157" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">internal buffer</text>
+
+  <rect x="182" y="174" width="168" height="44" rx="5" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25" />
+  <text x="266" y="193" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" font-weight="600" fill="var(--color-ink, #202722)">reasoning block buffer</text>
+  <text x="266" y="209" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">internal buffer</text>
+
+  <rect x="182" y="226" width="168" height="42" rx="5" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1" stroke-dasharray="3 3" />
+  <text x="266" y="244" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" font-weight="500" fill="var(--color-ink-2, #3e4c42)">stream end / close</text>
+  <text x="266" y="259" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">final frame metadata</text>
+
+  <line x1="360" y1="92" x2="371" y2="92" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="370,88 378,92 370,96" fill="var(--color-ink-2, #3e4c42)" />
+  <line x1="360" y1="144" x2="371" y2="144" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="370,140 378,144 370,148" fill="var(--color-ink-2, #3e4c42)" />
+  <line x1="360" y1="196" x2="371" y2="196" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="370,192 378,196 370,200" fill="var(--color-ink-2, #3e4c42)" />
+  <line x1="360" y1="247" x2="371" y2="247" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="370,243 378,247 370,251" fill="var(--color-ink-2, #3e4c42)" />
+
+  <rect x="378" y="38" width="198" height="240" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25" />
+  <text x="477" y="57" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="600" fill="var(--color-ink, #202722)">StreamEvent</text>
+
+  <rect x="388" y="70" width="178" height="44" rx="5" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-accent, #245b45)" stroke-width="1.25" />
+  <text x="477" y="89" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" fill="var(--color-ink, #202722)">TextDelta / RefusalDelta</text>
+  <text x="477" y="105" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-accent, #245b45)">emitted live</text>
+
+  <rect x="388" y="122" width="178" height="44" rx="5" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25" />
+  <text x="477" y="141" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">ToolCall</text>
+  <text x="477" y="157" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">complete arguments</text>
+
+  <rect x="388" y="174" width="178" height="44" rx="5" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25" />
+  <text x="477" y="193" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">Reasoning</text>
+  <text x="477" y="209" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">complete replayable block</text>
+
+  <rect x="388" y="226" width="178" height="42" rx="5" fill="var(--color-paper-3, #e6e9df)" stroke="var(--color-accent, #245b45)" stroke-width="1.25" />
+  <text x="477" y="244" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">Done</text>
+  <text x="477" y="259" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">terminal (status, usage)</text>
+
+  <line x1="576" y1="158" x2="589" y2="158" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="588,154 596,158 588,162" fill="var(--color-ink-2, #3e4c42)" />
+
+  <rect x="596" y="98" width="150" height="120" rx="6" fill="var(--color-paper-3, #e6e9df)" stroke="var(--color-accent, #245b45)" stroke-width="1.5" />
+  <text x="671" y="126" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">into_response()</text>
+  <line x1="671" y1="134" x2="671" y2="145" stroke="var(--color-accent, #245b45)" stroke-width="1.5" />
+  <polygon points="667,144 671,151 675,144" fill="var(--color-accent, #245b45)" />
+  <text x="671" y="167" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-accent, #245b45)">GenerateResponse</text>
+  <text x="671" y="188" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">matches</text>
+  <text x="671" y="203" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" fill="var(--color-muted, #59645d)">Client::generate</text>
+</svg>

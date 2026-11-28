@@ -3,7 +3,16 @@ import {existsSync} from 'node:fs'
 import puppeteer from 'puppeteer-core'
 
 const base = process.env.TEST_URL || 'http://127.0.0.1:4173/freyja-web/'
-const executablePath = [process.env.CHROME_PATH, '/usr/bin/chromium', '/usr/bin/google-chrome', '/opt/brave-bin/brave'].find(path => path && existsSync(path))
+const executablePath = [process.env.CHROME_PATH, '/usr/bin/chromium', '/usr/bin/google-chrome', '/opt/brave-bin/brave', '/usr/bin/brave'].find(path => path && existsSync(path))
+const DIAGRAM_ROUTES = [
+  ['docs/concepts/', ['concepts-wire-formats']],
+  ['docs/building-an-agent/', ['agent-tool-loop']],
+  ['docs/internals/architecture/', ['architecture-crate-layout', 'architecture-request-flow', 'architecture-streaming-pipeline']],
+  ['docs/internals/capability-model/', ['capability-three-layers', 'capability-refusal-law', 'capability-failure-asymmetry', 'capability-neutral-vs-hatch', 'capability-rack-and-engines', 'capability-build-pipeline']],
+  ['docs/internals/adding-a-dialect/', ['dialect-module-layout']],
+  ['docs/reference/storage/', ['storage-conversation-flow']],
+  ['docs/reference/streaming/', ['streaming-event-assembly']]
+]
 if (!executablePath) throw new Error('Set CHROME_PATH to a Chrome, Chromium, or Brave executable.')
 const browser = await puppeteer.launch({executablePath, headless: true})
 const errors = []
@@ -80,8 +89,85 @@ try {
   }
   console.log('PASS: guide, providers, reference, blog index, and both articles render.')
 
+  const themeSamples = {light: {}, dark: {}}
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(value => localStorage.setItem('theme', value), theme)
+    for (const [route, expectedDiagrams] of DIAGRAM_ROUTES) {
+      const response = await page.goto(new URL(route, base).href, {waitUntil: 'networkidle0'})
+      assert.equal(response.status(), 200, `${theme} ${route}`)
+      const inspection = await page.evaluate(() => {
+        const root = getComputedStyle(document.documentElement)
+        const hexToRgb = hex => {
+          const match = hex.trim().match(/^#([0-9a-f]{6})$/i)
+          if (!match) return null
+          const value = parseInt(match[1], 16)
+          return `rgb(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255})`
+        }
+        const ids = [...document.querySelectorAll('.doc-diagram svg[id], .doc-diagram svg [id]')]
+          .map(node => node.id)
+          .filter(Boolean)
+        const diagrams = [...document.querySelectorAll('.doc-diagram')].map(container => {
+          const svg = container.querySelector('svg')
+          const box = svg?.getBoundingClientRect()
+          const fills = []
+          const strokes = []
+          const mismatches = []
+          if (svg) {
+            for (const node of svg.querySelectorAll('[fill], [stroke], [style]')) {
+              const styles = getComputedStyle(node)
+              for (const [prop, bucket] of [['fill', fills], ['stroke', strokes]]) {
+                const raw = node.getAttribute(prop) || node.style[prop]
+                const match = raw?.match(/var\((--color-[a-z0-9-]+)/)
+                if (!match) continue
+                const expected = hexToRgb(root.getPropertyValue(match[1]))
+                const actual = styles[prop]
+                if (!expected || actual !== expected) {
+                  mismatches.push(`${prop} ${match[1]}: expected ${expected}, got ${actual}`)
+                }
+                bucket.push(actual)
+              }
+            }
+          }
+          return {
+            name: container.dataset.diagram,
+            hasSvg: Boolean(svg),
+            ariaLabel: svg?.getAttribute('aria-label')?.trim() || '',
+            width: box?.width || 0,
+            height: box?.height || 0,
+            fills,
+            strokes,
+            mismatches
+          }
+        })
+        return {
+          mode: document.documentElement.dataset.theme,
+          ids,
+          diagrams
+        }
+      })
+      assert.equal(inspection.mode, theme, `${theme} ${route}: theme mode mismatch`)
+      assert.equal(new Set(inspection.ids).size, inspection.ids.length, `${theme} ${route}: duplicate id inside .doc-diagram svg`)
+      assert.deepEqual(inspection.diagrams.map(item => item.name), expectedDiagrams, `${theme} ${route}: unexpected diagram list`)
+      for (const item of inspection.diagrams) {
+        assert.equal(item.hasSvg, true, `${theme} ${route} (${item.name}): missing inline svg`)
+        assert.ok(item.ariaLabel.length > 0, `${theme} ${route} (${item.name}): empty aria-label`)
+        assert.ok(item.width > 100 && item.height > 80, `${theme} ${route} (${item.name}): box too small (${item.width}x${item.height})`)
+        assert.ok(item.fills.length > 0 && item.strokes.length > 0, `${theme} ${route} (${item.name}): missing tokenized fill/stroke`)
+        assert.deepEqual(item.mismatches, [], `${theme} ${route} (${item.name}): token resolution mismatch`)
+        themeSamples[theme][item.name] = {fill: item.fills[0], stroke: item.strokes[0]}
+      }
+    }
+  }
+  for (const [route, expectedDiagrams] of DIAGRAM_ROUTES) {
+    for (const name of expectedDiagrams) {
+      assert.notEqual(themeSamples.light[name].fill, themeSamples.dark[name].fill, `${route} (${name}): fill must differ between light and dark`)
+      assert.notEqual(themeSamples.light[name].stroke, themeSamples.dark[name].stroke, `${route} (${name}): stroke must differ between light and dark`)
+    }
+  }
+  console.log('PASS: all 14 diagrams render with accessible labels, unique IDs, and light/dark token colors.')
+
   await page.setViewport({width: 375, height: 812})
-  for (const route of ['', 'docs/getting-started/', 'blog/']) {
+  for (const route of ['', 'docs/getting-started/', 'blog/', ...DIAGRAM_ROUTES.map(([route]) => route)]) {
     await page.goto(new URL(route, base).href, {waitUntil: 'networkidle0'})
     const dimensions = await page.evaluate(() => ({width: innerWidth, document: document.documentElement.scrollWidth}))
     assert.ok(dimensions.document <= dimensions.width + 1, `${route || 'home'} overflows: ${JSON.stringify(dimensions)}`)
@@ -93,13 +179,31 @@ try {
   console.log('PASS: mobile pages fit the viewport and the menu exposes Blog.')
 
   const noScript = await browser.newPage()
+  noScript.on('pageerror', error => errors.push(error.message))
   await noScript.setJavaScriptEnabled(false)
   await noScript.goto(base, {waitUntil: 'networkidle0'})
   assert.ok(await noScript.$('h1'), 'The hero must exist without scripting.')
   assert.match(await noScript.$eval('#provider-code', element => element.innerText), /EndpointPreset::OpenAi/)
   assert.ok(await noScript.$('a[href$="/docs/getting-started"]') || await noScript.$('a[href$="/docs/getting-started/"]'))
+  for (const route of ['docs/concepts/', 'docs/internals/capability-model/']) {
+    const response = await noScript.goto(new URL(route, base).href, {waitUntil: 'networkidle0'})
+    assert.equal(response.status(), 200, `no-JS ${route}`)
+    const expectedDiagrams = DIAGRAM_ROUTES.find(([candidate]) => candidate === route)[1]
+    const rendered = await noScript.$$eval('.doc-diagram', elements =>
+      elements.map(element => ({
+        name: element.dataset.diagram,
+        hasSvg: Boolean(element.querySelector('svg')),
+        ariaLabel: element.querySelector('svg')?.getAttribute('aria-label')?.trim() || ''
+      }))
+    )
+    assert.deepEqual(rendered.map(item => item.name), expectedDiagrams, `no-JS ${route}: expected diagrams`)
+    for (const item of rendered) {
+      assert.equal(item.hasSvg, true, `no-JS ${route} (${item.name}): missing inline svg`)
+      assert.ok(item.ariaLabel.length > 0, `no-JS ${route} (${item.name}): missing svg aria-label`)
+    }
+  }
   assert.deepEqual(errors, [])
-  console.log('PASS: homepage content and documentation links work without JavaScript. No page errors.')
+  console.log('PASS: homepage, documentation links, and SSR inline diagrams work without JavaScript. No page errors.')
 } finally {
   await browser.close()
 }

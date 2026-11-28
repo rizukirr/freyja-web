@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" role="img" aria-label="Sequence diagram showing the agent tool loop between Your code and Model, with tool execution staying local.">
+  <rect x="68" y="16" width="204" height="44" rx="22" fill="var(--color-accent, #245b45)" stroke="var(--color-accent, #245b45)" stroke-width="1.5" />
+  <text x="170" y="34" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="13" font-weight="600" fill="var(--color-accent-ink, #f8f6f0)">Your code</text>
+  <text x="170" y="49" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-accent-ink, #f8f6f0)" opacity="0.9">app &amp; local tool boundary</text>
+
+  <rect x="488" y="16" width="204" height="44" rx="22" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.5" />
+  <text x="590" y="34" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="13" font-weight="600" fill="var(--color-ink, #202722)">Model</text>
+  <text x="590" y="49" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">remote provider</text>
+
+  <line x1="170" y1="60" x2="170" y2="264" stroke="var(--color-accent, #245b45)" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.55" />
+  <line x1="590" y1="60" x2="590" y2="264" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.5" stroke-dasharray="4 4" />
+
+  <text x="380" y="85" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-ink, #202722)">1. question + tool declarations</text>
+  <line x1="170" y1="95" x2="582" y2="95" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="581,91 589,95 581,99" fill="var(--color-ink-2, #3e4c42)" />
+
+  <text x="380" y="123" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-ink, #202722)">2. "run add(20, 22)"</text>
+  <line x1="590" y1="133" x2="178" y2="133" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="179,129 171,133 179,137" fill="var(--color-ink-2, #3e4c42)" />
+
+  <rect x="30" y="148" width="280" height="30" rx="6" fill="var(--color-accent, #245b45)" stroke="var(--color-accent, #245b45)" stroke-width="1.5" />
+  <text x="155" y="167" text-anchor="end" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" font-weight="600" fill="var(--color-accent-ink, #f8f6f0)">local execution:</text>
+  <text x="161" y="167" text-anchor="start" font-family="'IBM Plex Mono', monospace" font-size="11.5" fill="var(--color-accent-ink, #f8f6f0)">add(20, 22) -&gt; 42</text>
+
+  <text x="380" y="201" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-ink, #202722)">3. "42" (tool result)</text>
+  <line x1="170" y1="211" x2="582" y2="211" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="581,207 589,211 581,215" fill="var(--color-ink-2, #3e4c42)" />
+
+  <text x="380" y="240" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="12" fill="var(--color-ink, #202722)">4. "20 + 22 is 42"</text>
+  <line x1="590" y1="250" x2="178" y2="250" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5" />
+  <polygon points="179,246 171,250 179,254" fill="var(--color-ink-2, #3e4c42)" />
+
+  <line x1="68" y1="274" x2="692" y2="274" stroke="var(--color-rule, #cdd3c7)" stroke-width="1" />
+  <text x="380" y="294" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" fill="var(--color-muted, #59645d)">The model never runs code. Your process executes every tool.</text>
+</svg>

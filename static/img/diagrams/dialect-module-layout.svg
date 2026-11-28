@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 270" role="img" aria-label="Dialect module layout translating between neutral src/model types and vendor wire JSON and SSE frames">
+  <rect width="760" height="270" fill="var(--color-paper, #f8f6f0)"/>
+
+  <!-- Left: src/model/ neutral types -->
+  <rect x="16" y="44" width="152" height="184" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-accent, #245b45)" stroke-width="1.5"/>
+  <text x="92" y="65" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.06em" fill="var(--color-accent, #245b45)">NEUTRAL TYPES</text>
+  <text x="92" y="87" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">src/model/</text>
+  <line x1="30" y1="98" x2="154" y2="98" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="92" y="119" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="var(--color-ink-2, #3e4c42)">GenerateRequest</text>
+  <text x="92" y="139" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="var(--color-ink-2, #3e4c42)">GenerateResponse</text>
+  <text x="92" y="159" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="var(--color-ink-2, #3e4c42)">StreamEvent</text>
+  <text x="92" y="179" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="var(--color-ink-2, #3e4c42)">Message, Tool</text>
+  <text x="92" y="212" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10" fill="var(--color-muted, #59645d)">no vendor fields</text>
+
+  <!-- Left <-> Center arrows -->
+  <line x1="168" y1="124" x2="195" y2="124" stroke="var(--color-accent, #245b45)" stroke-width="1.5"/>
+  <polygon points="194,119 202,124 194,129" fill="var(--color-accent, #245b45)"/>
+  <line x1="202" y1="180" x2="175" y2="180" stroke="var(--color-accent, #245b45)" stroke-width="1.5"/>
+  <polygon points="176,175 168,180 176,185" fill="var(--color-accent, #245b45)"/>
+
+  <!-- Center: src/dialect/<name>/ -->
+  <rect x="202" y="18" width="356" height="234" rx="8" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="218" y="40" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">src/dialect/&lt;name&gt;/</text>
+  <text x="542" y="40" text-anchor="end" font-family="'IBM Plex Sans', sans-serif" font-size="10" fill="var(--color-muted, #59645d)">crate-private boundary</text>
+
+  <rect x="216" y="54" width="328" height="40" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-accent, #245b45)" stroke-width="1.25"/>
+  <text x="228" y="78" font-family="'IBM Plex Mono', monospace" font-size="11.5" font-weight="600" fill="var(--color-ink, #202722)">mod.rs</text>
+  <line x1="316" y1="62" x2="316" y2="86" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="328" y="78" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-ink-2, #3e4c42)">WireDialect impl &amp; stream Decoder</text>
+
+  <rect x="216" y="102" width="328" height="40" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="228" y="126" font-family="'IBM Plex Mono', monospace" font-size="11.5" font-weight="600" fill="var(--color-ink, #202722)">request.rs</text>
+  <line x1="316" y1="110" x2="316" y2="134" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="328" y="126" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">request wire types &amp; conversion</text>
+
+  <rect x="216" y="150" width="328" height="40" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="228" y="174" font-family="'IBM Plex Mono', monospace" font-size="11.5" font-weight="600" fill="var(--color-ink, #202722)">response.rs</text>
+  <line x1="316" y1="158" x2="316" y2="182" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="328" y="174" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">response wire types &amp; normalization</text>
+
+  <rect x="216" y="198" width="328" height="40" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="228" y="222" font-family="'IBM Plex Mono', monospace" font-size="11.5" font-weight="600" fill="var(--color-ink, #202722)">stream.rs</text>
+  <line x1="316" y1="206" x2="316" y2="230" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="328" y="222" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">SSE frame decoding</text>
+
+  <!-- Center <-> Right arrows -->
+  <line x1="558" y1="124" x2="585" y2="124" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5"/>
+  <polygon points="584,119 592,124 584,129" fill="var(--color-ink-2, #3e4c42)"/>
+  <line x1="592" y1="180" x2="565" y2="180" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5"/>
+  <polygon points="566,175 558,180 566,185" fill="var(--color-ink-2, #3e4c42)"/>
+
+  <!-- Right: Vendor wire JSON & SSE frames -->
+  <rect x="592" y="44" width="152" height="184" rx="6" fill="var(--color-code, #e9ede4)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="668" y="65" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.06em" fill="var(--color-muted, #59645d)">VENDOR WIRE</text>
+  <text x="668" y="87" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-code-ink, #243b2c)">HTTP / SSE</text>
+
+  <rect x="604" y="102" width="128" height="48" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="668" y="122" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" fill="var(--color-ink, #202722)">wire JSON</text>
+  <text x="668" y="139" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10" fill="var(--color-muted, #59645d)">request &amp; response</text>
+
+  <rect x="604" y="160" width="128" height="48" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="668" y="180" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" fill="var(--color-ink, #202722)">SSE frames</text>
+  <text x="668" y="197" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="9.5" fill="var(--color-muted, #59645d)">event: / data:</text>
+</svg>

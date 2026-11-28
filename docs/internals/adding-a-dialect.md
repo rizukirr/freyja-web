@@ -30,13 +30,7 @@ needed inside Freyja.
 
 Create `src/dialect/<name>/` with this layout:
 
-```
-src/dialect/<name>/
-├── mod.rs       # private WireDialect implementation and stream Decoder
-├── request.rs   # request wire types and conversion
-├── response.rs  # response wire types and normalization
-└── stream.rs    # SSE frame decoding
-```
+![Dialect module layout translating between neutral src/model types and vendor wire JSON and SSE frames](/img/diagrams/dialect-module-layout.svg)
 
 Keep all vendor-shaped types in this module. The neutral types live in
 `src/model/`; do not add vendor fields there merely to make one conversion

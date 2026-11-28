@@ -14,21 +14,7 @@ But a refusal is a **claim**, and for a long time Freyja made claims it had no w
 
 The whole model falls out of noticing that "will this work?" is three different questions, and Freyja can only answer one of them.
 
-```
-   ┌──────────────────────────────────────────────────────────────────┐
-   │  MODEL         "will gpt-5.6 accept reasoning effort 'max'?"     │
-   │                changes weekly · nobody knows in advance          │
-   ├──────────────────────────────────────────────────────────────────┤
-   │  ENDPOINT      "does this deployment allow `labels`?"            │
-   │                changes monthly · the operator knows, and         │
-   │                tells Freyja through EndpointConfig               │
-   ├──────────────────────────────────────────────────────────────────┤
-   │  WIRE FORMAT   "is there a field for this at all?"               │
-   │                changes yearly · provable by construction         │
-   │                                                                  │
-   │                ◀── the only layer Freyja can see ───────────     │
-   └──────────────────────────────────────────────────────────────────┘
-```
+![Three layers of knowledge: Model, Endpoint, and Wire Format](/img/diagrams/capability-three-layers.svg)
 
 Every wrong refusal was a lower-layer fact asserted at the top layer:
 
@@ -48,26 +34,7 @@ The first three were false. The last two were accurate and still wrong to make, 
 
 Not a matter of taste: it is the table above. Freyja may only speak about the layer it can see.
 
-```
-   a field set on GenerateRequest
-              │
-              ▼
-   ┌─────────────────────────────────────────┐
-   │ does this dialect have a wire location  │
-   │ for it?                                 │
-   └─────────────────────────────────────────┘
-        │                          │
-       no                         yes
-        │                          │
-        ▼                          ▼
-   UnsupportedCapability      translate and send
-   (the only legitimate            │
-    refusal, and it is        ┌────┴────┐
-    provable once)            ▼         ▼
-                          accepted   BadRequest
-                                     (the vendor's answer,
-                                      in the vendor's words)
-```
+![The refusal law decision flow from a GenerateRequest field to UnsupportedCapability or vendor send](/img/diagrams/capability-refusal-law.svg)
 
 There is deliberately no third branch for "the field exists but we're fairly sure this value fails". That branch is where every stale claim lived.
 
@@ -77,14 +44,7 @@ The cost is real: `metadata` on Gemini and `reasoning_effort(Max)` on Gemini now
 
 The reason to pay is **asymmetry of failure**.
 
-```
-   a wrong refusal            a wrong send
-   ───────────────            ────────────
-   silent                     loud
-   permanent                  stops the day the vendor changes
-   no signal to the caller    a BadRequest with the vendor's text
-   costs a capability         costs one round trip
-```
+![Failure asymmetry: a wrong refusal versus a wrong send](/img/diagrams/capability-failure-asymmetry.svg)
 
 The vendor's message is also usually better than ours. Compare:
 
@@ -100,22 +60,7 @@ Ours names the failure. Theirs names the fix. Freyja was substituting a worse er
 
 They conflict only if every vendor feature has to become a neutral field. Split the problem and both hold at once.
 
-```
-   a vendor feature
-          │
-          ▼
-   ┌──────────────────────────────────────────────────────┐
-   │ do two or more dialects have a wire location for it, │
-   │ and does it name an intent rather than a field?      │
-   └──────────────────────────────────────────────────────┘
-        │                                  │
-       yes                                no
-        │                                  │
-        ▼                                  ▼
-   the neutral model                  extra_for(dialect, …)
-   11 fields, genuinely portable      reachable, scoped, and
-   one name per capability            unportable on purpose
-```
+![Feature admission: the neutral model versus extra_for escape hatch](/img/diagrams/capability-neutral-vs-hatch.svg)
 
 Test it against reality: `previous_response_id` has a location on two dialects, so it is admitted. `metadata` on three, admitted. `safety_settings` on one, escape hatch. a `minimal` reasoning level is accepted by exactly one vendor, so it is not a rung on a portable ladder. There is deliberately no `ReasoningEffort::Minimal`: it would be a Gemini string wearing a portable name, and it lives in the hatch instead. See [Requests](../reference/requests.md) for how that variant came and went.
 
@@ -139,17 +84,7 @@ A wire format earns a dialect slot when **at least two independent vendors speak
 
 ## The rack dispatches; the engine translates
 
-```
-                    ┌──────────────────────────────┐
-   GenerateRequest ─│  Client  (the rack)          │
-                    │  picks a dialect, posts,     │
-                    │  classifies the failure      │
-                    └───┬──────┬──────┬──────┬─────┘
-                        │      │      │      │
-                     ┌──▼──┐┌──▼──┐┌──▼──┐┌──▼──┐
-                     │ Resp││ Chat││ Gem ││ Anth│   each owns its own
-                     └─────┘└─────┘└─────┘└─────┘   conversion, both ways
-```
+![The rack dispatches and the four dialect engines translate](/img/diagrams/capability-rack-and-engines.svg)
 
 The rack must never translate. A rack that knows all four wire formats grows with every fifth one added, and every dialect change becomes a change to shared code. Translation stays in the engine.
 
@@ -157,19 +92,7 @@ The current rack has **welded slots**: `Dialect` is a closed enum dispatched by 
 
 ## Where it happens in the code
 
-```
-   GenerateRequest
-        │
-        ▼
-   Provider::build ────────────▶ types::Request::build   ◀── refusals fire here
-        │                        (per dialect)               and nowhere else
-        ▼
-   to_value ───────────────────▶ serialize, then merge   ◀── escape hatches
-        │                        config.extra_body,          merge here
-        │                        then request.extra
-        ▼
-   Client::post ───────────────▶ the network
-```
+![Four-stage request build pipeline showing where refusals fire and escape hatches merge](/img/diagrams/capability-build-pipeline.svg)
 
 `Client::check` is `build` with the result dropped. That is why it cannot be wrong independently of `generate`, and why "fix `check`" turned out to mean "fix `build`", `check` documented its contract correctly from the beginning.
 

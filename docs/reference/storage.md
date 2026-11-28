@@ -42,6 +42,8 @@ let run = chat.send("what's the weather?").await?;
 
 `Conversation::send` loads from storage, passes the whole transcript through the agent's memory if one is set, repairs what the memory returns, appends the new turn, runs the tool-calling loop, then writes the turns the run produced back to storage, storage last, so a run that fails partway records nothing. `Conversation::send_with` is the same call with per-run `Context` attached, and `send` is exactly `send_with` with an empty one. `send_streaming` and `send_streaming_with` are the same calls with every request streamed to a callback, and they load, repair and store exactly as `send` does.
 
+![Conversation::send pipeline across Storage::load, Memory::recall with the State slot, Repair pass, Agent loop, and Storage::append](/img/diagrams/storage-conversation-flow.svg)
+
 ## `Agent::memory` shapes what is sent
 
 ```rust

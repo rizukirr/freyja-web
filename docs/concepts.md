@@ -6,12 +6,7 @@ Five ideas. Once these land, the rest of Freyja is detail you can look up.
 
 You build a `GenerateRequest`. Freyja converts it to whatever the endpoint expects.
 
-```
-                        ┌─→ OpenAI Responses   → flat item list
-GenerateRequest ─────────┼─→ Gemini             → flat step list
-   (what you write)      ├─→ Anthropic          → nested blocks
-                        └─→ Chat Completions   → nested, dedicated tool role
-```
+![Freyja converts between one neutral request or response model and four provider wire dialects](/img/diagrams/concepts-wire-formats.svg)
 
 The same happens in reverse: four differently shaped responses become one `GenerateResponse`. Streaming follows the same rule rather than escaping it: four differently shaped event formats become one `StreamEvent` sequence, and `EventStream::into_response` collapses that sequence into the same `GenerateResponse` a non-streaming call would have returned.
 

@@ -142,3 +142,26 @@ button:active, .primary-action:active { transform: translateY(1px); }
   .note-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
 }
 a > svg { display: inline-block; vertical-align: -0.125em; }
+.doc-diagram {
+  display: block;
+  margin-block: var(--space-lg);
+  padding: var(--space-md);
+  background: var(--color-paper-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+}
+.doc-diagram__svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  margin-inline: auto;
+}
+.markdown > p:has(> .doc-diagram) {
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  .doc-diagram {
+    padding: var(--space-xs);
+  }
+}

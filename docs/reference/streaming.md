@@ -84,6 +84,8 @@ Providers stream tool-call arguments and reasoning blobs in pieces: a few charac
 
 Text and refusals are the exception, because a fragment of text is useful on its own. Those arrive as deltas, which is the entire point of streaming.
 
+![Client::stream fragment assembly: EventStream passes text and refusal deltas through live, buffers tool arguments and reasoning chunks until complete, emits Done, and converts via into_response() to GenerateResponse](/img/diagrams/streaming-event-assembly.svg)
+
 ## into_response
 
 ```rust
