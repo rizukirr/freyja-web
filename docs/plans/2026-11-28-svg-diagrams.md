@@ -227,10 +227,10 @@ export default function MDXImg(props) {
 - Modify: `docusaurus.config.js:1-42`
 - Modify: `test/diagrams.test.mjs`
 
-- [ ] Step 1: Add a `preserveDiagramUrls` remark plugin in `docusaurus.config.js` and register it under `presets[0][1].docs.beforeDefaultRemarkPlugins`. The plugin walks mdast `image` nodes whose `url` matches `/^\/img\/diagrams\/[a-z0-9-]+\.svg$/`, checks `existsSync(resolve(siteDir, 'static', node.url.slice(1)))` (using `dirname(fileURLToPath(import.meta.url))` as `siteDir`), and rewrites existing diagram URLs to `pathname://${node.url}` so Docusaurus's `transformImage` strips `pathname://` without passing the SVG through `url-loader` while missing diagram URLs still trigger `onBrokenMarkdownImages: 'throw'`.
-- [ ] Step 2: Add a guard unit test in `test/diagrams.test.mjs` importing `docusaurus.config.js`, locating `beforeDefaultRemarkPlugins` on the classic docs preset, and verifying that an existing `/img/diagrams/concepts-wire-formats.svg` image node is rewritten to `pathname:///img/diagrams/concepts-wire-formats.svg` while a missing `/img/diagrams/does-not-exist.svg` node is left unchanged.
-- [ ] Step 3: Run `npm test && npm run build` and verify `build/docs/concepts/index.html` contains `data-diagram` and does not contain `data:image/svg+xml`.
-- [ ] Step 4: Commit `docusaurus.config.js` and `test/diagrams.test.mjs` with message `fix: preserve diagram SVG URLs before transformImage so MDXImg inlines them`
+- [x] Step 1: Add a `preserveDiagramUrls` remark plugin in `docusaurus.config.js` and register it under `presets[0][1].docs.beforeDefaultRemarkPlugins`. The plugin walks mdast `image` nodes whose `url` matches `/^\/img\/diagrams\/[a-z0-9-]+\.svg$/`, checks `existsSync(resolve(siteDir, 'static', node.url.slice(1)))` (using `dirname(fileURLToPath(import.meta.url))` as `siteDir`), and rewrites existing diagram URLs to `pathname://${node.url}` so Docusaurus's `transformImage` strips `pathname://` without passing the SVG through `url-loader` while missing diagram URLs still trigger `onBrokenMarkdownImages: 'throw'`.
+- [x] Step 2: Add a guard unit test in `test/diagrams.test.mjs` importing `docusaurus.config.js`, locating `beforeDefaultRemarkPlugins` on the classic docs preset, and verifying that an existing `/img/diagrams/concepts-wire-formats.svg` image node is rewritten to `pathname:///img/diagrams/concepts-wire-formats.svg` while a missing `/img/diagrams/does-not-exist.svg` node is left unchanged.
+- [x] Step 3: Run `npm test && npm run build` and verify `build/docs/concepts/index.html` contains `data-diagram` and does not contain `data:image/svg+xml`.
+- [x] Step 4: Commit `docusaurus.config.js` and `test/diagrams.test.mjs` with message `fix: preserve diagram SVG URLs before transformImage so MDXImg inlines them`
 
 ### Task 6: Add headless browser checks for diagrams across themes, mobile, and no-JS → verify: `npm run build` and headless browser suite exit 0
 
