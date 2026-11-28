@@ -102,10 +102,10 @@ test('all diagram SVGs are well-formed, tokenized, responsive, and free of colli
 - Modify: `static/img/diagrams/capability-three-layers.svg:18-20`
 - Modify: `test/diagrams.test.mjs`
 
-- [ ] Step 1: Update `test/diagrams.test.mjs` to parse every `.svg` in `static/img/diagrams/` with `svgo` (`optimize(content, {path: name})`) and reject any XML comment containing `--` (`<!--` followed by `--` before `-->`). This guard test fails before Step 2 on `capability-three-layers.svg:19`.
-- [ ] Step 2: Edit `static/img/diagrams/capability-three-layers.svg:19` to replace `<!-- Layer 3: WIRE FORMAT (highlighted with --color-accent) -->` with `<!-- Layer 3: WIRE FORMAT (highlighted with accent color) -->`.
-- [ ] Step 3: Run `node --test test/diagrams.test.mjs`
-- [ ] Step 4: Commit `static/img/diagrams/capability-three-layers.svg` and `test/diagrams.test.mjs` with message `fix: remove double hyphen in SVG comment and guard with SVGO parse`
+- [x] Step 1: Update `test/diagrams.test.mjs` to parse every `.svg` in `static/img/diagrams/` with `svgo` (`optimize(content, {path: name})`) and reject any XML comment containing `--` (`<!--` followed by `--` before `-->`). This guard test fails before Step 2 on `capability-three-layers.svg:19`.
+- [x] Step 2: Edit `static/img/diagrams/capability-three-layers.svg:19` to replace `<!-- Layer 3: WIRE FORMAT (highlighted with --color-accent) -->` with `<!-- Layer 3: WIRE FORMAT (highlighted with accent color) -->`.
+- [x] Step 3: Run `node --test test/diagrams.test.mjs`
+- [x] Step 4: Commit `static/img/diagrams/capability-three-layers.svg` and `test/diagrams.test.mjs` with message `fix: remove double hyphen in SVG comment and guard with SVGO parse`
 
 ### Task 4: Wire inline themed SVG renderer and styles → verify: `npm test` and `npm run build` both exit 0
 
