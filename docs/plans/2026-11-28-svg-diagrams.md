@@ -94,9 +94,22 @@ test('all diagram SVGs are well-formed, tokenized, responsive, and free of colli
 - [x] Step 7: Run `node -e "import('node:fs').then(fs => { for (const f of ['capability-three-layers.svg','capability-refusal-law.svg','capability-failure-asymmetry.svg','capability-neutral-vs-hatch.svg','capability-rack-and-engines.svg','capability-build-pipeline.svg']) { const s = fs.readFileSync('static/img/diagrams/' + f, 'utf8'); if (!/^<svg\b[^>]*xmlns=\"http:\/\/www\.w3\.org\/2000\/svg\"/.test(s) || !/<\/svg>\s*$/.test(s) || !/viewBox=\"0 0 \d+ \d+\"/.test(s) || /<defs\b|\bid=/.test(s) || !/var\(--color-[a-z0-9-]+,\s*#[0-9a-fA-F]{6}\)/.test(s)) throw new Error('Invalid ' + f); } })"`
 - [x] Step 8: Commit the 6 SVGs with message `docs: add capability model SVG diagrams`
 
+### Task 3b: Fix malformed XML comment in capability-three-layers.svg and add SVGO parse guard → verify: `node --test test/diagrams.test.mjs` exits 0
+
+**Blocked by:** Task 3
+
+**Files:**
+- Modify: `static/img/diagrams/capability-three-layers.svg:18-20`
+- Modify: `test/diagrams.test.mjs`
+
+- [ ] Step 1: Update `test/diagrams.test.mjs` to parse every `.svg` in `static/img/diagrams/` with `svgo` (`optimize(content, {path: name})`) and reject any XML comment containing `--` (`<!--` followed by `--` before `-->`). This guard test fails before Step 2 on `capability-three-layers.svg:19`.
+- [ ] Step 2: Edit `static/img/diagrams/capability-three-layers.svg:19` to replace `<!-- Layer 3: WIRE FORMAT (highlighted with --color-accent) -->` with `<!-- Layer 3: WIRE FORMAT (highlighted with accent color) -->`.
+- [ ] Step 3: Run `node --test test/diagrams.test.mjs`
+- [ ] Step 4: Commit `static/img/diagrams/capability-three-layers.svg` and `test/diagrams.test.mjs` with message `fix: remove double hyphen in SVG comment and guard with SVGO parse`
+
 ### Task 4: Wire inline themed SVG renderer and styles → verify: `npm test` and `npm run build` both exit 0
 
-**Blocked by:** Task 1, Task 2, Task 3
+**Blocked by:** Task 1, Task 2, Task 3, Task 3b
 
 **Files:**
 - Create: `src/theme/MDXComponents/Img/index.js`
