@@ -1,5 +1,18 @@
 # Responses
 
+`Agent::ask` and `Conversation::send` return a `Run`, which is the result of a whole agent run. `GenerateResponse` is what one model call returns, and it is the shape the rest of this page describes.
+
+```rust
+pub struct Run {
+    pub answer: String,
+    pub stop: StopReason,
+    pub usage: Usage,
+    pub turns: usize,
+}
+```
+
+`answer` is the final assistant text, `usage` is summed across every turn, and `turns` counts the requests the run made. `stop` says why the loop ended: `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped(reason)` when a hook ended it, or `OverBudget`. Like `ResponseStatus` below, `StopReason` is `#[non_exhaustive]`.
+
 `GenerateResponse` is the normalized answer. Whatever the vendor returned, this is the shape you work with.
 
 ```rust
@@ -191,18 +204,18 @@ Forward compatibility inside `content` works differently, and this is where the 
 
 ## Handling a response
 
-```rust
-let response = client.generate(&request).await?;
+A run is handled by its `stop`:
 
-match response.status {
-    ResponseStatus::Completed => println!("{}", response.output_text()),
-    ResponseStatus::Incomplete => {
-        println!("truncated: {}", response.output_text());
-    }
-    ResponseStatus::RequiresAction => {
-        // run the tools, see docs/tools.md
-    }
-    ResponseStatus::Failed => eprintln!("the provider failed to answer"),
-    ResponseStatus::Other(ref status) => eprintln!("unhandled status: {status}"),
+```rust
+let run = agent.ask("What is 20 + 22?").await?;
+
+match run.stop {
+    StopReason::Answered => println!("{}", run.answer),
+    StopReason::Incomplete => println!("truncated: {}", run.answer),
+    StopReason::MaxTurns => eprintln!("still asking for tools after {} turns", run.turns),
+    StopReason::Refused => eprintln!("the model declined"),
+    _ => eprintln!("stopped early: {:?}", run.stop),
 }
 ```
+
+A single model call is handled by its `status`, and [Calling the model directly](../calling-the-model-directly.md#one-request-one-response) has that example.

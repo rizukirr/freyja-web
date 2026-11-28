@@ -1,6 +1,20 @@
 # Requests
 
-`GenerateRequest` describes what you want from a model, without naming a vendor. Every field is public, and every field has a chainable builder method.
+`GenerateRequest` describes what you want from a model, without naming a vendor. An agent builds one for each turn, and the `Agent` builders set its fields, so most code never constructs one by hand:
+
+```rust
+let agent = Agent::new(client)
+    .model("gpt-5.6-sol")
+    .system("Be concise.")
+    .max_tokens(512)
+    .temperature(0.2);
+
+let run = agent.ask("Summarize this release.").await?;
+```
+
+`model`, `max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `tool_choice` and `extra_for` carry through to every request the agent sends, `system` becomes the system message, and `tool` and `tools` fill `tools`. The rest of this page is the field reference. To build a `GenerateRequest` yourself, see [Calling the model directly](../calling-the-model-directly.md).
+
+ Every field is public, and every field has a chainable builder method.
 
 ```rust
 pub struct GenerateRequest {
@@ -228,19 +242,13 @@ The rules are OpenAI's. Gemini accepts schemas with or without them, and Anthrop
 
 ## Reusing a request across turns
 
-Because `generate` borrows the request, you can keep extending one across a conversation:
+A `Conversation` keeps the settings pinned across every turn, and its storage keeps the transcript, so there is no request to extend by hand:
 
 ```rust
-let mut request = GenerateRequest::new()
-    .message(Message::text(Role::User, "What is 20 + 22?"));
+let mut chat = agent.conversation(InMemoryStorage::new());
 
-let response = client.generate(&request).await?;
-
-request = request
-    .message(response.to_message())
-    .message(Message::text(Role::User, "Now double it."));
-
-let second = client.generate(&request).await?;
+let first = chat.send("What is 20 + 22?").await?;
+let second = chat.send("Now double it.").await?;
 ```
 
-This is the same pattern the tool loop uses, and it keeps model, tools, and sampling settings pinned across every turn without repeating them.
+Model, tools and sampling settings stay as the agent set them. See [Storage](storage.md) for where the turns are kept.

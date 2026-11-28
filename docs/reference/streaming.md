@@ -1,38 +1,39 @@
 # Streaming
 
-`Client::stream` returns the same answer as `generate`, delivered as it arrives.
+An agent streams through a `Conversation`. `send_streaming` runs the whole turn, tool calls included, and hands each event to a closure as it happens.
 
 ```rust
-pub async fn stream(&self, request: &GenerateRequest)
-    -> Result<EventStream, Error>
+use freyja::{Agent, AgentEvent, InMemoryStorage, StreamEvent};
+
+let agent = Agent::new(client).tool(add).max_turns(5);
+let mut chat = agent.conversation(InMemoryStorage::new());
+
+let run = chat
+    .send_streaming("What is 20 + 22?", |event| match event {
+        AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
+        AgentEvent::ToolResult { name, output, .. } => println!("[{name}: {output}]"),
+        _ => {}
+    })
+    .await?;
+
+println!("\n{} turns", run.turns);
 ```
 
-It returns once the provider has accepted the request, so a non-success status arrives here as `Error::Api` rather than part-way through iteration. By the time you hold an `EventStream`, the request is past authentication, rate limiting, and model validation.
+`send_streaming_with` takes a `Context` as well. The call returns the same `Run` that `send` would have, so `run.answer`, `run.stop` and `run.usage` are all there once the stream ends. Text deltas arrive mid-line, so flush after each one if you are printing them, or nothing appears until the process exits. `examples/streaming.rs` is the full version.
 
-## Driving the stream
+## AgentEvent
 
 ```rust
-use freyja::StreamEvent;
-
-let request = GenerateRequest::new().message(Message::text(Role::User, "Hello"));
-let mut stream = client.stream(&request).await?;
-
-while let Some(event) = stream.next().await? {
-    if let StreamEvent::TextDelta(text) = event {
-        print!("{text}");
-    }
+#[non_exhaustive]
+pub enum AgentEvent {
+    Model(StreamEvent),
+    ToolResult { id: String, name: String, output: String },
 }
 ```
 
-```rust
-pub async fn next(&mut self) -> Result<Option<StreamEvent>, Error>
-```
+`Model` is something the model streamed, exactly as the model yields it, and a tool call arrives there as `StreamEvent::ToolCall` before the tool runs. `ToolResult` fires once the turn's tool calls have all finished, in the order the model requested them, and it carries the text the model is about to read. A call that was denied or failed is reported too.
 
-The `?` sits inside the `while let`, not after it. `next` returns `Result<Option<_>>`: the `Result` is whether the stream is still healthy, the `Option` is whether there is anything left. `None` means the provider closed the body, and it is the loop's only exit.
-
-Frames carrying nothing you can act on, such as keepalives and sentinels, are consumed without producing an event, so every event you receive is one you can do something with.
-
-Text deltas arrive mid-line. If you are printing them, flush after each one or nothing appears until the process exits. `examples/streaming.rs` is the full version of the loop above.
+The enum is `#[non_exhaustive]`, so a `match` needs a trailing `_ => {}` arm.
 
 ## StreamEvent
 
@@ -60,21 +61,21 @@ pub enum StreamEvent {
 The enum is `#[non_exhaustive]`, so a `match` needs a trailing `_ => {}` arm. A provider gaining an event Freyja can model will not break your build.
 
 ```rust
-while let Some(event) = stream.next().await? {
-    match event {
-        StreamEvent::TextDelta(text) => print!("{text}"),
-        StreamEvent::ToolCall { id, name, arguments } => {
+let run = chat
+    .send_streaming("What is 20 + 22?", |event| match event {
+        AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
+        AgentEvent::Model(StreamEvent::ToolCall { id, name, arguments }) => {
             println!("{name}({arguments}) as {id}");
         }
-        StreamEvent::Done { status, usage, .. } => {
+        AgentEvent::Model(StreamEvent::Done { status, usage, .. }) => {
             println!("ended {status:?} after {usage:?}");
         }
         _ => {}
-    }
-}
+    })
+    .await?;
 ```
 
-`Done` is where `status` and `usage` come from. There is no separate call to make afterwards.
+`Done` fires at the end of each model call, so a run with tools sees it once per turn. The totals for the whole run are on `run.usage`.
 
 ## Fragments are never exposed
 
@@ -86,72 +87,17 @@ Text and refusals are the exception, because a fragment of text is useful on its
 
 ![Client::stream fragment assembly: EventStream passes text and refusal deltas through live, buffers tool arguments and reasoning chunks until complete, emits Done, and converts via into_response() to GenerateResponse](/img/diagrams/streaming-event-assembly.svg)
 
+## Streaming one model call
+
+`Client::stream` is the call under `send_streaming`. It returns once the provider has accepted the request, so a non-success status arrives as `Error::Api` rather than part-way through iteration, and it yields `StreamEvent` values you drain with `next`. [Calling the model directly](../calling-the-model-directly.md#streaming-events) has the loop.
+
 ## into_response
 
-```rust
-pub fn into_response(self) -> Result<GenerateResponse, Error>
-```
+`EventStream::into_response` consumes a drained stream and hands back the `GenerateResponse` that `generate` would have returned for the same turn. `id`, `model`, `status`, `content` and `usage` are identical, and `to_message()` produces the same assistant turn.
 
-Consumes the drained stream and hands back the `GenerateResponse` that `generate` would have returned for the same turn.
-
-```rust
-let mut stream = client.stream(&request).await?;
-while let Some(event) = stream.next().await? {
-    // render as it arrives
-}
-
-let response = stream.into_response()?;
-```
-
-What matches `generate` exactly:
-
-| | |
-|---|---|
-| `id`, `model`, `status` | Identical |
-| `content` | Identical part for part, in order |
-| `usage` | Identical, including Anthropic's computed total |
-| `to_message()` | Produces the same assistant turn |
-
-What differs is `provider_metadata`, and it differs by shape rather than by accident. `generate` collects the fields Freyja does not model, using serde's flatten, so you get the leftovers. A stream carries the provider's terminal object whole, because that object is what the final frame contains. Both are the provider's own data; read them accordingly, and do not compare the two paths field for field. See [Responses](responses.md#provider_metadata).
+What differs is `provider_metadata`, and it differs by shape rather than by accident. `generate` collects the fields Freyja does not model, using serde's flatten, so you get the leftovers. A stream carries the provider's terminal object whole, because that object is what the final frame contains. Both are the provider's own data, so do not compare the two paths field for field. See [Responses](responses.md#provider_metadata).
 
 Calling `into_response` before `next` has returned `None` fails with `Error::Stream`. A response that looks complete but is not, replayed to a provider on the next turn, fails in ways that are hard to trace back here, so Freyja refuses instead. Drain first.
-
-## A streaming tool loop
-
-Because a drained stream converts back into a `GenerateResponse`, the tool loop is the one from [Tool calling](tools.md#a-complete-loop) with the single `generate` call replaced by drain-then-convert. Nothing after that line changes.
-
-```rust
-let mut request = GenerateRequest::new()
-    .message(Message::text(Role::User, "What is 20 + 22?"))
-    .tools([add_tool]);
-
-for _ in 0..5 {
-    let mut stream = client.stream(&request).await?;
-
-    while let Some(event) = stream.next().await? {
-        if let StreamEvent::TextDelta(text) = event {
-            print!("{text}");
-        }
-    }
-
-    let response = stream.into_response()?;
-
-    if !response.has_tool_calls() {
-        break;
-    }
-
-    let results: Vec<Message> = response
-        .tool_calls()
-        .map(|(id, name, arguments)| Message::tool_result(id, dispatch(name, arguments)))
-        .collect();
-
-    request = request
-        .message(response.to_message())
-        .extend_messages(results);
-}
-```
-
-The bound is still not optional, for the same reason. You can dispatch a tool the moment its `StreamEvent::ToolCall` arrives rather than waiting for the drain, since arguments are complete by then, but you still need the drained response to build the assistant turn: `to_message()` carries the reasoning blocks that Gemini and Anthropic require back verbatim, and hand-assembling that turn from the events fails at the API.
 
 ## Timeouts
 

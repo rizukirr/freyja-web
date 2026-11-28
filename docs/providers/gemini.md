@@ -13,6 +13,7 @@ Implemented against the Interactions API.
 
 ```rust
 let client = Client::from_env(EndpointPreset::Gemini)?;
+let agent = Agent::new(client);
 ```
 
 This backend is less complete than OpenAI. Read the gaps below before relying on it.

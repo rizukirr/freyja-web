@@ -7,7 +7,6 @@
     "start": "docusaurus start --host 127.0.0.1",
     "build": "docusaurus build",
     "serve": "docusaurus serve --host 127.0.0.1",
-    "sync-docs": "node scripts/sync-docs.mjs",
     "test": "node --test test/*.test.mjs",
     "test:browser": "node scripts/check-browser.mjs"
   },

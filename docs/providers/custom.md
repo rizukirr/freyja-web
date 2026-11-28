@@ -16,7 +16,7 @@ A preset is only a `EndpointConfig` with the fields filled in. There is nothing 
 When all you need is a dialect, a name, a URL, and a key:
 
 ```rust
-use freyja::{Client, Dialect};
+use freyja::{Agent, Client, Dialect};
 
 let client = Client::custom(
     Dialect::OpenAiChat,
@@ -24,6 +24,7 @@ let client = Client::custom(
     "https://gateway.internal/v1",
     std::env::var("GATEWAY_API_KEY")?,
 );
+let agent = Agent::new(client);
 ```
 
 Auth follows the dialect, so this is `Authorization: Bearer` without saying so. Everything below is for when you need more than those four things.

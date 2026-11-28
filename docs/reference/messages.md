@@ -113,10 +113,12 @@ Message::tool_result("call_1", "42")
 Images ride alongside text in a user turn:
 
 ```rust
-let request = GenerateRequest::new().message(Message::new(Role::User, vec![
-    InputContent::Text("Describe this.".into()),
-    InputContent::ImageUrl("https://example.com/photo.jpg".into()),
-]));
+let run = agent
+    .ask(Message::new(Role::User, vec![
+        InputContent::Text("Describe this.".into()),
+        InputContent::ImageUrl("https://example.com/photo.jpg".into()),
+    ]))
+    .await?;
 ```
 
 Data URIs work the same way, which is how you send local files:

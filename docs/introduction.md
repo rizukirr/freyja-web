@@ -8,6 +8,8 @@ You write one request. Freyja translates it into whatever wire format the model 
 let client = Client::from_env(EndpointPreset::OpenAi)?;
 // or EndpointPreset::Anthropic, or EndpointPreset::Gemini, or your own endpoint.
 // Nothing else in your program changes.
+let run = Agent::new(client).ask("Name three Rust crates.").await?;
+println!("{}", run.answer);
 ```
 
 ## Why that matters
@@ -20,7 +22,7 @@ Write against one of those directly and you have written a program that only wor
 
 ## What Freyja is for
 
-**Building agents.** The library's centre of gravity is the tool-calling loop: the model asks for a function, you run it, you feed the result back, it continues. Everything else exists to make that loop work identically on every vendor. If you only want to send a prompt and print a string, Freyja does that too, and a thinner library would also do.
+**Building agents.** The library's centre of gravity is the tool-calling loop: the model asks for a function, you run it, you feed the result back, it continues. Everything else exists to make that loop work identically on every vendor. If you only want to send a prompt and print a string, `Agent::new(client).ask(...)` does that with no tools, and [Calling the model directly](calling-the-model-directly.md) covers the bare request.
 
 ## What Freyja is not
 

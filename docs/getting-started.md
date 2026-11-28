@@ -43,7 +43,7 @@ Add `dotenvy` as a dev-dependency if you want `.env` loaded automatically, as th
 ## Your first call
 
 ```rust
-use freyja::{Client, GenerateRequest, Message, EndpointPreset, Role};
+use freyja::{Agent, Client, EndpointPreset};
 
 #[tokio::main]
 async fn main() {
@@ -56,19 +56,18 @@ async fn main() {
         }
     };
 
-    let request = GenerateRequest::new()
-        .message(Message::text(Role::User, "Name three Rust crates."));
-
-    match client.generate(&request).await {
-        Ok(response) => println!("{}", response.output_text()),
+    match Agent::new(client).ask("Name three Rust crates.").await {
+        Ok(run) => println!("{}", run.answer),
         Err(error) => eprintln!("request failed: {error}"),
     }
 }
 ```
 
+`Agent::new` takes the client, `ask` sends one question and returns a `Run`. `run.answer` is the text, and `run.usage` is the tokens the run spent. With no tools registered, the run is one request and one answer. To send a bare request with no agent around it, see [Calling the model directly](calling-the-model-directly.md).
+
 `from_env` returns an `Error::MissingApiKey` that names the variable rather than panicking when the variable is missing, so a misconfigured deployment tells you what is wrong instead of sending an unauthenticated request.
 
-Note what the request does *not* set: no model, no temperature, no token cap. Every unset field means "the provider decides", which is what makes this same request valid on all three providers. See [Concepts](concepts.md#3-unset-means-the-vendor-decides).
+Note what the agent does *not* set: no model, no temperature, no token cap. Every unset field means "the provider decides", which is what makes this same call valid on all three providers. See [Concepts](concepts.md#3-unset-means-the-vendor-decides).
 
 ## Switch provider
 
@@ -78,7 +77,7 @@ Change one line:
 let provider = EndpointPreset::Anthropic;
 ```
 
-Nothing else moves. Freyja translates the same neutral request into a completely different wire format.
+Nothing else moves. Freyja translates the same neutral request the agent builds into a completely different wire format.
 
 Portable does not mean identical, though. Each provider refuses a different slice of the request, so one using `previous_response_id` fails on Anthropic or Chat Completions. You get an error before the network call rather than a wrong answer. The [provider pages](providers/README.md) say which is which.
 
@@ -102,28 +101,20 @@ Four things: which wire format, a name for error messages, the root URL, and the
 This is the reason to use this library rather than a thinner one. Annotate a typed function and Freyja derives its JSON Schema and executor:
 
 ```rust
-use freyja::{Tool, tool};
+use freyja::{Agent, tool};
 
 #[tool(description = "adds two numbers together", strict = true)]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }
 
-let tools = [add];
-let definitions = tools.iter().map(|tool| tool.definition()).collect::<Vec<_>>();
+let agent = Agent::new(client).tool(add).max_turns(5);
+let run = agent.ask("What is 20 + 22?").await?;
 
-let request = GenerateRequest::new()
-    .message(Message::text(Role::User, "What is 20 + 22?"))
-    .tools(definitions);
-
-let response = client.generate(&request).await?;
-
-for (id, name, arguments) in response.tool_calls() {
-    println!("model wants {name}({arguments})");
-}
+println!("{}", run.answer);
 ```
 
-The model does not run anything. It asks; you find the requested `Tool`, call `call(arguments, &cx)`, and decide how to report failures. Turning that into a loop is [Building an agent](building-an-agent.md), or hand it to [`Agent`](building-an-agent.md#agent-runs-this-loop-for-you), which does it for you.
+The model does not run anything. It asks, and `Agent` finds the requested tool, runs it, sends the result back and repeats until the model answers or `max_turns` stops it. For several turns, `agent.conversation(InMemoryStorage::new())` and `send` keep the history. The loop in full is [Building an agent](building-an-agent.md), and writing it by hand is [Calling the model directly](calling-the-model-directly.md#your-own-tool-loop).
 
 ## Run the examples
 

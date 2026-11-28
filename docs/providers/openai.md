@@ -12,6 +12,7 @@ Implemented against the Responses API.
 
 ```rust
 let client = Client::from_env(EndpointPreset::OpenAi)?;
+let agent = Agent::new(client);
 ```
 
 This is the most complete of the four dialect mappings. It is not the only one exercised end to end any more: Anthropic and Chat Completions both record live tool round trips too. See [Verification status](#verification-status).

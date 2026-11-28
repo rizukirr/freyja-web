@@ -300,17 +300,16 @@ One thing the cap does not do: it bounds the *size* of what reaches your logs, n
 Propagate with `?` when the caller decides:
 
 ```rust
-async fn ask(client: &Client, question: &str) -> Result<String, Error> {
-    let request = GenerateRequest::new().message(Message::text(Role::User, question));
-    Ok(client.generate(&request).await?.output_text())
+async fn ask(agent: &Agent, question: &str) -> Result<String, Error> {
+    Ok(agent.ask(question).await?.answer)
 }
 ```
 
 Branch on the name when you want to act on the cause:
 
 ```rust
-match client.generate(&request).await {
-    Ok(response) => println!("{}", response.output_text()),
+match agent.ask("What is 20 + 22?").await {
+    Ok(run) => println!("{}", run.answer),
 
     Err(Error::RateLimit { retry_after, .. }) => {
         back_off(retry_after.unwrap_or(Duration::from_secs(1)));
@@ -330,8 +329,8 @@ match client.generate(&request).await {
 Or skip the match entirely when all you need is whether to try again:
 
 ```rust
-match client.generate(&request).await {
-    Ok(response) => println!("{}", response.output_text()),
+match agent.ask("What is 20 + 22?").await {
+    Ok(run) => println!("{}", run.answer),
     Err(error) if error.is_retryable() => {
         back_off(error.retry_after().unwrap_or(Duration::from_secs(1)));
     }
@@ -352,8 +351,8 @@ What Freyja does instead is make the decision cheap. It reads the body and the h
 ```rust
 let mut attempt = 0;
 loop {
-    match client.generate(&request).await {
-        Ok(response) => break Ok(response),
+    match agent.ask("What is 20 + 22?").await {
+        Ok(run) => break Ok(run),
         Err(error) if error.is_retryable() && attempt < 3 => {
             let wait = error
                 .retry_after()
