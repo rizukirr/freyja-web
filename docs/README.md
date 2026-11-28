@@ -20,6 +20,7 @@ Read these in order the first time. About twenty minutes end to end.
 | [Getting started](getting-started.md) | Install, set a key, make a call |
 | [Concepts](concepts.md) | The five ideas everything else follows from |
 | [Building an agent](building-an-agent.md) | Tools, the loop, and what will bite you |
+| [Calling the model directly](calling-the-model-directly.md) | The low-level calls under Agent: one request, typed output, raw streams, your own loop |
 | [Extending Freyja](extending.md) | Writing a `Tool`, `Storage`, `Memory` or `TokenCounter` in a crate of your own |
 
 ## Providers

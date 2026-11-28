@@ -5,7 +5,7 @@ export default {
       'introduction', 'getting-started', 'concepts', 'features'
     ]},
     {type: 'category', label: 'Build with Freyja', collapsed: false, items: [
-      'building-an-agent', 'extending'
+      'building-an-agent', 'calling-the-model-directly', 'extending'
     ]},
     {type: 'category', label: 'Providers', link: {type: 'doc', id: 'providers/index'}, items: [
       'providers/openai', 'providers/anthropic', 'providers/gemini', 'providers/openai-chat', 'providers/custom'
