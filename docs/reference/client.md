@@ -1,5 +1,7 @@
 # Client
 
+These are the low-level calls under `Agent`. For a guided tour, read [Calling the model directly](../calling-the-model-directly.md).
+
 `Client` is the entry point. It holds three things: which endpoint to talk to, the credentials for it, and the HTTP client used to reach it.
 
 ```rust

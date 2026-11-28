@@ -13,6 +13,7 @@ Implemented against the Messages API.
 
 ```rust
 let client = Client::from_env(EndpointPreset::Anthropic)?;
+let agent = Agent::new(client);
 ```
 
 Verified against the live endpoint: a full tool round trip completes, prompt to tool call to result to answer. See [Verification status](#verification-status) for what that does and does not cover.
@@ -44,9 +45,8 @@ Anthropic is the only supported provider that requires `max_tokens` on every req
 When `max_tokens` is unset, Freyja sends `16000`. It is a cap and not a target, so the model still stops when it is finished, but it is a real number chosen by the library rather than by you or by the vendor. Set it explicitly on any request where the ceiling matters:
 
 ```rust
-GenerateRequest::new()
-    .message(Message::text(Role::User, "Hello"))
-    .max_tokens(1024);
+let agent = Agent::new(client).max_tokens(1024);
+let run = agent.ask("Hello").await?;
 ```
 
 The header is declared by `Dialect::required_headers` in `src/dialect/mod.rs`.

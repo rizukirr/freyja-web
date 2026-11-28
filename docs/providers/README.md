@@ -24,6 +24,7 @@ Three presets, for the three first-party vendors whose endpoints Freyja is willi
 
 ```rust
 let client = Client::from_env(EndpointPreset::Anthropic)?;
+let agent = Agent::new(client);
 ```
 
 All three complete a live tool round trip. Read the provider page before relying on a capability; coverage is not uniform, and each page has a table saying exactly what is refused.
@@ -39,6 +40,7 @@ let client = Client::custom(
     "https://api.deepseek.com/v1",
     api_key,
 );
+let agent = Agent::new(client);
 ```
 
 That covers DeepSeek, Groq, Together, Fireworks, OpenRouter, Ollama, vLLM, LM Studio, xAI, Mistral, and Gemini's own OpenAI-compatible endpoint, among others. [Custom providers](custom.md) has base URLs to start from and the full builder.
@@ -60,7 +62,7 @@ If a vendor's docs show `messages` with `choices` in the response, it is `OpenAi
 
 ### Streaming
 
-All four dialects stream, through the same `Client::stream` call and the same `StreamEvent` sequence. Three differences reach the caller:
+All four dialects stream, through the same `Conversation::send_streaming` call and the same `StreamEvent` sequence. Three differences reach the caller:
 
 | Dialect | What differs |
 |---|---|

@@ -23,6 +23,7 @@ let client = Client::custom(
     "https://api.deepseek.com/v1",
     std::env::var("DEEPSEEK_API_KEY")?,
 );
+let agent = Agent::new(client);
 ```
 
 That is not a lesser path. A preset is only a `EndpointConfig` with the fields filled in, and this dialect works identically either way.

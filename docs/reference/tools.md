@@ -17,19 +17,15 @@ Steps 2 through 5 repeat as long as the model keeps asking for tools, which is w
 ## Declaring a typed tool
 
 ```rust
-use freyja::{Tool, tool};
+use freyja::{Agent, tool};
 
 #[tool(description = "adds two numbers together", strict = true)]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }
 
-let tools = [add];
-let definitions = tools.iter().map(|tool| tool.definition()).collect::<Vec<_>>();
-
-let request = GenerateRequest::new()
-    .message(Message::text(Role::User, "What is 20 + 22?"))
-    .tools(definitions);
+let agent = Agent::new(client).tool(add);
+let run = agent.ask("What is 20 + 22?").await?;
 ```
 
 The macro keeps your function and adds a same-named value whose type implements `Tool`. Its typed parameters generate the object schema, `description` tells the model when to use it, and `strict` defaults to `false`. `Tool::call` deserializes the model's JSON arguments, calls the original function, and serializes the return value as JSON.
@@ -284,71 +280,11 @@ if response.has_tool_calls() {
 
 ## Sending results back
 
-Two turns go back for each round: the assistant turn showing what the model asked for, then one `Role::Tool` turn per result.
+`Agent` sends the results back for you. If you drive the loop yourself, two turns go back for each round: the assistant turn showing what the model asked for, then one `Role::Tool` turn per result. `response.to_message()` builds the assistant turn, including every tool call and every reasoning block the response contained.
 
-```rust
-let results: Vec<Message> = response
-    .tool_calls()
-    .map(|(id, name, arguments)| {
-        let output = run_tool(name, arguments);
-        Message::tool_result(id, output)
-    })
-    .collect();
+Do not hand-assemble that turn. A `Message` you build yourself from the tool calls alone will be missing the reasoning parts, and Gemini rejects the request outright with `Request contains an invalid argument`. Anthropic behaves the same way with its signed `thinking` blocks. The assistant turn also has to come before the results, since providers correlate a result to a call by id.
 
-request = request
-    .message(response.to_message())
-    .extend_messages(results);
-```
-
-The assistant turn matters, and for more than one reason. Providers correlate a result to a call by id, and a result whose call is missing from the transcript is an error. It also carries opaque reasoning state, which reasoning models require back verbatim. `to_message()` builds that turn for you, including every tool call and every reasoning block the response contained.
-
-Do not hand-assemble this turn. A `Message` you build yourself from the tool calls alone will be missing the reasoning parts, and Gemini rejects the request outright with `Request contains an invalid argument`. Anthropic behaves the same way with its signed `thinking` blocks. Rebuilding an identical looking tool call is not enough, since the signature is what gets validated.
-
-Order matters too. The assistant turn has to come before the results.
-
-## A complete loop
-
-This is the pattern in `examples/tool_loop.rs`, reduced to its essentials:
-
-```rust
-let tools: Vec<Arc<dyn Tool>> = vec![Arc::new(add), Arc::new(wait)];
-let cx = Context::new();
-
-let mut request = GenerateRequest::new()
-    .message(Message::text(Role::User, "What is 20 + 22?"))
-    .tools(tools.iter().map(|tool| tool.definition()).collect::<Vec<_>>());
-
-for _ in 0..5 {
-    let response = client.generate(&request).await?;
-
-    if !response.has_tool_calls() {
-        println!("{}", response.output_text());
-        break;
-    }
-
-    let mut results: Vec<Message> = Vec::new();
-    for (id, name, arguments) in response.tool_calls() {
-        let output = match tools.iter().find(|tool| tool.name() == name) {
-            Some(tool) => tool
-                .call(arguments, &cx)
-                .await
-                .unwrap_or_else(|error| format!("error: {error}")),
-            None => format!("error: unknown tool '{name}'"),
-        };
-        results.push(Message::tool_result(id, output));
-    }
-
-    request = request
-        .message(response.to_message())
-        .extend_messages(results);
-}
-```
-
-Two tools of different types share one collection only once they are erased, hence `Vec<Arc<dyn Tool>>`. A loop with a single tool can hold it concretely and skip the `Arc`.
-
-The bound is not optional. A model can keep requesting tools indefinitely, and without a cap the loop can run until your budget is gone.
-
-The same loop works while streaming. Drain the stream, call `into_response()`, and everything from `has_tool_calls()` onwards is unchanged. See [Streaming](streaming.md#a-streaming-tool-loop).
+The full loop, with dispatch and the bound on rounds, is in [Calling the model directly](../calling-the-model-directly.md#your-own-tool-loop). Two tools of different types share one collection only once they are erased, hence `Vec<Arc<dyn Tool>>` there. A model can keep requesting tools indefinitely, so the bound is not optional.
 
 ## Returning errors to the model
 
