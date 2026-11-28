@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" role="img" aria-label="Four-stage streaming pipeline showing shared dialect-independent layers and the dialect-specific decoder">
+  <rect width="760" height="230" fill="var(--color-paper, #f8f6f0)"/>
+
+  <!-- Legend -->
+  <rect x="16" y="16" width="14" height="12" rx="2" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="36" y="26" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">Shared (dialect-independent)</text>
+  <rect x="224" y="16" width="14" height="12" rx="2" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-accent, #245b45)" stroke-width="2"/>
+  <text x="244" y="26" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-accent, #245b45)">Dialect-specific decoder</text>
+
+  <!-- Stage 1: response bytes -->
+  <rect x="14" y="48" width="130" height="114" rx="6" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="79" y="68" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.05em" fill="var(--color-muted, #59645d)">TRANSPORT</text>
+  <text x="79" y="94" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" fill="var(--color-ink, #202722)">response bytes</text>
+  <line x1="28" y1="106" x2="130" y2="106" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="79" y="126" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">raw UTF-8</text>
+  <text x="79" y="143" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">chunks</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="144" y1="105" x2="160" y2="105" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.5"/>
+  <polygon points="159,100 167,105 159,110" fill="var(--color-ink-2, #3e4c42)"/>
+
+  <!-- Stage 2: stream::SseBuffer -->
+  <rect x="168" y="48" width="164" height="114" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="250" y="68" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.05em" fill="var(--color-muted, #59645d)">SHARED LAYER</text>
+  <text x="250" y="94" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" fill="var(--color-ink, #202722)">stream::SseBuffer</text>
+  <line x1="184" y1="106" x2="316" y2="106" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="250" y="126" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">complete frames</text>
+  <text x="250" y="143" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">dialect-independent</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="332" y1="105" x2="348" y2="105" stroke="var(--color-accent, #245b45)" stroke-width="1.5"/>
+  <polygon points="347,100 355,105 347,110" fill="var(--color-accent, #245b45)"/>
+
+  <!-- Stage 3: dialect::<name>::Decoder -->
+  <rect x="356" y="48" width="202" height="114" rx="6" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-accent, #245b45)" stroke-width="2"/>
+  <text x="457" y="68" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.05em" fill="var(--color-accent, #245b45)">DIALECT-SPECIFIC</text>
+  <text x="457" y="94" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" font-weight="600" fill="var(--color-ink, #202722)">dialect::&lt;name&gt;::Decoder</text>
+  <line x1="372" y1="106" x2="542" y2="106" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="457" y="126" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="var(--color-ink-2, #3e4c42)">RawDelta values</text>
+  <text x="457" y="143" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">dialect-specific</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="558" y1="105" x2="574" y2="105" stroke="var(--color-accent, #245b45)" stroke-width="1.5"/>
+  <polygon points="573,100 581,105 573,110" fill="var(--color-accent, #245b45)"/>
+
+  <!-- Stage 4: stream::Assembler -->
+  <rect x="582" y="48" width="164" height="114" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="664" y="68" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="9.5" font-weight="600" letter-spacing="0.05em" fill="var(--color-muted, #59645d)">SHARED LAYER</text>
+  <text x="664" y="94" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="600" fill="var(--color-ink, #202722)">stream::Assembler</text>
+  <line x1="598" y1="106" x2="730" y2="106" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="664" y="126" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">neutral StreamEvent</text>
+  <text x="664" y="143" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-ink-2, #3e4c42)">+ GenerateResponse</text>
+
+  <!-- Footer note -->
+  <rect x="14" y="178" width="732" height="36" rx="4" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="380" y="200" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)"><tspan font-family="'IBM Plex Mono', monospace">SseBuffer</tspan> buffers raw bytes across split UTF-8 codepoints. <tspan font-family="'IBM Plex Mono', monospace">Assembler</tspan> guarantees parity with <tspan font-family="'IBM Plex Mono', monospace">Client::generate</tspan>.</text>
+</svg>

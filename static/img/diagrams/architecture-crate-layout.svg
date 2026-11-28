@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Freyja src crate layout across public API, dispatch core, and crate-private internal bands">
+  <rect width="760" height="360" fill="var(--color-paper, #f8f6f0)"/>
+  <text x="18" y="20" font-family="'IBM Plex Sans', sans-serif" font-size="11.5" fill="var(--color-muted, #59645d)"><tspan font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">src/</tspan>  Crate module layout and visibility boundaries</text>
+
+  <!-- Band 1: Public API surface -->
+  <rect x="16" y="30" width="728" height="96" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-accent, #245b45)" stroke-width="1.25"/>
+  <text x="28" y="47" font-family="'IBM Plex Sans', sans-serif" font-size="10" font-weight="600" letter-spacing="0.06em" fill="var(--color-accent, #245b45)">PUBLIC API SURFACE</text>
+  <text x="732" y="47" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-accent, #245b45)">pub</text>
+
+  <rect x="28" y="56" width="132" height="60" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="40" y="75" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">lib.rs</text>
+  <text x="40" y="92" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">flat re-exports</text>
+  <text x="40" y="106" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">and crate docs</text>
+
+  <rect x="170" y="56" width="204" height="60" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="182" y="75" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">model/</text>
+  <text x="182" y="92" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">neutral requests, responses,</text>
+  <text x="182" y="106" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">messages, and tools</text>
+
+  <rect x="384" y="56" width="190" height="60" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="396" y="75" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">endpoint/</text>
+  <text x="396" y="92" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-muted, #59645d)">EndpointConfig, Auth</text>
+  <text x="396" y="106" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-muted, #59645d)">presets.rs</text>
+
+  <rect x="584" y="56" width="148" height="60" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="596" y="75" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">error.rs</text>
+  <text x="596" y="92" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-muted, #59645d)">Error</text>
+  <text x="596" y="106" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-muted, #59645d)">TransportError</text>
+
+  <!-- Arrow Band 1 -> Band 2 -->
+  <line x1="380" y1="126" x2="380" y2="144" stroke="var(--color-accent, #245b45)" stroke-width="1.75"/>
+  <polygon points="374,143 386,143 380,151" fill="var(--color-accent, #245b45)"/>
+  <text x="394" y="143" font-family="'IBM Plex Sans', sans-serif" font-size="10" fill="var(--color-muted, #59645d)">dispatches via Client</text>
+
+  <!-- Band 2: Dispatch core -->
+  <rect x="16" y="152" width="728" height="66" rx="6" fill="var(--color-paper-3, #e6e9df)" stroke="var(--color-accent, #245b45)" stroke-width="1.25"/>
+  <text x="28" y="169" font-family="'IBM Plex Sans', sans-serif" font-size="10" font-weight="600" letter-spacing="0.06em" fill="var(--color-accent, #245b45)">DISPATCH CORE</text>
+  <text x="732" y="169" text-anchor="end" font-family="'IBM Plex Sans', sans-serif" font-size="10" fill="var(--color-muted, #59645d)">closed Dialect dispatch</text>
+
+  <rect x="28" y="176" width="704" height="34" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="42" y="197" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">client.rs</text>
+  <line x1="122" y1="183" x2="122" y2="203" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="136" y="197" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-ink-2, #3e4c42)"><tspan font-family="'IBM Plex Mono', monospace" font-weight="600" fill="var(--color-ink, #202722)">Client</tspan>: conversion, transport, and dispatch</text>
+  <text x="718" y="197" text-anchor="end" font-family="'IBM Plex Sans', sans-serif" font-size="10" fill="var(--color-muted, #59645d)">owns HTTP &amp; error attribution</text>
+
+  <!-- Arrow Band 2 -> Band 3 -->
+  <line x1="380" y1="218" x2="380" y2="236" stroke="var(--color-ink-2, #3e4c42)" stroke-width="1.75"/>
+  <polygon points="374,235 386,235 380,243" fill="var(--color-ink-2, #3e4c42)"/>
+  <text x="394" y="235" font-family="'IBM Plex Sans', sans-serif" font-size="10" fill="var(--color-muted, #59645d)">private WireDialect, streaming, and HTTP</text>
+
+  <!-- Band 3: Crate-private internals -->
+  <rect x="16" y="244" width="728" height="106" rx="6" fill="var(--color-paper-2, #efeee6)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1.25"/>
+  <text x="28" y="261" font-family="'IBM Plex Sans', sans-serif" font-size="10" font-weight="600" letter-spacing="0.06em" fill="var(--color-muted, #59645d)">CRATE-PRIVATE INTERNALS</text>
+  <text x="732" y="261" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-muted, #59645d)">pub(crate)</text>
+
+  <rect x="28" y="270" width="320" height="70" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="40" y="289" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">dialect/</text>
+  <text x="112" y="289" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">wire formats &amp; refusals</text>
+  <text x="40" y="309" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-ink-2, #3e4c42)">mod.rs  refusal.rs  openai_responses/</text>
+  <text x="40" y="325" font-family="'IBM Plex Mono', monospace" font-size="10" fill="var(--color-ink-2, #3e4c42)">openai_chat/  gemini/  anthropic/</text>
+
+  <rect x="358" y="270" width="182" height="70" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="370" y="289" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">stream/</text>
+  <text x="370" y="309" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">SSE framing, decoding,</text>
+  <text x="370" y="325" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">and assembly</text>
+
+  <rect x="550" y="270" width="182" height="70" rx="4" fill="var(--color-paper, #f8f6f0)" stroke="var(--color-rule, #cdd3c7)" stroke-width="1"/>
+  <text x="562" y="289" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">transport/</text>
+  <text x="562" y="309" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">shared HTTP request</text>
+  <text x="562" y="325" font-family="'IBM Plex Sans', sans-serif" font-size="10.5" fill="var(--color-muted, #59645d)">and status handling</text>
+</svg>
