@@ -115,7 +115,7 @@
 - Create: `static/img/social-card.png`
 - Modify: `package.json:6-12`
 
-- [ ] Step 1: Write `scripts/build-brand-assets.mjs`:
+- [x] Step 1: Write `scripts/build-brand-assets.mjs`:
 ```js
 import assert from 'node:assert/strict'
 import {existsSync, readFileSync} from 'node:fs'
@@ -194,7 +194,7 @@ try {
 }
 ```
 
-- [ ] Step 2: Add `"build:brand": "node scripts/build-brand-assets.mjs"` to `scripts` in `package.json`:
+- [x] Step 2: Add `"build:brand": "node scripts/build-brand-assets.mjs"` to `scripts` in `package.json`:
 ```json
   "scripts": {
     "start": "docusaurus start --host 127.0.0.1",
@@ -206,9 +206,9 @@ try {
   },
 ```
 
-- [ ] Step 3: Run `npm run build:brand`
-- [ ] Step 4: Inspect `static/img/apple-touch-icon.png` and `static/img/social-card.png` visually to verify crisp typography, alignment, and padding, and run `node -e "import('node:fs').then(fs => { for (const [p, w, h] of [['static/img/apple-touch-icon.png', 180, 180], ['static/img/social-card.png', 1200, 630]]) { const b = fs.readFileSync(p); if (b.readUInt32BE(16) !== w || b.readUInt32BE(20) !== h) throw new Error(p); } console.log('PNG_OK'); })"`
-- [ ] Step 5: Commit
+- [x] Step 3: Run `npm run build:brand`
+- [x] Step 4: Inspect `static/img/apple-touch-icon.png` and `static/img/social-card.png` visually to verify crisp typography, alignment, and padding, and run `node -e "import('node:fs').then(fs => { for (const [p, w, h] of [['static/img/apple-touch-icon.png', 180, 180], ['static/img/social-card.png', 1200, 630]]) { const b = fs.readFileSync(p); if (b.readUInt32BE(16) !== w || b.readUInt32BE(20) !== h) throw new Error(p); } console.log('PNG_OK'); })"`
+- [x] Step 5: Commit
 
 ### Task 3: Wire brand identity across Docusaurus config, styles, and README → verify: npm run build exits 0 and build/index.html contains apple-touch-icon, og:image, navbar logo, and footer logo markup
 
