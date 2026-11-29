@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Freyja: Rust agents. Your choice of provider.">
+  <rect width="1200" height="630" fill="#f8f6f0"/>
+  <rect x="760" y="0" width="440" height="630" fill="#efeee6"/>
+  <line x1="760" y1="0" x2="760" y2="630" stroke="#cdd3c7" stroke-width="1"/>
+  <line x1="72" y1="56" x2="1128" y2="56" stroke="#cdd3c7" stroke-width="1"/>
+  <line x1="72" y1="574" x2="1128" y2="574" stroke="#cdd3c7" stroke-width="1"/>
+
+  <g transform="translate(72 96)">
+    <path d="M4 2H14V17L44 2V11L14 26V33L38 21V30L14 42V46H4Z" fill="#245b45"/>
+    <path d="M38 34L44 40L38 46L32 40Z" fill="#8b571e"/>
+    <text x="60" y="36" font-family="'IBM Plex Sans', sans-serif" font-size="38" font-weight="600" letter-spacing="-1.8" fill="#202722">freyja</text>
+  </g>
+
+  <text x="72" y="274" font-family="'IBM Plex Sans', sans-serif" font-size="66" font-weight="500" letter-spacing="-3" fill="#202722">Rust agents.</text>
+  <text x="72" y="348" font-family="'IBM Plex Sans', sans-serif" font-size="66" font-weight="500" letter-spacing="-3" fill="#202722">Your choice of</text>
+  <text x="72" y="422" font-family="'IBM Plex Sans', sans-serif" font-size="66" font-weight="500" letter-spacing="-3" fill="#245b45">provider.</text>
+
+  <rect x="72" y="472" width="260" height="48" rx="6" fill="#e9ede4" stroke="#cdd3c7" stroke-width="1"/>
+  <text x="96" y="503" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="500" fill="#243b2c">cargo add freyja</text>
+
+  <rect x="852" y="138" width="256" height="256" rx="12" fill="#f8f6f0" stroke="#cdd3c7" stroke-width="1"/>
+  <g transform="translate(888 174) scale(3.8333)">
+    <path d="M4 2H14V17L44 2V11L14 26V33L38 21V30L14 42V46H4Z" fill="#245b45"/>
+    <path d="M38 34L44 40L38 46L32 40Z" fill="#8b571e"/>
+  </g>
+  <text x="980" y="446" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="400" letter-spacing="1.6" fill="#59645d">OPENAI / ANTHROPIC / GEMINI</text>
+  <text x="980" y="476" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="16" font-weight="400" fill="#3e4c42">Typed tools, streaming, and memory</text>
+
+  <text x="72" y="604" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="400" letter-spacing="1.4" fill="#59645d">PROVIDER-NEUTRAL RUST AI AGENTS</text>
+  <text x="1128" y="604" text-anchor="end" font-family="'IBM Plex Mono', monospace" font-size="13" font-weight="500" letter-spacing="1.4" fill="#245b45">MIT LICENSE</text>
+</svg>
