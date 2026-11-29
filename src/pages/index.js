@@ -71,7 +71,7 @@ export default function Home() {
           <div className="home-hero site-width">
             <div className="opening-layout">
               <div className="intro-copy">
-                <h1 id="hero-heading">Rust agents.<br />Your choice of provider.</h1>
+                <h1 id="hero-heading">One agent,<br />Any Model</h1>
                 <p>Build provider-neutral AI agents with typed Rust tools.</p>
                 <div className="intro-actions">
                   <Link className="primary-action" to="/docs/getting-started">Get started</Link>

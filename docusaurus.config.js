@@ -38,7 +38,7 @@ const codeTheme = {
 
 export default {
   title: 'Freyja',
-  tagline: 'Rust agents. Your choice of provider.',
+  tagline: 'One agent, Any Model',
   favicon: 'img/freyja-favicon.svg',
   url: process.env.SITE_URL || `https://${owner}.github.io`,
   baseUrl,
@@ -79,8 +79,8 @@ export default {
   themeConfig: {
     image: 'img/social-card.png',
     metadata: [
-      {property: 'og:image:alt', content: 'Freyja: Rust agents. Your choice of provider.'},
-      {name: 'twitter:image:alt', content: 'Freyja: Rust agents. Your choice of provider.'}
+      {property: 'og:image:alt', content: 'Freyja: One agent, Any Model'},
+      {name: 'twitter:image:alt', content: 'Freyja: One agent, Any Model'}
     ],
     colorMode: {defaultMode: 'dark', respectPrefersColorScheme: true},
     navbar: {
