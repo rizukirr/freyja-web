@@ -22,6 +22,7 @@ function preserveDiagramUrls() {
 const repository = process.env.GITHUB_REPOSITORY?.split('/')
 const owner = repository?.[0] || 'rizukirr'
 const project = repository?.[1] || 'freyja-web'
+const baseUrl = process.env.BASE_URL || (project.endsWith('.github.io') ? '/' : `/${project}/`)
 const codeTheme = {
   ...themes.github,
   plain: {color: 'var(--color-code-ink)', backgroundColor: 'var(--color-code)'},
@@ -40,7 +41,12 @@ export default {
   tagline: 'Rust agents. Your choice of provider.',
   favicon: 'img/favicon.svg',
   url: process.env.SITE_URL || `https://${owner}.github.io`,
-  baseUrl: process.env.BASE_URL || (project.endsWith('.github.io') ? '/' : `/${project}/`),
+  baseUrl,
+  headTags: [
+    {tagName: 'link', attributes: {rel: 'apple-touch-icon', sizes: '180x180', href: `${baseUrl}img/apple-touch-icon.png`}},
+    {tagName: 'meta', attributes: {name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#245b45'}},
+    {tagName: 'meta', attributes: {name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#151b18'}}
+  ],
   organizationName: owner,
   projectName: project,
   trailingSlash: true,
@@ -71,10 +77,21 @@ export default {
     theme: {customCss: './src/css/custom.css'}
   }]],
   themeConfig: {
-    metadata: [{name: 'theme-color', content: '#245B45'}],
+    image: 'img/social-card.png',
+    metadata: [
+      {property: 'og:image:alt', content: 'Freyja: Rust agents. Your choice of provider.'},
+      {name: 'twitter:image:alt', content: 'Freyja: Rust agents. Your choice of provider.'}
+    ],
     colorMode: {defaultMode: 'light', respectPrefersColorScheme: true},
     navbar: {
       title: 'freyja',
+      logo: {
+        alt: '',
+        src: 'img/logo-mark.svg',
+        srcDark: 'img/logo-mark-dark.svg',
+        width: 28,
+        height: 28
+      },
       hideOnScroll: false,
       items: [
         {to: '/docs/introduction', label: 'Guide', position: 'left'},
@@ -86,6 +103,14 @@ export default {
     },
     footer: {
       style: 'light',
+      logo: {
+        alt: 'Freyja',
+        src: 'img/logo-mark.svg',
+        srcDark: 'img/logo-mark-dark.svg',
+        href: '/',
+        width: 28,
+        height: 28
+      },
       links: [
         {title: 'Read', items: [
           {label: 'Getting started', to: '/docs/getting-started'},
