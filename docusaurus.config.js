@@ -39,7 +39,7 @@ const codeTheme = {
 export default {
   title: 'Freyja',
   tagline: 'Rust agents. Your choice of provider.',
-  favicon: 'img/favicon.svg',
+  favicon: 'img/freyja-favicon.svg',
   url: process.env.SITE_URL || `https://${owner}.github.io`,
   baseUrl,
   headTags: [

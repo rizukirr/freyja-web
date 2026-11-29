@@ -12,6 +12,7 @@ const BRAND_SVGS = [
   {name: 'logo-wordmark.svg', colors: ['#245b45', '#8b571e', '#202722']},
   {name: 'logo-wordmark-dark.svg', colors: ['#96c9a9', '#e6b76f', '#e8ede7']},
   {name: 'favicon.svg', colors: ['#245b45', '#f8f6f0', '#e6b76f']},
+  {name: 'freyja-favicon.svg', colors: ['#245b45', '#f8f6f0', '#e6b76f']},
   {name: 'social-card.svg', colors: ['#f8f6f0', '#efeee6', '#cdd3c7', '#245b45', '#8b571e', '#202722']}
 ]
 
@@ -47,7 +48,9 @@ test('brand PNG exports are valid PNGs with expected dimensions', async () => {
 })
 
 test('docusaurus.config.js wires every visual identity asset', () => {
-  assert.equal(config.favicon, 'img/favicon.svg')
+  assert.equal(config.favicon, 'img/freyja-favicon.svg')
+  assert.notEqual(config.favicon, 'img/favicon.svg')
+  assert.match(config.favicon, /^img\/[a-z0-9-]+\.svg$/)
   assert.equal(config.themeConfig.image, 'img/social-card.png')
   assert.equal(config.themeConfig.navbar.logo.src, 'img/logo-mark.svg')
   assert.equal(config.themeConfig.navbar.logo.srcDark, 'img/logo-mark-dark.svg')

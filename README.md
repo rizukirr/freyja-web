@@ -72,6 +72,6 @@ The workflow is prepared locally. Creating the remote repository, pushing, and e
 
 `src/css/tokens.css` defines the palette, type, spacing, and Docusaurus theme mappings. `src/css/custom.css` styles the homepage and reading experience. `src/pages/index.js` contains the homepage.
 
-Brand assets live in `static/img/`: `logo-mark.svg`, `logo-mark-dark.svg`, `logo-wordmark.svg`, `logo-wordmark-dark.svg`, `favicon.svg`, `apple-touch-icon.png`, `social-card.svg`, and `social-card.png`. Run `npm run build:brand` to regenerate the PNG exports from the SVG masters with the bundled IBM Plex fonts.
+Brand assets live in `static/img/`: `logo-mark.svg`, `logo-mark-dark.svg`, `logo-wordmark.svg`, `logo-wordmark-dark.svg`, `favicon.svg`, `freyja-favicon.svg`, `apple-touch-icon.png`, `social-card.svg`, and `social-card.png`. Run `npm run build:brand` to regenerate the PNG exports from the SVG masters with the bundled IBM Plex fonts.
 
 The documentation and website source are available under the MIT license. The bundled font packages include their own font licenses.
