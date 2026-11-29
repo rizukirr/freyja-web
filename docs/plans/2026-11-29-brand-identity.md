@@ -219,7 +219,7 @@ try {
 - Modify: `src/css/custom.css:24-39`
 - Modify: `README.md:1-75`
 
-- [ ] Step 1: Update `docusaurus.config.js` to derive `baseUrl` once, add `headTags` (`apple-touch-icon` and light/dark `theme-color`), add `themeConfig.image`, update `themeConfig.metadata`, and wire `navbar.logo` and `footer.logo`:
+- [x] Step 1: Update `docusaurus.config.js` to derive `baseUrl` once, add `headTags` (`apple-touch-icon` and light/dark `theme-color`), add `themeConfig.image`, update `themeConfig.metadata`, and wire `navbar.logo` and `footer.logo`:
 ```js
 const repository = process.env.GITHUB_REPOSITORY?.split('/')
 const owner = repository?.[0] || 'rizukirr'
@@ -287,7 +287,7 @@ and inside `themeConfig`:
     },
 ```
 
-- [ ] Step 2: Update `src/css/custom.css` lines 24-39 to align the navbar and footer brand marks cleanly without overriding `ThemedComponent` `display` toggling:
+- [x] Step 2: Update `src/css/custom.css` lines 24-39 to align the navbar and footer brand marks cleanly without overriding `ThemedComponent` `display` toggling:
 ```css
 .navbar { padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); border-bottom: 1px solid var(--color-rule); }
 .navbar__brand { display: inline-flex; align-items: center; gap: 0.6rem; margin-right: var(--space-2xl); }
@@ -310,7 +310,7 @@ and inside `themeConfig`:
 .footer__copyright { text-align: left; color: var(--color-muted); font-size: var(--text-sm); }
 ```
 
-- [ ] Step 3: Update `README.md` under `## Design files` (lines 71-75) to document the brand asset suite in `static/img/` and `npm run build:brand`:
+- [x] Step 3: Update `README.md` under `## Design files` (lines 71-75) to document the brand asset suite in `static/img/` and `npm run build:brand`:
 ```markdown
 ## Design files
 
@@ -321,9 +321,9 @@ Brand assets live in `static/img/`: `logo-mark.svg`, `logo-mark-dark.svg`, `logo
 The documentation and website source are available under the MIT license. The bundled font packages include their own font licenses.
 ```
 
-- [ ] Step 4: Run `npm run build`
-- [ ] Step 5: Run `node -e "import('node:fs').then(fs => { const html = fs.readFileSync('build/index.html', 'utf8'); for (const pattern of [/rel=\"apple-touch-icon\"[^>]*img\/apple-touch-icon\.png/, /property=\"og:image\"[^>]*img\/social-card\.png/, /name=\"theme-color\"[^>]*#245b45/, /name=\"theme-color\"[^>]*#151b18/, /img\/logo-mark\.svg/, /img\/logo-mark-dark\.svg/, /class=\"[^\"]*footer__logo/]) { if (!pattern.test(html)) throw new Error('Missing ' + pattern); } console.log('HTML_OK'); })"`
-- [ ] Step 6: Commit
+- [x] Step 4: Run `npm run build`
+- [x] Step 5: Run `node -e "import('node:fs').then(fs => { const html = fs.readFileSync('build/index.html', 'utf8'); for (const pattern of [/rel=\"apple-touch-icon\"[^>]*img\/apple-touch-icon\.png/, /property=\"og:image\"[^>]*img\/social-card\.png/, /name=\"theme-color\"[^>]*#245b45/, /name=\"theme-color\"[^>]*#151b18/, /img\/logo-mark\.svg/, /img\/logo-mark-dark\.svg/, /class=\"[^\"]*footer__logo/]) { if (!pattern.test(html)) throw new Error('Missing ' + pattern); } console.log('HTML_OK'); })"`
+- [x] Step 6: Commit
 
 ### Task 4: Add unit tests and headless browser checks for brand identity → verify: npm test exits 0, npm run build exits 0, and npm run test:browser against the served production build exits 0
 
