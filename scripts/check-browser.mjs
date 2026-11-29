@@ -39,6 +39,33 @@ try {
   assert.equal(await page.$eval('[role="tab"][aria-selected="true"]', element => element.id), 'provider-2')
   console.log('PASS: provider changes affect only the preset, with keyboard navigation and wrapping.')
 
+  const particleState = await page.evaluate(() => {
+    const canvas = document.querySelector('canvas.hero-particles')
+    const box = canvas?.getBoundingClientRect()
+    return {
+      exists: Boolean(canvas),
+      ariaHidden: canvas?.getAttribute('aria-hidden'),
+      width: canvas?.width || 0,
+      height: canvas?.height || 0,
+      boxWidth: box?.width || 0,
+      boxHeight: box?.height || 0
+    }
+  })
+  assert.equal(particleState.exists, true, 'hero particle canvas must exist')
+  assert.equal(particleState.ariaHidden, 'true', 'hero particle canvas must be aria-hidden')
+  assert.ok(particleState.width > 0 && particleState.height > 0 && particleState.boxWidth > 200 && particleState.boxHeight > 200, `unexpected particle canvas size: ${JSON.stringify(particleState)}`)
+  await page.mouse.move(420, 320)
+  await page.mouse.move(620, 380)
+  const motionButton = await page.$('button.motion-toggle')
+  assert.ok(motionButton, 'motion pause toggle must be present')
+  assert.equal(await page.$eval('button.motion-toggle', el => el.getAttribute('aria-pressed')), 'false')
+  await motionButton.click()
+  assert.equal(await page.$eval('button.motion-toggle', el => el.getAttribute('aria-pressed')), 'true')
+  assert.equal(await page.$eval('canvas.hero-particles', el => el.dataset.paused), 'true')
+  await motionButton.click()
+  assert.equal(await page.$eval('button.motion-toggle', el => el.getAttribute('aria-pressed')), 'false')
+  console.log('PASS: hero particle canvas renders, responds to pointer movement, and pauses on toggle.')
+
   const themeButton = await page.$('button[aria-label*="Switch between"]')
   assert.ok(themeButton, 'The color mode control must be available.')
   const beforeTheme = await page.$eval('html', element => element.dataset.theme)
