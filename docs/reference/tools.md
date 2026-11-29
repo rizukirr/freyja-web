@@ -124,6 +124,16 @@ impl Tool for Counter {
 
 Note where the work sits. Anything touching `&self` synchronously happens before `Box::pin`, and the future is left owning what it needs. Parsing the arguments outside the future and moving the parsed value in is the same trick, and it is what the macro generates.
 
+## Reporting tokens
+
+A tool that calls a model of its own spends tokens the agent would not otherwise see. `Tool::call_metered` is the method `Agent` calls, and it returns a `MeteredFuture`, a boxed future of the result and an `Option<Usage>`.
+
+The default implementation runs `call` and reports nothing, which is right for any tool that calls no model, so existing tools need no change. A tool that does call a model overrides `call_metered` and returns the usage it spent.
+
+The agent adds that usage to `run.usage` and counts it against `token_budget`. A wrapper around another tool, a timeout for example, must forward `call_metered` as well as `call`, or the wrapped tool's tokens are not counted.
+
+[`Agent::into_tool`](../building-an-agent.md#an-agent-as-a-tool) is the built-in tool that reports usage this way.
+
 ## Where state goes
 
 Two kinds of state, two homes, and picking the wrong one is the usual source of lifetime pain.
