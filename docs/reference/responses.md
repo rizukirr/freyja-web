@@ -11,31 +11,30 @@ pub struct Run {
 }
 ```
 
-`answer` is the final assistant text, `usage` is summed across every turn, and `turns` counts the requests the run made. `stop` says why the loop ended: `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped(reason)` when a hook ended it, or `OverBudget`. Like `ResponseStatus` below, `StopReason` is `#[non_exhaustive]`.
+`answer` is the final assistant text, `usage` is summed across every turn, and `turns` counts the requests the run made. `stop` says why the loop ended: `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped(reason)` when a hook ended it, or `OverBudget`. `Run`, like `GenerateResponse` and `Usage` below, is `#[non_exhaustive]`, so you read its fields but do not build one with a struct literal. `StopReason` is `#[non_exhaustive]` too.
 
 `GenerateResponse` is the normalized answer. Whatever the vendor returned, this is the shape you work with.
 
-```rust
-pub struct GenerateResponse {
-    pub id: String,
-    pub model: String,
-    pub status: ResponseStatus,
-    pub content: Vec<OutputContent>,
-    pub usage: Option<Usage>,
-    pub provider_metadata: Option<Value>,
-}
-```
+Derives `Debug`, `Clone`, `PartialEq`, `Serialize` and `Deserialize`.
 
-Derives `Debug`, `Clone`, `PartialEq`.
+`GenerateResponse` is `#[non_exhaustive]`, so a struct literal does not compile outside Freyja. `GenerateResponse::new(status, content)` builds one for tests and models of your own, with `id` and `model` empty and `usage` and `provider_metadata` unset. Assign the public fields to change them:
+
+```rust
+let mut response = GenerateResponse::new(
+    ResponseStatus::Completed,
+    vec![OutputContent::Text("hi".into())],
+);
+response.usage = Some(Usage::new(3, 1));
+```
 
 | Field | Meaning |
 |---|---|
-| `id` | Provider assigned identifier, usable as `previous_response_id` |
-| `model` | The model that actually served the request, which can differ from what you asked for |
-| `status` | Why the response ended |
-| `content` | The parts the model produced, in order |
-| `usage` | Token accounting, when the provider reports it |
-| `provider_metadata` | Provider fields Freyja does not model, preserved verbatim |
+| `id: String` | Provider assigned identifier, usable as `previous_response_id` |
+| `model: String` | The model that actually served the request, which can differ from what you asked for |
+| `status: ResponseStatus` | Why the response ended |
+| `content: Vec<OutputContent>` | The parts the model produced, in order |
+| `usage: Option<Usage>` | Token accounting, when the provider reports it |
+| `provider_metadata: Option<Value>` | Provider fields Freyja does not model, preserved verbatim |
 
 ## OutputContent
 
@@ -47,6 +46,8 @@ pub enum OutputContent {
     Reasoning { data: Value },
 }
 ```
+
+The enum is `#[non_exhaustive]`, so a `match` on it needs a trailing `_` arm.
 
 | Variant | Meaning |
 |---|---|
@@ -137,7 +138,7 @@ pub enum ResponseStatus {
 | `Failed` | The provider could not produce a response |
 | `Other(String)` | A status Freyja does not model, preserved verbatim |
 
-`Other` exists so a provider adding a new status does not break parsing. When you match on status, handle it rather than assuming the four known variants are exhaustive.
+`Other` exists so a provider adding a new status does not break parsing. The enum is also `#[non_exhaustive]`, so a `match` on it needs a trailing `_` arm, and `Other` is not that arm for you: handle it rather than assuming the four known variants are all there is.
 
 Provider status strings map like this:
 
@@ -161,17 +162,15 @@ A non `Completed` status is not an error. The call succeeded, so you get `Ok`. O
 
 ## Usage
 
-```rust
-pub struct Usage {
-    pub input_tokens: u64,
-    pub output_tokens: u64,
-    pub total_tokens: u64,
-}
-```
+| Field | Meaning |
+|---|---|
+| `input_tokens: u64` | Prompt tokens |
+| `output_tokens: u64` | Generated tokens |
+| `total_tokens: u64` | Input and output together |
 
-Derives `Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`.
+Derives `Debug`, `Clone`, `Copy`, `Default`, `PartialEq`, `Eq`, `Serialize` and `Deserialize`. The struct is `#[non_exhaustive]`, so build one with `Usage::new(input_tokens, output_tokens)`, which sets `total_tokens` to their sum, or `Usage::default()`. Overwrite `total_tokens` when a provider reports another total.
 
-`Option`, since not every provider reports usage on every response.
+`response.usage` is an `Option`, since not every provider reports usage on every response.
 
 ```rust
 if let Some(usage) = response.usage {

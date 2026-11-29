@@ -34,6 +34,8 @@ pub struct GenerateRequest {
 
 Derives `Debug`, `Clone`, `Default`, `PartialEq`.
 
+The struct is `#[non_exhaustive]`, so a struct literal does not compile outside Freyja, and neither does `GenerateRequest { model: .., ..Default::default() }`. Start from `GenerateRequest::new()` and use the builder methods, or assign the public fields on a `mut` value.
+
 ## No invented defaults
 
 `GenerateRequest::new()` is exactly `Default::default()`. It sets nothing.
@@ -108,7 +110,7 @@ pub enum ReasoningEffort {
 }
 ```
 
-Serialized lowercase. Not every provider accepts every level:
+Serialized lowercase. The enum is `#[non_exhaustive]`, so a `match` on it needs a trailing `_` arm. Not every provider accepts every level:
 
 | Level | OpenAI Responses | OpenAI Chat | Gemini | Anthropic |
 |---|---|---|---|---|

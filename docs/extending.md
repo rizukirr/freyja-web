@@ -25,7 +25,7 @@ A `Model` is `Send + Sync` and is shared through `Arc`, which a forwarding impl 
 
 A `Tool` reports failure as text. A failure the model can recover from is returned as the error text of the call, and it reaches the model as a result rather than ending the run.
 
-A `Hook` has four methods, `before_model`, `after_model`, `before_tool` and `after_tool`, and they are synchronous, so none may block. A hook that must do I/O hands the work to a channel or a task. Every method defaults to `Flow::Continue`, so a hook implements only what it needs. Every hook is called at each point, and when several return `Flow::Stop` the first one wins. A hook sees requests and responses but does not change them.
+A `Hook` has four methods, `before_model`, `after_model`, `before_tool` and `after_tool`, and they are synchronous, so none may block. A hook that must do I/O hands the work to a channel or a task. `before_tool` and `after_tool` receive the `ToolCall` the guard sees, with its `id`, `name` and raw JSON `arguments`. Every method defaults to `Flow::Continue`, so a hook implements only what it needs. Every hook is called at each point, and when several return `Flow::Stop` the first one wins. A hook sees requests and responses but does not change them.
 
 A hook sees all conversation content and the run's `Context`, and never an API key, because keys stay inside `Client`. A third-party hook crate is trusted like any dependency. The model controls the text it writes, so escape it before a hook writes it to a log. `after_tool` also reports a call the guard refused, with the output `denied: <reason>` and a zero duration, so an audit sees every request. A hook that panics ends the run as a panicking tool does.
 
