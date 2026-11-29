@@ -24,7 +24,7 @@
 - Create: `static/img/social-card.svg`
 - Modify: `static/img/favicon.svg:1`
 
-- [ ] Step 1: Write `static/img/logo-mark.svg`:
+- [x] Step 1: Write `static/img/logo-mark.svg`:
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Freyja mark">
   <path d="M4 2H14V17L44 2V11L14 26V33L38 21V30L14 42V46H4Z" fill="#245b45"/>
@@ -32,7 +32,7 @@
 </svg>
 ```
 
-- [ ] Step 2: Write `static/img/logo-mark-dark.svg`:
+- [x] Step 2: Write `static/img/logo-mark-dark.svg`:
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Freyja mark">
   <path d="M4 2H14V17L44 2V11L14 26V33L38 21V30L14 42V46H4Z" fill="#96c9a9"/>
@@ -40,7 +40,7 @@
 </svg>
 ```
 
-- [ ] Step 3: Write `static/img/logo-wordmark.svg`:
+- [x] Step 3: Write `static/img/logo-wordmark.svg`:
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 48" role="img" aria-label="Freyja">
   <path d="M4 2H14V17L44 2V11L14 26V33L38 21V30L14 42V46H4Z" fill="#245b45"/>
@@ -49,7 +49,7 @@
 </svg>
 ```
 
-- [ ] Step 4: Write `static/img/logo-wordmark-dark.svg`:
+- [x] Step 4: Write `static/img/logo-wordmark-dark.svg`:
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 48" role="img" aria-label="Freyja">
   <path d="M4 2H14V17L44 2V11L14 26V33L38 21V30L14 42V46H4Z" fill="#96c9a9"/>
@@ -58,7 +58,7 @@
 </svg>
 ```
 
-- [ ] Step 5: Replace `static/img/favicon.svg`:
+- [x] Step 5: Replace `static/img/favicon.svg`:
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Freyja">
   <rect width="64" height="64" rx="14" fill="#245b45"/>
@@ -67,7 +67,7 @@
 </svg>
 ```
 
-- [ ] Step 6: Write `static/img/social-card.svg`:
+- [x] Step 6: Write `static/img/social-card.svg`:
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Freyja: Rust agents. Your choice of provider.">
   <rect width="1200" height="630" fill="#f8f6f0"/>
@@ -102,8 +102,8 @@
 </svg>
 ```
 
-- [ ] Step 7: Run `node -e "import('node:fs').then(async fs => { const {optimize} = await import('svgo'); for (const name of ['logo-mark.svg','logo-mark-dark.svg','logo-wordmark.svg','logo-wordmark-dark.svg','favicon.svg','social-card.svg']) { const raw = fs.readFileSync('static/img/' + name, 'utf8'); if (!/^<svg\b[^>]*xmlns=\"http:\/\/www\.w3\.org\/2000\/svg\"/.test(raw) || /<defs\b|\bid=\"|<script\b/i.test(raw)) throw new Error('Invalid ' + name); optimize(raw, {path: name}); } console.log('OK'); })"`
-- [ ] Step 8: Commit
+- [x] Step 7: Run `node -e "import('node:fs').then(async fs => { const {optimize} = await import('svgo'); for (const name of ['logo-mark.svg','logo-mark-dark.svg','logo-wordmark.svg','logo-wordmark-dark.svg','favicon.svg','social-card.svg']) { const raw = fs.readFileSync('static/img/' + name, 'utf8'); if (!/^<svg\b[^>]*xmlns=\"http:\/\/www\.w3\.org\/2000\/svg\"/.test(raw) || /<defs\b|\bid=\"|<script\b/i.test(raw)) throw new Error('Invalid ' + name); optimize(raw, {path: name}); } console.log('OK'); })"`
+- [x] Step 8: Commit
 
 ### Task 2: Add deterministic PNG asset export script and generate PNG assets → verify: npm run build:brand exits 0 and both generated PNG files exist with valid PNG headers matching the spec dimensions
 
