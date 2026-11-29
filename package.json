@@ -6,6 +6,7 @@
   "scripts": {
     "start": "docusaurus start --host 127.0.0.1",
     "build": "docusaurus build",
+    "build:brand": "node scripts/build-brand-assets.mjs",
     "serve": "docusaurus serve --host 127.0.0.1",
     "test": "node --test test/*.test.mjs",
     "test:browser": "node scripts/check-browser.mjs"
