@@ -333,7 +333,7 @@ The documentation and website source are available under the MIT license. The bu
 - Create: `test/brand-identity.test.mjs`
 - Modify: `scripts/check-browser.mjs:40-92,181-209`
 
-- [ ] Step 1: Write `test/brand-identity.test.mjs`:
+- [x] Step 1: Write `test/brand-identity.test.mjs`:
 ```js
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
@@ -402,7 +402,7 @@ test('docusaurus.config.js wires every visual identity asset', () => {
 })
 ```
 
-- [ ] Step 2: Update `scripts/check-browser.mjs` to assert brand identity in light mode, dark mode, head metadata, and JavaScript-disabled HTML.
+- [x] Step 2: Update `scripts/check-browser.mjs` to assert brand identity in light mode, dark mode, head metadata, and JavaScript-disabled HTML.
 
 Insert after line 82 (`console.log('PASS: light and dark documentation/blog canvases, surfaces, and accents use the shared tokens after scrolling.')`):
 ```js
@@ -452,7 +452,7 @@ And inside the `noScript` block, after line 187 (`assert.ok(await noScript.$('a[
   assert.equal(noScriptLogos.footer, true, 'no-JS: footer logo must load')
 ```
 
-- [ ] Step 3: Run `npm test`
-- [ ] Step 4: Run `npm run build`
-- [ ] Step 5: Serve the production build on a free local port (e.g. `4174`) and run `TEST_URL=http://127.0.0.1:4174/freyja-web/ npm run test:browser` (stopping the server afterward)
-- [ ] Step 6: Commit
+- [x] Step 3: Run `npm test`
+- [x] Step 4: Run `npm run build`
+- [x] Step 5: Serve the production build on a free local port (e.g. `4174`) and run `TEST_URL=http://127.0.0.1:4174/freyja-web/ npm run test:browser` (stopping the server afterward)
+- [x] Step 6: Commit
