@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Freyja: One agent, Any Model">
+  <rect width="1200" height="630" fill="#1b2026"/>
+  <rect x="756" y="0" width="444" height="630" fill="#22272e"/>
+  <line x1="756" y1="0" x2="756" y2="630" stroke="#3c4654" stroke-width="1"/>
+  <line x1="72" y1="56" x2="1128" y2="56" stroke="#3c4654" stroke-width="1"/>
+  <line x1="72" y1="574" x2="1128" y2="574" stroke="#3c4654" stroke-width="1"/>
+
+  <g transform="translate(72 96)">
+    <g transform="scale(0.095)">
+      <path d="M240 24L289 160L240 456L191 160Z" fill="#f2aa40"/>
+      <path d="M32 108L174 209L187 262L88 187L124 266L165 292Q208 374 238 454Q164 364 84 268Z" fill="#f2aa40"/>
+      <path d="M448 108L306 209L293 262L392 187L356 266L315 292Q272 374 242 454Q316 364 396 268Z" fill="#f2aa40"/>
+      <path d="M133 231L171 257L143 257Z" fill="#f2aa40"/>
+      <path d="M347 231L309 257L337 257Z" fill="#f2aa40"/>
+    </g>
+    <text x="60" y="36" font-family="'IBM Plex Sans', sans-serif" font-size="38" font-weight="600" letter-spacing="-1.8" fill="#eef1f5">freyja</text>
+  </g>
+
+  <text x="72" y="294" font-family="'IBM Plex Sans', sans-serif" font-size="78" font-weight="500" letter-spacing="-3.2" fill="#eef1f5">One agent,</text>
+  <text x="72" y="382" font-family="'IBM Plex Sans', sans-serif" font-size="78" font-weight="500" letter-spacing="-3.2" fill="#f2aa40">Any Model</text>
+
+  <rect x="72" y="472" width="260" height="48" rx="6" fill="#22272e" stroke="#3c4654" stroke-width="1"/>
+  <text x="96" y="503" font-family="'IBM Plex Mono', monospace" font-size="20" font-weight="500" fill="#e6ebf1">cargo add freyja</text>
+
+  <g transform="translate(838 118) scale(0.5833)">
+    <path d="M240 24L289 160L240 456L191 160Z" fill="#f2aa40"/>
+    <path d="M32 108L174 209L187 262L88 187L124 266L165 292Q208 374 238 454Q164 364 84 268Z" fill="#f2aa40"/>
+    <path d="M448 108L306 209L293 262L392 187L356 266L315 292Q272 374 242 454Q316 364 396 268Z" fill="#f2aa40"/>
+    <path d="M133 231L171 257L143 257Z" fill="#f2aa40"/>
+    <path d="M347 231L309 257L337 257Z" fill="#f2aa40"/>
+  </g>
+  <text x="978" y="446" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="14" font-weight="400" letter-spacing="1.4" fill="#9aa5b3">OpenAI / Anthropic / Gemini</text>
+  <text x="978" y="478" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="16" font-weight="400" fill="#c6ced8">Typed tools, streaming, and memory</text>
+
+  <text x="72" y="604" font-family="'IBM Plex Sans', sans-serif" font-size="14" font-weight="400" fill="#9aa5b3">Provider-neutral Rust AI agents</text>
+  <text x="1128" y="604" text-anchor="end" font-family="'IBM Plex Sans', sans-serif" font-size="14" font-weight="500" fill="#f2aa40">MIT license</text>
+</svg>

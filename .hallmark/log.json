@@ -1,5 +1,41 @@
 [
  {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "workbench",
+  "theme": "brand",
+  "axes": "dark+light/grotesk/slate-gold",
+  "hero": "Stage (5/7 statement beside framed provider workbench)",
+  "nav": "emblem wordmark, inline destinations, GitHub and mode toggle",
+  "footer": "colophon emblem with reading and build index",
+  "imagery": "vectorized Freya emblem from freya.png and live Rust code",
+  "photos": [],
+  "entry": "src/pages/index.js",
+  "fingerprint": {
+   "lead": "agent code",
+   "alignment": "left",
+   "sequence": "hero/reading-3col/tools-reversed/notes-2col/footer",
+   "surfaces": "paper/paper-2/paper/paper-2",
+   "action": "hero primary button and contextual reading links",
+   "chrome": "emblem navbar and colophon footer"
+  },
+  "sections": [
+   "Stage Hero",
+   "Reading Index (3-col)",
+   "Typed Tools (5/7 reversed)",
+   "Notes Grid (2-col)",
+   "Colophon Footer"
+  ],
+  "signature": "Live EndpointPreset switcher framed in Freya slate and burnished gold",
+  "waived": [],
+  "prompt": "Vectorize freya.png into full brand assets and redesign website look and color tokens around #22272e slate charcoal and #f2aa40 amber gold",
+  "review": "subagent, 2 findings, 2 resolved",
+  "sweep": "0 FAIL, 0 REFLEX, kept 14/14 links 9/9 headings 2/2 figures",
+  "modes": "dark+light",
+  "date": "2026-11-29"
+ },
+ {
   "shape": "field manual",
   "theme": "custom",
   "axes": "light/grotesk/chromatic-green",

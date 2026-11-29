@@ -2,6 +2,7 @@ import React, {useRef, useState} from 'react'
 import Layout from '@theme/Layout'
 import Link from '@docusaurus/Link'
 import CodeBlock from '@theme/CodeBlock'
+import HeroParticles from '../components/HeroParticles'
 
 const providers = [
   {name: 'OpenAI', preset: 'OpenAi'},
@@ -58,31 +59,41 @@ println!("{}", result.answer);`
 }
 
 export default function Home() {
+  const heroRef = useRef(null)
+  const [motionPaused, setMotionPaused] = useState(false)
+
   return (
     <Layout title="Provider-neutral AI agents in Rust"
       description="Build AI agents in Rust with typed tools, streaming, memory, and your choice of provider.">
       <main>
-        <section className="home-hero site-width" aria-labelledby="hero-heading">
-          <div className="opening-layout">
-            <div className="intro-copy">
-              <h1 id="hero-heading">Rust agents.<br />Your choice of provider.</h1>
-              <p>Build provider-neutral AI agents with typed Rust tools.</p>
-              <div className="intro-actions">
-                <Link className="primary-action" to="/docs/getting-started">Get started</Link>
-                <Link className="text-action" href="https://docs.rs/freyja">Read the API</Link>
+        <section ref={heroRef} className="hero-stage" aria-labelledby="hero-heading">
+          <HeroParticles hostRef={heroRef} paused={motionPaused} />
+          <div className="home-hero site-width">
+            <div className="opening-layout">
+              <div className="intro-copy">
+                <h1 id="hero-heading">One agent,<br />Any Model</h1>
+                <p>Build provider-neutral AI agents with typed Rust tools.</p>
+                <div className="intro-actions">
+                  <Link className="primary-action" to="/docs/getting-started">Get started</Link>
+                  <Link className="text-action" href="https://docs.rs/freyja">Read the API</Link>
+                </div>
               </div>
+              <ProviderExample />
             </div>
-            <ProviderExample />
-          </div>
-          <div className="installation">
-            <code>cargo add freyja</code>
-            <span>Rust 1.88 or later</span>
-            <span className="development-note">Pre-1.0, unstable API.</span>
+            <div className="installation">
+              <code>cargo add freyja</code>
+              <span>Rust 1.88 or later</span>
+              <span className="development-note">Pre-1.0, unstable API.</span>
+              <button type="button" className="motion-toggle" aria-pressed={motionPaused}
+                onClick={() => setMotionPaused(value => !value)}>
+                {motionPaused ? 'Play background' : 'Pause background'}
+              </button>
+            </div>
           </div>
         </section>
         <section className="reading-section" aria-labelledby="reading-heading">
-          <div className="site-width reading-layout">
-            <div>
+          <div className="site-width">
+            <div className="reading-head">
               <h2 id="reading-heading">A path from<br />prompt to agent.</h2>
               <p>From first call to working agent.</p>
             </div>
@@ -94,6 +105,11 @@ export default function Home() {
           </div>
         </section>
         <section className="agent-section site-width" aria-labelledby="agent-heading">
+          <div className="agent-copy">
+            <h2 id="agent-heading">Rust types in.<br />Tools out.</h2>
+            <p><code>#[tool]</code> derives the argument schema and executor. The agent runs the loop. Your storage keeps the transcript.</p>
+            <Link className="text-action" to="/docs/reference/tools">Explore typed tools</Link>
+          </div>
           <div className="agent-example">
             <CodeBlock language="rust">{`#[tool(description = "adds two numbers")]
 fn add(a: i64, b: i64) -> i64 {
@@ -103,11 +119,6 @@ fn add(a: i64, b: i64) -> i64 {
 let agent = Agent::new(client)
     .tool(add)
     .memory(Window::last(20));`}</CodeBlock>
-          </div>
-          <div className="agent-copy">
-            <h2 id="agent-heading">Rust types in.<br />Tools out.</h2>
-            <p><code>#[tool]</code> derives the argument schema and executor. The agent runs the loop. Your storage keeps the transcript.</p>
-            <Link className="text-action" to="/docs/reference/tools">Explore typed tools</Link>
           </div>
         </section>
         <section className="notes-section" aria-labelledby="notes-heading">
