@@ -28,7 +28,7 @@ let agent = Agent::new(client).tool(add);
 let run = agent.ask("What is 20 + 22?").await?;
 ```
 
-The macro keeps your function and adds a same-named value whose type implements `Tool`. Its typed parameters generate the object schema, `description` tells the model when to use it, and `strict` defaults to `false`. `Tool::call` deserializes the model's JSON arguments, calls the original function, and serializes the return value as JSON.
+The macro keeps your function and adds a same-named value whose type implements `Tool`. Its typed parameters generate the object schema, `description` tells the model when to use it, and `strict` defaults to `false`. `Tool::call` deserializes the model's JSON arguments, calls the original function, and sends the return value back as text when it serializes to a JSON string and as JSON otherwise.
 
 Supported functions are free functions, sync or `async fn`, with explicit types and simple identifier parameters. Methods with `self`, generics, and destructured parameters produce compile errors. Argument types must support serde deserialization and `schemars::JsonSchema`; return values must support serde serialization.
 
@@ -313,7 +313,7 @@ This is why a tool returns `Err` rather than encoding the failure in its success
 
 ## Result formatting
 
-`output` is a string. Send JSON when the result is structured, plain text otherwise. Keep it small, since every result becomes part of the prompt on the next round and is billed as input tokens on every subsequent turn.
+`output` is a string. Send JSON when the result is structured, plain text otherwise. A `#[tool]` does this for you: a returned `String` reaches the model as the text itself, without the quotes and escapes JSON would add, and any other value reaches it as JSON. Keep it small, since every result becomes part of the prompt on the next round and is billed as input tokens on every subsequent turn.
 
 ## Provider differences
 
@@ -331,14 +331,14 @@ Two things differ per provider in the tool arguments themselves. OpenAI sends `a
 
 ## Refusing a call
 
-`Agent::guard` takes a closure consulted before every tool call. It is handed the requested name, the model's raw JSON arguments and the run's `Context`, and answers `Decision::Allow` or `Decision::Deny`:
+`Agent::guard` takes a closure consulted before every tool call. It is handed the requested `ToolCall`, which carries the call's `id`, `name` and the model's raw JSON `arguments`, and the run's `Context`. It answers `Decision::Allow`, `Decision::Deny` or `Decision::Ask`:
 
 ```rust
-use freyja::{Agent, Context, Decision};
+use freyja::{Agent, Context, Decision, ToolCall};
 
 let agent = Agent::new(client)
     .tool(add)
-    .guard(|name: &str, _arguments: &str, cx: &Context| match name {
+    .guard(|call: &ToolCall, cx: &Context| match call.name.as_str() {
         "wipe" => Decision::Deny("destructive tools are off in this run".to_string()),
         _ if cx.get::<UserId>().is_none() => Decision::Deny("no user on this run".to_string()),
         _ => Decision::Allow,
@@ -349,7 +349,7 @@ The guard runs before the lookup, so it sees every name the model asks for: tool
 
 A `Deny(reason)` reaches the model as the tool result `denied: {reason}`, on the same channel it already reads `error: {error}` and `error: unknown tool '{name}'` from. Nothing else moves: parallel calls are still dispatched concurrently, eight at a time, the guard simply being the first thing each dispatch does, and an agent with no guard behaves exactly as it did before.
 
-It is a closure rather than a trait, so whatever state a policy needs it captures. It is also synchronous. There is no pause for a human to approve a call, and a policy that has to ask a database first is a different feature, one that does not exist.
+It is a closure rather than a trait, so whatever state a policy needs it captures. It is also synchronous. `Decision::Ask` pauses the run for a person, see [Asking a person first](../building-an-agent.md#asking-a-person-first), and a policy that has to ask a database first is a different feature, one that does not exist.
 
 Two consequences are better read here than discovered in a bill.
 
@@ -357,7 +357,7 @@ Two consequences are better read here than discovered in a bill.
 
 **The reason is the model's only way out.** It is everything the model learns about why the call failed. `"denied"` teaches it nothing and it will ask again; `"wipe is disabled, use archive instead"` gets you a different call next turn. A reason the model cannot act on spends the turns you just paid for.
 
-What the guard does not get is the tool's parsed Rust argument struct. Parsing happens inside the tool, after the guard has already decided, so a policy that turns on a field reads the raw JSON and pulls the field out itself. That is the price of one chokepoint that also covers the tools you did not write, whose argument types you do not have.
+What the guard does not get is the tool's parsed Rust argument struct. Parsing happens inside the tool, after the guard has already decided, so a policy that turns on a field reads `call.arguments` as raw JSON and pulls the field out itself. That is the price of one chokepoint that also covers the tools you did not write, whose argument types you do not have.
 
 ## What does not exist yet
 

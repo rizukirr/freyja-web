@@ -55,6 +55,8 @@ pub enum InputContent {
 }
 ```
 
+The enum is `#[non_exhaustive]`, so a `match` on it needs a trailing `_` arm.
+
 | Variant | Belongs on | Purpose |
 |---|---|---|
 | `Text` | any role except `Tool` | Plain text |

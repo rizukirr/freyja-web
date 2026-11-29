@@ -12,7 +12,7 @@ The model never runs anything. It asks, the agent executes your tool in your pro
 
 ## Step 1: declare the tool
 
-`#[tool]` turns a typed function into a value implementing `Tool`. The function name becomes the model-visible name, its parameters become a JSON Schema, and its return value is serialized as JSON.
+`#[tool]` turns a typed function into a value implementing `Tool`. The function name becomes the model-visible name, its parameters become a JSON Schema, and its return value is sent back as text when it is a string and as JSON otherwise.
 
 ```rust
 use freyja::{Agent, tool};
@@ -83,12 +83,12 @@ println!("{}", run.answer);
 
 Model and sampling settings live on the builder alongside the tools. The transcript does not: it is held by whatever `Storage` you pass to `conversation`, which is why there is no way to put messages into an agent's configuration.
 
-A guard goes on the same builder. `.guard(|name, _arguments, _cx| ...)` is consulted before every call, and returning `Decision::Deny(reason)` sends the model `denied: {reason}` instead of running the tool, which is how you keep a tool registered for the cases it is meant for while refusing the rest. See [Refusing a call](reference/tools.md#refusing-a-call).
+A guard goes on the same builder. `.guard(|call, _cx| ...)` is consulted before every call, with a `ToolCall` that carries the call's `id`, `name` and raw JSON `arguments`, and returning `Decision::Deny(reason)` sends the model `denied: {reason}` instead of running the tool, which is how you keep a tool registered for the cases it is meant for while refusing the rest. See [Refusing a call](reference/tools.md#refusing-a-call).
 
 ```rust
 let agent = Agent::new(client)
     .tool(add)
-    .guard(|name: &str, _arguments: &str, _cx: &Context| match name {
+    .guard(|call: &ToolCall, _cx: &Context| match call.name.as_str() {
         "add" => Decision::Deny("arithmetic is off limits".to_string()),
         _ => Decision::Allow,
     })
@@ -101,15 +101,8 @@ A hook goes on the same builder. `.hook(...)` takes a `Hook`, which sees every m
 struct Timing;
 
 impl Hook for Timing {
-    fn after_tool(
-        &self,
-        name: &str,
-        _arguments: &str,
-        _output: &str,
-        elapsed: Duration,
-        _cx: &Context,
-    ) -> Flow {
-        println!("{name} took {elapsed:?}");
+    fn after_tool(&self, call: &ToolCall, _output: &str, elapsed: Duration, _cx: &Context) -> Flow {
+        println!("{} took {elapsed:?}", call.name);
         Flow::Continue
     }
 }
@@ -177,7 +170,7 @@ A guard can return `Decision::Ask` instead of `Allow` or `Deny`. The run then en
 ```rust
 let agent = Agent::new(client)
     .tool(send_email)
-    .guard(|name, _arguments, _cx| match name {
+    .guard(|call, _cx| match call.name.as_str() {
         "send_email" => Decision::Ask,
         _ => Decision::Allow,
     });
