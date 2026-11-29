@@ -19,7 +19,7 @@
 - Modify: `test/brand-identity.test.mjs:9-16,49-65`
 - Modify: `scripts/check-browser.mjs:84-118`
 
-- [ ] Step 1: Update `test/brand-identity.test.mjs` lines 9-16 and 49-65 to add the guard assertions first:
+- [x] Step 1: Update `test/brand-identity.test.mjs` lines 9-16 and 49-65 to add the guard assertions first:
 ```js
 const BRAND_SVGS = [
   {name: 'logo-mark.svg', colors: ['#245b45', '#8b571e']},
@@ -54,9 +54,9 @@ test('docusaurus.config.js wires every visual identity asset', () => {
 })
 ```
 
-- [ ] Step 2: Run `npm test` and observe that the new guard test fails before the fix (non-zero exit status).
+- [x] Step 2: Run `npm test` and observe that the new guard test fails before the fix (non-zero exit status).
 
-- [ ] Step 3: Create `static/img/freyja-favicon.svg`:
+- [x] Step 3: Create `static/img/freyja-favicon.svg`:
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Freyja">
   <rect width="64" height="64" rx="14" fill="#245b45"/>
@@ -65,17 +65,17 @@ test('docusaurus.config.js wires every visual identity asset', () => {
 </svg>
 ```
 
-- [ ] Step 4: Update `docusaurus.config.js` line 42 from `favicon: 'img/favicon.svg',` to:
+- [x] Step 4: Update `docusaurus.config.js` line 42 from `favicon: 'img/favicon.svg',` to:
 ```js
   favicon: 'img/freyja-favicon.svg',
 ```
 
-- [ ] Step 5: Update `README.md` line 75 to include `freyja-favicon.svg`:
+- [x] Step 5: Update `README.md` line 75 to include `freyja-favicon.svg`:
 ```markdown
 Brand assets live in `static/img/`: `logo-mark.svg`, `logo-mark-dark.svg`, `logo-wordmark.svg`, `logo-wordmark-dark.svg`, `favicon.svg`, `freyja-favicon.svg`, `apple-touch-icon.png`, `social-card.svg`, and `social-card.png`. Run `npm run build:brand` to regenerate the PNG exports from the SVG masters with the bundled IBM Plex fonts.
 ```
 
-- [ ] Step 6: Update `scripts/check-browser.mjs` lines 112-116 so it asserts `img/freyja-favicon.svg` and fetches the served favicon URL directly (verifying HTTP 200, `image/svg+xml`, and the Fehu-wing path `M12 10H22V25`):
+- [x] Step 6: Update `scripts/check-browser.mjs` lines 112-116 so it asserts `img/freyja-favicon.svg` and fetches the served favicon URL directly (verifying HTTP 200, `image/svg+xml`, and the Fehu-wing path `M12 10H22V25`):
 ```js
     assert.ok(brand.favicon.endsWith('img/freyja-favicon.svg'), `unexpected favicon href: ${brand.favicon}`)
     const faviconRes = await fetch(new URL(brand.favicon, base))
@@ -88,7 +88,7 @@ Brand assets live in `static/img/`: `logo-mark.svg`, `logo-mark-dark.svg`, `logo
     assert.ok(brand.themeColors.includes('#245b45') && brand.themeColors.includes('#151b18'), `missing light/dark theme-color tags`)
 ```
 
-- [ ] Step 7: Run `npm test`
-- [ ] Step 8: Run `npm run build`
-- [ ] Step 9: Serve the production build on a free local port (e.g. `4175`) and run `TEST_URL=http://127.0.0.1:4175/freyja-web/ npm run test:browser` (stopping the server afterward)
-- [ ] Step 10: Commit
+- [x] Step 7: Run `npm test`
+- [x] Step 8: Run `npm run build`
+- [x] Step 9: Serve the production build on a free local port (e.g. `4175`) and run `TEST_URL=http://127.0.0.1:4175/freyja-web/ npm run test:browser` (stopping the server afterward)
+- [x] Step 10: Commit
