@@ -140,7 +140,7 @@ let agent = Agent::new(client)
     .max_turns(5);
 ```
 
-`run.stop` tells you why the loop ended, `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped` by a hook, or `OverBudget`, and `Conversation::send`, reached through `Agent::conversation`, wraps the same loop with the transcript held in a `Storage` backend instead of a vector you own, for a multi-turn conversation. See `examples/agent.rs`.
+`run.stop` tells you why the loop ended, `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped` by a hook, `OverBudget`, or `Paused` while a call waits for a person, and `Conversation::send`, reached through `Agent::conversation`, wraps the same loop with the transcript held in a `Storage` backend instead of a vector you own, for a multi-turn conversation. See `examples/agent.rs`.
 
 `.token_budget(n)` on the builder bounds what one run spends. After each model call the agent adds that call's `total_tokens` to the run's sum, and once the sum reaches `n` the run ends with `StopReason::OverBudget` before any requested tool runs. A provider that reports no usage counts as zero, and each run, including each message of a conversation, starts from zero. `run.usage` holds the sum either way, so the cost of a run is `run.usage` times your provider's prices.
 
@@ -169,6 +169,40 @@ let run = chat
 ```
 
 It returns the same `Run` and stores the same turns `send` would. `send_streaming_with` takes a `Context`, as `send_with` does.
+
+## Asking a person first
+
+A guard can return `Decision::Ask` instead of `Allow` or `Deny`. The run then ends with `StopReason::Paused` before any tool of that turn runs, including the calls the guard allowed.
+
+```rust
+let agent = Agent::new(client)
+    .tool(send_email)
+    .guard(|name, _arguments, _cx| match name {
+        "send_email" => Decision::Ask,
+        _ => Decision::Allow,
+    });
+
+let mut chat = agent.conversation(JsonlStorage::open("chat.jsonl")?);
+let run = chat.send("Email the report to Sam").await?;
+
+if run.stop == StopReason::Paused {
+    for call in chat.pending().await? {
+        println!("{} wants to run with {}", call.name, call.arguments);
+    }
+}
+
+// Later, even after a restart, with the same file:
+let run = chat.resume(|_call| Decision::Allow).await?;
+println!("{}", run.answer);
+```
+
+`pending()` reads the waiting calls from storage, so it works in a new process that reopens the same `JsonlStorage` file or database. `resume` asks your closure about each of those calls that the guard does not deny. `Allow` runs the call and `Deny(reason)` tells the model why not. If the closure returns `Ask` for any call, nothing runs and the run pauses again, so you can keep waiting.
+
+Results are saved before the next model call, so a call that ran is not run twice when that request fails. A process that dies while a tool runs can still run it again on the next resume, so a tool with a side effect should be safe to repeat.
+
+Each `resume` is a new run, with its own turn limit and token budget. Sending a new message with `send` instead abandons the waiting calls. A run that a hook or the token budget stopped before its tools ran leaves its calls waiting too, and `resume` settles those the same way.
+
+`Agent::ask` keeps no history, so a paused `ask` cannot be resumed. Use a conversation. A sub-agent that pauses does not pause its caller: the calling model reads an `error:` result, as for any inner run that does not answer.
 
 ## An agent as a tool
 
