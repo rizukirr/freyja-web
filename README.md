@@ -1,6 +1,6 @@
 # Freyja website
 
-Documentation and a blog for [Freyja](https://github.com/rizukirr/freyja), built with Docusaurus. The visual system uses warm paper, forest green, self-hosted IBM Plex Sans and IBM Plex Mono, and coordinated light and dark modes.
+Documentation and a blog for [Freyja](https://github.com/rizukirr/freyja), built with Docusaurus. The visual system derives from the original Freya emblem (`#22272e` Nordic slate charcoal and `#f2aa40` burnished amber gold), self-hosted IBM Plex Sans and IBM Plex Mono, and coordinated dark and light modes.
 
 ## Run locally
 
@@ -70,6 +70,8 @@ The workflow is prepared locally. Creating the remote repository, pushing, and e
 
 ## Design files
 
-`src/css/tokens.css` defines the palette, type, spacing, and Docusaurus theme mappings. `src/css/custom.css` styles the homepage and reading experience. `src/pages/index.js` contains the homepage. The small blog metadata override in `src/theme/` keeps dates and reading time in separate items.
+`src/css/tokens.css` defines the slate-and-gold brand palette, type scale, spacing, and Docusaurus theme mappings. `src/css/custom.css` styles the homepage and reading experience. `src/pages/index.js` contains the homepage.
+
+Brand assets live in `static/img/`: `logo-mark.svg`, `logo-mark-dark.svg`, `logo-wordmark.svg`, `logo-wordmark-dark.svg`, `freyja-favicon.svg`, `favicon.svg`, `apple-touch-icon.png`, `social-card.svg`, and `social-card.png`. Run `npm run build:brand` to regenerate the PNG exports from the SVG masters with the bundled IBM Plex fonts.
 
 The documentation and website source are available under the MIT license. The bundled font packages include their own font licenses.

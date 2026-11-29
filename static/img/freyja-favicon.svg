@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Freyja">
+  <rect width="480" height="480" rx="104" fill="#22272e"/>
+  <g transform="translate(36 36) scale(0.85)">
+    <path d="M240 24L289 160L240 456L191 160Z" fill="#f2aa40"/>
+    <path d="M32 108L174 209L187 262L88 187L124 266L165 292Q208 374 238 454Q164 364 84 268Z" fill="#f2aa40"/>
+    <path d="M448 108L306 209L293 262L392 187L356 266L315 292Q272 374 242 454Q316 364 396 268Z" fill="#f2aa40"/>
+    <path d="M133 231L171 257L143 257Z" fill="#f2aa40"/>
+    <path d="M347 231L309 257L337 257Z" fill="#f2aa40"/>
+  </g>
+</svg>

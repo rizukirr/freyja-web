@@ -81,8 +81,8 @@ export default function Home() {
           </div>
         </section>
         <section className="reading-section" aria-labelledby="reading-heading">
-          <div className="site-width reading-layout">
-            <div>
+          <div className="site-width">
+            <div className="reading-head">
               <h2 id="reading-heading">A path from<br />prompt to agent.</h2>
               <p>From first call to working agent.</p>
             </div>
@@ -94,6 +94,11 @@ export default function Home() {
           </div>
         </section>
         <section className="agent-section site-width" aria-labelledby="agent-heading">
+          <div className="agent-copy">
+            <h2 id="agent-heading">Rust types in.<br />Tools out.</h2>
+            <p><code>#[tool]</code> derives the argument schema and executor. The agent runs the loop. Your storage keeps the transcript.</p>
+            <Link className="text-action" to="/docs/reference/tools">Explore typed tools</Link>
+          </div>
           <div className="agent-example">
             <CodeBlock language="rust">{`#[tool(description = "adds two numbers")]
 fn add(a: i64, b: i64) -> i64 {
@@ -103,11 +108,6 @@ fn add(a: i64, b: i64) -> i64 {
 let agent = Agent::new(client)
     .tool(add)
     .memory(Window::last(20));`}</CodeBlock>
-          </div>
-          <div className="agent-copy">
-            <h2 id="agent-heading">Rust types in.<br />Tools out.</h2>
-            <p><code>#[tool]</code> derives the argument schema and executor. The agent runs the loop. Your storage keeps the transcript.</p>
-            <Link className="text-action" to="/docs/reference/tools">Explore typed tools</Link>
           </div>
         </section>
         <section className="notes-section" aria-labelledby="notes-heading">

@@ -81,6 +81,46 @@ try {
   }
   console.log('PASS: light and dark documentation/blog canvases, surfaces, and accents use the shared tokens after scrolling.')
 
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate(value => localStorage.setItem('theme', value), theme)
+    await page.goto(base, {waitUntil: 'networkidle0'})
+    const expectedSuffix = theme === 'dark' ? 'img/logo-mark-dark.svg' : 'img/logo-mark.svg'
+    const brand = await page.evaluate(() => {
+      const inspectVisible = selector =>
+        [...document.querySelectorAll(selector)]
+          .filter(img => getComputedStyle(img).display !== 'none')
+          .map(img => ({
+            src: img.getAttribute('src') || '',
+            complete: img.complete,
+            naturalWidth: img.naturalWidth
+          }))
+      return {
+        navbarLogos: inspectVisible('.navbar__logo img'),
+        footerLogos: inspectVisible('.footer__logo'),
+        favicon: document.querySelector('link[rel="icon"]')?.getAttribute('href') || '',
+        touchIcon: document.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') || '',
+        ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '',
+        themeColors: [...document.querySelectorAll('meta[name="theme-color"]')].map(node => node.getAttribute('content') || '')
+      }
+    })
+    assert.equal(brand.navbarLogos.length, 1, `${theme}: expected 1 visible navbar logo`)
+    assert.equal(brand.footerLogos.length, 1, `${theme}: expected 1 visible footer logo`)
+    assert.ok(brand.navbarLogos[0].src.endsWith(expectedSuffix), `${theme}: navbar logo src mismatch (${brand.navbarLogos[0].src})`)
+    assert.ok(brand.footerLogos[0].src.endsWith(expectedSuffix), `${theme}: footer logo src mismatch (${brand.footerLogos[0].src})`)
+    assert.ok(brand.navbarLogos[0].complete && brand.navbarLogos[0].naturalWidth > 0, `${theme}: broken navbar logo image`)
+    assert.ok(brand.footerLogos[0].complete && brand.footerLogos[0].naturalWidth > 0, `${theme}: broken footer logo image`)
+    assert.ok(brand.favicon.endsWith('img/freyja-favicon.svg'), `unexpected favicon href: ${brand.favicon}`)
+    const faviconRes = await fetch(new URL(brand.favicon, base))
+    assert.equal(faviconRes.status, 200, `favicon fetch failed: ${faviconRes.status}`)
+    assert.match(faviconRes.headers.get('content-type') || '', /image\/svg\+xml/)
+    const faviconBody = await faviconRes.text()
+    assert.match(faviconBody, /M240 24L289 160L240 456L191 160Z/, 'served favicon must contain the Freya emblem path')
+    assert.ok(brand.touchIcon.endsWith('img/apple-touch-icon.png'), `unexpected apple-touch-icon href: ${brand.touchIcon}`)
+    assert.ok(brand.ogImage.endsWith('img/social-card.png'), `unexpected og:image content: ${brand.ogImage}`)
+    assert.ok(brand.themeColors.includes('#f6f7f9') && brand.themeColors.includes('#1b2026'), 'missing light/dark theme-color tags')
+  }
+  console.log('PASS: navbar and footer brand logos swap cleanly across light and dark modes with valid head metadata.')
+
   for (const route of ['docs/getting-started/', 'docs/providers/', 'docs/reference/client/', 'blog/', 'blog/freyja-0-5/', 'blog/dialects-and-endpoints/']) {
     const response = await page.goto(new URL(route, base).href, {waitUntil: 'networkidle0'})
     assert.equal(response.status(), 200, route)
@@ -185,6 +225,12 @@ try {
   assert.ok(await noScript.$('h1'), 'The hero must exist without scripting.')
   assert.match(await noScript.$eval('#provider-code', element => element.innerText), /EndpointPreset::OpenAi/)
   assert.ok(await noScript.$('a[href$="/docs/getting-started"]') || await noScript.$('a[href$="/docs/getting-started/"]'))
+  const noScriptLogos = await noScript.evaluate(() => ({
+    navbar: [...document.querySelectorAll('.navbar__logo img')].some(img => img.complete && img.naturalWidth > 0),
+    footer: [...document.querySelectorAll('.footer__logo')].some(img => img.complete && img.naturalWidth > 0)
+  }))
+  assert.equal(noScriptLogos.navbar, true, 'no-JS: navbar logo must load')
+  assert.equal(noScriptLogos.footer, true, 'no-JS: footer logo must load')
   for (const route of ['docs/concepts/', 'docs/internals/capability-model/']) {
     const response = await noScript.goto(new URL(route, base).href, {waitUntil: 'networkidle0'})
     assert.equal(response.status(), 200, `no-JS ${route}`)
