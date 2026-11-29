@@ -193,7 +193,7 @@ The calling model passes one `task` string. Each call starts fresh with no histo
 
 Only the inner agent's answer goes back to the calling model. If the inner run ends any other way than answering, or fails with an error, the calling model reads an `error:` result and its own run carries on.
 
-The inner tokens count in `run.usage` and against the outer `token_budget`. A run that fails with an error is not counted, and the total can pass the budget by up to one inner run, because the budget is checked after each model call of the outer agent.
+The inner tokens count in `run.usage` and against the outer `token_budget`. The outer agent checks its budget after each of its own model calls and again after a turn's tools, so it makes no further model call once over. It does not cut an inner run short, so the total can pass the budget by whatever the inner runs of that turn spend, and several calls in one turn run at the same time. Give the inner agent its own `token_budget` to bound each one. An inner run that fails with an error is not counted.
 
 The outer guard and hooks see only the one call to the agent tool, not the inner agent's tool calls. To guard those, set the guard on the inner agent. See [Reporting tokens](reference/tools.md#reporting-tokens) for how a tool reports its usage.
 
