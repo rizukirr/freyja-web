@@ -157,7 +157,7 @@ let request = GenerateRequest::new()
 
 [`Client::generate_as`](client.md#generate_as) deserializes the answer into your type. The manual route is still there, `output_text()` and `serde_json::from_str`, and is what you want when the raw text matters as much as the value.
 
-The half that does not exist is *writing* the schema. It is written by hand above and must be kept in step with the struct it describes; deriving one from a Rust type is not implemented.
+The half that does not exist is *writing* the schema. It is written by hand above and must be kept in step with the struct it describes. Freyja does not derive one from a type itself, but `schemars` can, see [Structured output](../guides/structured-output.md#schemas-from-schemars).
 
 Making a schema acceptable is handled: [`strict_schema`](#strict_schema) rewrites one into the subset strict mode takes.
 

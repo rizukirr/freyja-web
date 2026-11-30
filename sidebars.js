@@ -4,6 +4,10 @@ export default {
     {type: 'category', label: 'Start here', collapsed: false, items: [
       'introduction', 'getting-started', 'concepts', 'features'
     ]},
+    {type: 'category', label: 'Core concepts', collapsed: false, items: [
+      'guides/agents', 'guides/conversations', 'guides/memory', 'guides/hooks', 'guides/human-approval',
+      'guides/multi-agent', 'guides/structured-output', 'guides/media', 'guides/observability', 'guides/testing'
+    ]},
     {type: 'category', label: 'Build with Freyja', collapsed: false, items: [
       'building-an-agent', 'calling-the-model-directly', 'extending'
     ]},

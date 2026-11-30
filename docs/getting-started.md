@@ -145,5 +145,7 @@ They are compiled by `cargo test`, so they cannot drift out of date the way READ
 | | |
 |---|---|
 | The design in five ideas | [Concepts](concepts.md) |
-| The agent loop, properly | [Building an agent](building-an-agent.md) |
+| The agent loop, step by step | [Building an agent](building-an-agent.md) |
+| Agents, conversations and memory | [Agents](guides/agents.md), [Conversations](guides/conversations.md), [Memory](guides/memory.md) |
+| Hooks, approval, teams and testing | [Hooks](guides/hooks.md), [Human approval](guides/human-approval.md), [Multi-agent](guides/multi-agent.md), [Testing](guides/testing.md) |
 | What is not implemented yet | [Features](features.md) |

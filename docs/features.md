@@ -39,6 +39,12 @@ Streaming delivers the same answer incrementally, and a drained stream converts 
 | Summarizing dropped turns | `Summarizer` is public, so a `Memory` of your own can summarize what it trims inside its own `recall`, the way `Window::summarize` does |
 | Token estimation | `HeuristicCounter`, a dependency-free byte-length estimate, or any `Fn(&Message) -> usize + Send` closure wrapping a real tokenizer |
 | Automatic loop orchestration | `Agent` runs the tool-calling loop for you and dispatches parallel tool calls concurrently, eight at a time |
+| Hooks | `Agent::hook` takes a `Hook` that sees every model call and tool call and can end the run, see [Hooks](guides/hooks.md) |
+| Tracing and run spans | The `tracing` feature adds the `Tracing` hook and a `run` span per run, see [Observability](guides/observability.md) |
+| Token budgets | `Agent::token_budget` ends a run with `StopReason::OverBudget`, see [Observability](guides/observability.md#token-budget) |
+| Record and replay | `ScriptedModel` and `Recorder` run an agent with no key, see [Testing](guides/testing.md) |
+| Pause and resume | A guard answers `Decision::Ask`, and `Conversation::resume` carries on, even after a restart, see [Human approval](guides/human-approval.md) |
+| Agents as tools and teams | `Agent::into_tool` lends work to another agent, and `Team` hands a conversation over, see [Multi-agent](guides/multi-agent.md) |
 | Refusing a tool call | `Agent::guard` vets every requested call, and a refusal reaches the model as text it can act on |
 | Tools that hold state | Implement `Tool` on a struct; its fields are per-agent state |
 | Per-run data in a tool | `Context` is handed to every call and never sent to the model |
@@ -50,7 +56,7 @@ Streaming delivers the same answer incrementally, and a drained stream converts 
 | A conversation that survives a restart | `JsonlStorage::open(path)` keeps one conversation in a file, one JSON record per line, as a pure store, and keeps the state slot, so a summary survives the restart too |
 | Storage written elsewhere | `Storage` is three required methods over public types, so a third-party crate implements it with no change here, and `freyja::testing::storage_conformance` checks it, and may cut anywhere it likes, because the repair pass drops both halves of a pair the cut separated |
 
-The round trip is the load-bearing feature. A model asks for a function, you run it, you feed the result back, and it continues. [Building an agent](building-an-agent.md) is the guide.
+The round trip is the load-bearing feature. A model asks for a function, you run it, you feed the result back, and it continues. [Building an agent](building-an-agent.md) is the tutorial and [Agents](guides/agents.md) the guide.
 
 ### Reaching providers
 

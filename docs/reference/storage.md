@@ -40,85 +40,13 @@ let mut chat = agent.conversation(InMemoryStorage::new());
 let run = chat.send("what's the weather?").await?;
 ```
 
-`Conversation::send` loads from storage, passes the whole transcript through the agent's memory if one is set, repairs what the memory returns, appends the new turn, runs the tool-calling loop, then writes the turns the run produced back to storage, storage last, so a run that fails partway records nothing. `Conversation::send_with` is the same call with per-run `Context` attached, and `send` is exactly `send_with` with an empty one. `send_streaming` and `send_streaming_with` are the same calls with every request streamed to a callback, and they load, repair and store exactly as `send` does.
+`Conversation::send` loads from storage, passes the whole transcript through the agent's [memory](../guides/memory.md) if one is set, repairs what the memory returns, appends the new turn, runs the tool-calling loop, then writes the turns the run produced back to storage, storage last, so a run that fails partway records nothing. `Conversation::send_with` is the same call with per-run `Context` attached, and `send` is exactly `send_with` with an empty one. `send_streaming` and `send_streaming_with` are the same calls with every request streamed to a callback, and they load, repair and store exactly as `send` does.
 
 ![Conversation::send pipeline across Storage::load, Memory::recall with the State slot, Repair pass, Agent loop, and Storage::append](/img/diagrams/storage-conversation-flow.svg)
 
-## `Agent::memory` shapes what is sent
+## Memory is separate
 
-```rust
-let agent = Agent::new(client).memory(Window::last(20));
-let mut chat = agent.conversation(InMemoryStorage::new());
-```
-
-What reaches the model is the job of a `Memory`, set on the agent, and where the conversation lives is the job of a `Storage`. The two are independent, so any memory works with any backend. The backend keeps every turn. On each send the conversation loads the whole stored transcript, hands it to the memory, and sends what `Memory::recall` returns, so a window discards nothing. `InMemoryStorage::messages` still borrows the whole transcript, and `chat.storage().messages().len()` sees it even when a window is set. Without a memory the whole transcript is sent. `Agent::memory` replaces any memory set before it.
-
-A turn group is a message, except that an assistant turn requesting tools and the results answering it are one group, so an exchange without tools costs two groups and one with tools costs three or more. `Window::last(20)` therefore keeps roughly seven exchanges for a tool-using agent, not twenty. Pinned turns, which are the `System` and `Developer` ones, are always sent. The repair pass described below still runs on whatever the memory returns, so a memory that cuts between a tool call and its result loses only that pair.
-
-A memory keeps nothing in itself. What it needs between sends goes through `State`, the conversation's state slot, which is why one memory value serves every conversation an agent starts. A memory of your own implements `recall`, and its `compact` method defaults to refusing:
-
-```rust
-use freyja::{Memory, MemoryFuture, Message, State};
-
-struct LastTen;
-
-impl Memory for LastTen {
-    fn recall<'a>(
-        &'a self,
-        messages: &'a [Message],
-        _state: &'a mut State<'_>,
-    ) -> MemoryFuture<'a, Vec<Message>> {
-        Box::pin(async move {
-            let from = messages.len().saturating_sub(10);
-            Ok(messages[from..].to_vec())
-        })
-    }
-}
-```
-
-`freyja::window_by_groups` and `freyja::window_by_tokens` stay public, and are the rules `Window` applies, for a memory that wants the same group-aware cut inside its own `recall`.
-
-## `Window::tokens` bounds by an estimated budget instead
-
-```rust
-let agent = Agent::new(client).memory(Window::tokens(4_000, HeuristicCounter));
-```
-
-`Window::tokens(budget, counter)` is the token-aware counterpart to `Window::last`. `counter` is anything implementing `TokenCounter`, a trait with one method, `count(&self, message: &Message) -> usize`, and a blanket impl covers any `Fn(&Message) -> usize + Send` closure, so a real tokenizer needs no wrapper type. `HeuristicCounter` is the dependency-free estimate Freyja ships: roughly four bytes per token plus a small per-message constant, which undercounts code, JSON, and CJK text, so leave a margin.
-
-The budget covers the stored transcript only. The agent's system instruction is added after the memory returns, every tool schema lives on the `Agent`, and the model's reply and the provider's own envelope both ride on top again, so none of the four count against the number you pass. Subtract all of them yourself when choosing a budget.
-
-Two guarantees make the budget a target rather than a cap. Every `System` and `Developer` turn survives at any budget, including zero, matching `Window::last`. And the newest turn group survives even when it alone is over budget, because a request that is too large may still fail on the wire while an empty one certainly does.
-
-## `Window::summarize` sends a summary of what the window drops
-
-```rust
-let agent = Agent::new(client).memory(
-    Window::last(20).summarize(Summarizer::new(summarizer_client)),
-);
-```
-
-`Window::summarize(summarizer)` returns a `Summarize`, a memory that turns what the window drops into one summary instead of losing it. The dropped turns, minus pinned ones, go to the `Summarizer`, and the result is sent as one user message headed "Summary of the earlier conversation:", after the pinned turns and before the turns still in view. It works over either kind of window. The backend still holds every raw turn.
-
-Each summary is one extra model call, so it is made at a deeper cut than the window needs, half the window: half the groups for `Window::last`, rounded up, and half the budget for `Window::tokens`. That leaves room for the next several turns, and the summary is reused until the window needs to drop more than it covers. A small window has little room to give. `Window::last(2)` keeps one group after summarizing and one exchange adds two, so it summarizes again on nearly every turn. A new summary is built from the raw turns, never from the previous summary, so detail does not decay, at the price of a longer summarizing input as the conversation grows. The summary rides on top of a token budget rather than inside it.
-
-If the summarizing call fails, the plain window is sent and the conversation carries on.
-
-The summary is kept in the state slot under the key `freyja.summary`. Within one `Conversation` it is cached in the process, so a backend that keeps no state still reuses it across sends. A backend that persists state, as `JsonlStorage` does, lets a later process reuse it too. `Conversation::summary` returns the text of the summary last made, or `None` when the memory does not summarize or has not needed to yet. `clear` drops the summary along with the turns.
-
-`Conversation::compact` summarizes now instead of when the window needs it:
-
-```rust
-chat.compact().keep(4).await?;
-```
-
-`keep(n)` leaves the newest `n` turn groups as they are and summarizes the rest, and without it the memory keeps what its own automatic summary would. The next send sends the summary in place of the summarized turns, even when the window would not have dropped them. Every turn stays in storage. Only a memory that summarizes can compact. Any other memory, or none, returns an error and makes no request.
-
-`Summarizer` owns its own `Client` and builds its own request, so nothing from the conversation carries over: not the agent's system instruction, not its tools, not its token cap. `model`, `prompt` and `max_tokens` set its own. It sends the dropped turns as one block of text under its own instruction rather than replaying them as a conversation, which would have the model answer the last turn instead of summarizing it, and it leaves reasoning parts out, since those may be dropped but never summarized. A reply cut short, or one with no text, is an `Error::InvalidResponse`. A memory of your own can call it inside its own `recall`:
-
-```rust
-let summary = summarizer.summarize(&dropped).await?;
-```
+What reaches the model is the job of a `Memory`, set with `Agent::memory`, and where the conversation lives is the job of a `Storage`. The backend keeps every turn whichever memory is set, and any memory works with any backend. Windows, token budgets, summaries and writing your own memory are covered in the [Memory guide](../guides/memory.md). A memory keeps what it needs between sends in the state slot, described next.
 
 ## The state slot
 
@@ -132,7 +60,7 @@ let mut chat = agent.conversation(JsonlStorage::open("chat.jsonl")?);
 
 `JsonlStorage::open(path)` opens the conversation stored at `path`, creating the file if it does not exist, so a later process opening the same path continues where this one stopped. `cargo run --example persist -- "a message"` shows it: run it twice and the second run remembers the first. One file is one conversation, the same way one `Storage` value is. An application with several conversations picks a path per conversation, and one that builds the path from an id a client supplied validates the id first, because it becomes part of a path. On Unix a file `open` creates is readable and writable by its owner alone (mode 0600), and a file that already exists keeps the mode it has.
 
-The whole transcript is read at `open` and held in an `InMemoryStorage`, and every `append` is written to the file before it is held. It is a pure store: windows and summaries belong to `Agent::memory`, and the state slot is written to the file too. The file keeps every turn, whatever memory is set.
+The whole transcript is read at `open` and held in an `InMemoryStorage`, and every `append` is written to the file before it is held. It is a pure store: windows and summaries belong to [`Agent::memory`](../guides/memory.md), and the state slot is written to the file too. The file keeps every turn, whatever memory is set.
 
 ```
 {"header":{"version":1}}
