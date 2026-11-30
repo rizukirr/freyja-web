@@ -18,7 +18,7 @@ The model never runs anything. It asks, the agent executes your tool in your pro
 use freyja::{Agent, tool};
 
 #[tool(
-    description = "adds two numbers together; use this instead of doing arithmetic yourself",
+    description = "adds two numbers together. Use this instead of doing arithmetic yourself",
     strict = true
 )]
 fn add(a: i64, b: i64) -> i64 {
