@@ -72,7 +72,7 @@ The tool results are written to storage before the model is called again, so a c
 
 ### Sending instead abandons the calls
 
-Sending a new message with `send` instead of resuming abandons the waiting calls. The next send repairs the transcript so the calls have results, and they never run.
+Sending a new message with `send` instead of resuming abandons the waiting calls. They stay in storage unanswered, the next send leaves them out of what reaches the model, and they never run.
 
 ## Surviving a restart
 
