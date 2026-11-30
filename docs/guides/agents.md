@@ -140,7 +140,7 @@ Check `run.stop` before trusting `run.answer`. `StopReason` is `#[non_exhaustive
 | `Refused` | The model refused, and `answer` holds the refusal text. |
 | `Incomplete` | The provider cut the generation short, for example at the token cap. `answer` holds what arrived. |
 | `Failed` | The provider reported a failed or unrecognised status. `answer` is empty. |
-| `Stopped(reason)` | A hook returned `Flow::Stop(reason)`, or a tool hook did. |
+| `Stopped(reason)` | A hook returned `Flow::Stop(reason)`, or a `Cancel` in the context was tripped. See [Stopping a request](#stopping-a-request). |
 | `OverBudget` | The run's summed `total_tokens` reached the `token_budget`. No requested tool runs, and `answer` is that call's text. |
 | `Paused` | The guard answered `Decision::Ask`, and the turn's tool calls wait for `Conversation::resume`. |
 | `HandedOff(name)` | A team member handed the conversation to `name`, and the handoff limit of three was passed. The next message goes to that agent. |
@@ -157,6 +157,44 @@ match run.stop {
 ```
 
 `token_budget` is checked after each model call and again after a turn's tools. Each run starts from zero, so the second message of a conversation has the whole budget again. A call that reports no usage counts as zero. To cap a whole request across helpers and team members, use a shared `Budget`, see [A budget for a whole request](observability.md#a-budget-for-a-whole-request).
+
+## Stopping a request
+
+A `Cancel` stops every run in a request from outside it, such as a stop button, a timeout or a Ctrl+C handler. Put a clone in the `Context` and send with `send_with`. Clones share one signal, so the agent, every helper made with `into_tool` and every team member see it.
+
+```rust
+use freyja::{Cancel, Context, StopReason};
+use std::time::Duration;
+
+let cancel = Cancel::new();
+let mut cx = Context::new();
+cx.insert(cancel.clone());
+
+let timeout = cancel.clone();
+tokio::spawn(async move {
+    tokio::time::sleep(Duration::from_secs(30)).await;
+    timeout.cancel("took too long");
+});
+
+let run = chat.send_with("Summarise the repo", &cx).await?;
+if let StopReason::Stopped(reason) = &run.stop {
+    eprintln!("stopped: {reason}");
+}
+```
+
+Once `cancel` is called, a model call in progress is dropped at once, streaming or not. A tool call that has not started answers `stopped: <reason>` without running. A tool already running finishes, because cutting it off could leave a half done side effect such as a file written halfway. The run returns `Ok` with `StopReason::Stopped(reason)` and the usage counted so far, and a conversation saves what happened before the stop.
+
+A long tool can stop early on its own by reading the handle from its context:
+
+```rust
+if let Some(cancel) = cx.get::<Cancel>() {
+    if cancel.is_cancelled() {
+        return Ok("stopped".into());
+    }
+}
+```
+
+`cancelled()` is a future that resolves to the reason, for racing against slow work. The first reason given is the one kept, and the signal cannot be reset, so make a new `Cancel` per request. Dropping the `send` future also stops everything, but it returns no `Run` and may leave the conversation's last turn unsaved.
 
 ## Sharing an agent
 
