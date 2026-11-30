@@ -9,7 +9,11 @@ const docsDir = fileURLToPath(new URL('../docs/', import.meta.url))
 
 // The docs lead with Agent. These pages are where the low-level calls belong.
 const LOW_LEVEL = /client\.generate|client\.stream/
-const ALLOWED_FILES = ['calling-the-model-directly.md', 'reference/client.md']
+const ALLOWED_FILES = [
+  'calling-the-model-directly.md',
+  'reference/client.md',
+  'guides/structured-output.md',
+]
 const ALLOWED_DIRS = ['reference/wire/', 'specs/', 'plans/']
 
 async function findLowLevelCalls(root) {
