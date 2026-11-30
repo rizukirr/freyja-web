@@ -133,7 +133,7 @@ let agent = Agent::new(client)
     .max_turns(5);
 ```
 
-`run.stop` tells you why the loop ended, `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped` by a hook, `OverBudget`, or `Paused` while a call waits for a person, and `Conversation::send`, reached through `Agent::conversation`, wraps the same loop with the transcript held in a `Storage` backend instead of a vector you own, for a multi-turn conversation. See `examples/agent.rs`.
+`run.stop` tells you why the loop ended, `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped` by a hook, `OverBudget`, `Paused` while a call waits for a person, or `HandedOff` when a team hits its handoff limit, and `Conversation::send`, reached through `Agent::conversation`, wraps the same loop with the transcript held in a `Storage` backend instead of a vector you own, for a multi-turn conversation. See `examples/agent.rs`.
 
 `.token_budget(n)` on the builder bounds what one run spends. After each model call the agent adds that call's `total_tokens` to the run's sum, and once the sum reaches `n` the run ends with `StopReason::OverBudget` before any requested tool runs. A provider that reports no usage counts as zero, and each run, including each message of a conversation, starts from zero. `run.usage` holds the sum either way, so the cost of a run is `run.usage` times your provider's prices.
 
@@ -196,6 +196,49 @@ Results are saved before the next model call, so a call that ran is not run twic
 Each `resume` is a new run, with its own turn limit and token budget. Sending a new message with `send` instead abandons the waiting calls. A run that a hook or the token budget stopped before its tools ran leaves its calls waiting too, and `resume` settles those the same way.
 
 `Agent::ask` keeps no history, so a paused `ask` cannot be resumed. Use a conversation. A sub-agent that pauses does not pause its caller: the calling model reads an `error:` result, as for any inner run that does not answer.
+
+## Handing off to another agent
+
+`Team` is a set of named agents that pass one conversation between them. Where `into_tool` lends work to another agent and takes the result back, a handoff gives the conversation itself to the next agent, which answers the user directly.
+
+```rust
+let desk = Agent::new(client.clone()).system("You greet people and route them.");
+let billing = Agent::new(client).system("You handle invoices and refunds.").tool(refund);
+
+let team = Team::new()
+    .agent("desk", "Greets people and answers general questions", desk)
+    .agent("billing", "Handles invoices, charges and refunds", billing);
+
+let mut chat = team.conversation("desk", storage);
+let run = chat.send("I was charged twice").await?;
+println!("{}: {}", run.agent.unwrap_or_default(), run.answer);
+```
+
+Each member gets one tool per other member, named `transfer_to_<name>`, that takes no arguments. The description you gave `Team::agent` is what the other members read when they decide whether to hand over. Names may hold only letters, digits, `_` and `-`. `Team::agent` panics on an empty, invalid or repeated name, and `Team::conversation` panics when the start is not a member.
+
+When a member calls a transfer tool, the turn's other tool calls still run. The named member then continues the same `send` on the full history, under its own system prompt and its own tools. The user gets one `Run` back, and `run.agent` names the member that gave the final answer. Outside a team `run.agent` is `None`.
+
+The new member sees every message so far, including the earlier member's tool calls and results, even for tools it does not have itself. Whether every provider accepts a history that mentions tools missing from the request has not been checked, so test your provider before relying on it.
+
+Later messages go to the member last handed to. Freyja reads that from the stored transcript, so a conversation reopened on the same storage after a restart carries on with the same member. A transfer counts only when its call has the result `transferred to <name>`.
+
+A guard sees a transfer like any other call. `Decision::Deny` keeps the conversation with the current member, which reads the denial and carries on. `Decision::Ask` pauses the run before any tool of that turn runs, as in [Asking a person first](#asking-a-person-first), and `resume` does the handoff once the call is allowed.
+
+`run.usage` and `run.turns` sum every member that ran in the send. A `token_budget` belongs to each member's own agent and applies to its own stretch of the send, which starts from zero, so the sum can pass any one member's budget.
+
+`send_streaming` reports each handoff as `AgentEvent::Handoff { from, to }` just before the new member starts.
+
+```rust
+let run = chat
+    .send_streaming("I was charged twice", |event| match event {
+        AgentEvent::Handoff { from, to } => println!("[{from} -> {to}]"),
+        AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
+        _ => {}
+    })
+    .await?;
+```
+
+One send makes at most three handoffs, which stops two members from passing a conversation back and forth. If the last member also asks to hand over, the run ends with `StopReason::HandedOff(name)` and `run.agent` is the member that asked. The next message goes to `name`.
 
 ## An agent as a tool
 
