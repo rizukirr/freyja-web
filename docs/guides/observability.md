@@ -103,6 +103,37 @@ if run.stop == StopReason::OverBudget {
 
 The budget is checked again after a turn's tools. When tools take the run over, they have already run and no further model call is made.
 
+### A budget for a whole request
+
+`token_budget` bounds one agent's run. A `Budget` bounds everything a request spends. Make one with `Budget::tokens(n)`, put a clone in the `Context` and send with `send_with`. Clones share one count, so the agent, every helper made with `into_tool`, every team member and every resumed run charge the same budget.
+
+```rust
+use freyja::{Budget, Context, StopReason};
+
+let budget = Budget::tokens(50_000);
+let mut cx = Context::new();
+cx.insert(budget.clone());
+
+let run = chat.send_with("Summarise the repo", &cx).await?;
+if run.stop == StopReason::OverBudget {
+    println!("spent {} of {} tokens", budget.spent(), budget.limit());
+}
+```
+
+It differs from `token_budget` in three ways. It is shared, where `token_budget` belongs to one agent and each run starts from zero. It is checked before every model call, so a run that starts with the budget already spent makes no call and returns `OverBudget` with zero turns. And when both are set, the smaller one stops the run.
+
+The limit applies to calls that have not started. A call already in flight finishes and is charged, so the total can pass the limit by what those calls spend, but never by a new call.
+
+Reuse one `Budget` across requests and it becomes a running cap, such as a daily limit per user. It counts `total_tokens`, lives in this process and is not saved to storage. `spent`, `remaining`, `limit` and `is_spent` read the count.
+
+Helpers and members charge themselves. A tool that calls a model itself charges its usage with `Budget::charge`, read from the context:
+
+```rust
+if let Some(budget) = cx.get::<Budget>() {
+    budget.charge(&usage);
+}
+```
+
 ### Tool tokens
 
 A tool that calls a model of its own spends tokens the agent would not otherwise see. `Tool::call_metered` is the method the agent calls, and it returns a `MeteredFuture`, a boxed future of the result and an `Option<Usage>`. The default runs `call` and reports nothing. A tool that spends tokens overrides it and returns the usage:
