@@ -218,7 +218,7 @@ Each member gets one tool per other member, named `transfer_to_<name>`, that tak
 
 When a member calls a transfer tool, the turn's other tool calls still run. The named member then continues the same `send` on the full history, under its own system prompt and its own tools. The user gets one `Run` back, and `run.agent` names the member that gave the final answer. Outside a team `run.agent` is `None`.
 
-The new member sees every message so far, including the earlier member's tool calls and results, even for tools it does not have itself. Whether every provider accepts a history that mentions tools missing from the request has not been checked, so test your provider before relying on it.
+The new member sees every message so far, including the earlier member's tool calls and results, even for tools it does not have itself. The new agent's history keeps the calls the previous agent made, including to tools the new agent does not have, and OpenAI, Anthropic and Gemini were each checked to accept that.
 
 Later messages go to the member last handed to. Freyja reads that from the stored transcript, so a conversation reopened on the same storage after a restart carries on with the same member. A transfer counts only when its call has the result `transferred to <name>`.
 
