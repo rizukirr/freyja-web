@@ -71,9 +71,9 @@
 - Modify: `docs/getting-started.md`
 - Modify: any page whose links break
 
-- [ ] `sidebars.js`: after the "Start here" category, add `{type: 'category', label: 'Core concepts', collapsed: false, items: ['guides/agents', 'guides/conversations', 'guides/memory', 'guides/hooks', 'guides/human-approval', 'guides/multi-agent', 'guides/structured-output', 'guides/media', 'guides/observability', 'guides/testing']}`. Keep "Build with Freyja" with `building-an-agent`, `calling-the-model-directly` and `extending`.
-- [ ] `docs/README.md`: add a "Core concepts" table with one row per guide.
-- [ ] `docs/features.md`: add rows to "What works" for hooks, `Tracing` and run spans, token budgets, record and replay, pause and resume, `into_tool` and `Team`, each linking its guide.
-- [ ] `docs/building-an-agent.md`: rewrite as a short tutorial (declare a tool, build an agent, ask, hold a conversation, things that bite) under 150 lines, moving each long feature section out and linking the guide that now holds it. Keep the tool loop diagram.
-- [ ] `docs/getting-started.md`: point "Next" at the guides.
-- [ ] Run checks and the public-item loop. Commit as "Add a Core concepts section and link the guides".
+- [x] `sidebars.js`: after the "Start here" category, add `{type: 'category', label: 'Core concepts', collapsed: false, items: ['guides/agents', 'guides/conversations', 'guides/memory', 'guides/hooks', 'guides/human-approval', 'guides/multi-agent', 'guides/structured-output', 'guides/media', 'guides/observability', 'guides/testing']}`. Keep "Build with Freyja" with `building-an-agent`, `calling-the-model-directly` and `extending`.
+- [x] `docs/README.md`: add a "Core concepts" table with one row per guide.
+- [x] `docs/features.md`: add rows to "What works" for hooks, `Tracing` and run spans, token budgets, record and replay, pause and resume, `into_tool` and `Team`, each linking its guide.
+- [x] `docs/building-an-agent.md`: rewrite as a short tutorial (declare a tool, build an agent, ask, hold a conversation, things that bite) under 150 lines, moving each long feature section out and linking the guide that now holds it. Keep the tool loop diagram.
+- [x] `docs/getting-started.md`: point "Next" at the guides.
+- [x] Run checks and the public-item loop. Commit as "Add a Core concepts section and link the guides".
