@@ -156,7 +156,7 @@ match run.stop {
 }
 ```
 
-`token_budget` is checked after each model call and again after a turn's tools. Each run starts from zero, so the second message of a conversation has the whole budget again. A call that reports no usage counts as zero.
+`token_budget` is checked after each model call and again after a turn's tools. Each run starts from zero, so the second message of a conversation has the whole budget again. A call that reports no usage counts as zero. To cap a whole request across helpers and team members, use a shared `Budget`, see [A budget for a whole request](observability.md#a-budget-for-a-whole-request).
 
 ## Sharing an agent
 

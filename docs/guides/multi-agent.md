@@ -37,6 +37,8 @@ If the inner run ends any other way than answering, or fails with an error, the 
 
 The inner run's tokens are added to the outer run's usage through `call_metered`, and they count against the outer `token_budget`. The outer agent checks its budget after each of its own model calls and again after a turn's tools, so it makes no further model call once over. It does not cut an inner run short, so the total can pass the budget by whatever the inner runs of that turn spend, and several calls in one turn run at the same time. Give the inner agent its own `token_budget` to bound each one. An inner run that fails with an error is not counted. See [Observability](observability.md#tokens-and-cost).
 
+To cap the whole request instead, put a shared `Budget` in the context. It is charged by the outer agent and every helper, so one limit covers all of them. See [A budget for a whole request](observability.md#a-budget-for-a-whole-request).
+
 ### Guard scope
 
 The outer guard and hooks see only the one call to the agent tool, never the inner agent's tool calls. To guard those, set a guard on the inner agent. Each side is checked on its own terms.
@@ -72,7 +74,7 @@ Each member gets one tool per other member, named `transfer_to_<name>`, that tak
 
 When a member calls a transfer tool, the turn's other tool calls still run. The named member then continues the same `send` on the full history, under its own system prompt and its own tools. The user gets one `Run` back, and `run.agent` names the member that gave the final answer. Outside a team `run.agent` is `None`.
 
-The new member sees every message so far, including the earlier member's tool calls and results, even for tools it does not have itself. OpenAI, Anthropic and Gemini were each checked to accept a history that holds calls to tools the new agent lacks. `run.usage` and `run.turns` sum every member that ran in the send. A `token_budget` belongs to each member's own agent and applies to its own stretch of the send, which starts from zero, so the sum can pass any one member's budget.
+The new member sees every message so far, including the earlier member's tool calls and results, even for tools it does not have itself. OpenAI, Anthropic and Gemini were each checked to accept a history that holds calls to tools the new agent lacks. `run.usage` and `run.turns` sum every member that ran in the send. A `token_budget` belongs to each member's own agent and applies to its own stretch of the send, which starts from zero, so the sum can pass any one member's budget. A shared `Budget` in the context is charged by every member and caps the whole send, see [A budget for a whole request](observability.md#a-budget-for-a-whole-request).
 
 ### Restarts
 
