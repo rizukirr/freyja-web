@@ -11,7 +11,7 @@ pub struct Run {
 }
 ```
 
-`answer` is the final assistant text, `usage` is summed across every turn, and `turns` counts the requests the run made. `stop` says why the loop ended: `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped(reason)` when a hook ended it, or `OverBudget`. `Run`, like `GenerateResponse` and `Usage` below, is `#[non_exhaustive]`, so you read its fields but do not build one with a struct literal. `StopReason` is `#[non_exhaustive]` too.
+`answer` is the final assistant text, `usage` is summed across every turn, and `turns` counts the requests the run made. `stop` says why the loop ended: `Answered`, `MaxTurns`, `Refused`, `Incomplete`, `Failed`, `Stopped(reason)` when a hook or a `Cancel` ended it, or `OverBudget`. `Run`, like `GenerateResponse` and `Usage` below, is `#[non_exhaustive]`, so you read its fields but do not build one with a struct literal. `StopReason` is `#[non_exhaustive]` too.
 
 `GenerateResponse` is the normalized answer. Whatever the vendor returned, this is the shape you work with.
 
