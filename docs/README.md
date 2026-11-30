@@ -19,9 +19,26 @@ Read these in order the first time. About twenty minutes end to end.
 | [Features](features.md) | What works today, and what does not |
 | [Getting started](getting-started.md) | Install, set a key, make a call |
 | [Concepts](concepts.md) | The five ideas everything else follows from |
-| [Building an agent](building-an-agent.md) | Tools, the loop, and what will bite you |
+| [Building an agent](building-an-agent.md) | A short tutorial: a tool, an agent, a conversation, and what will bite you |
 | [Calling the model directly](calling-the-model-directly.md) | The low-level calls under Agent: one request, typed output, raw streams, your own loop |
 | [Extending Freyja](extending.md) | Writing a `Tool`, `Storage`, `Memory` or `TokenCounter` in a crate of your own |
+
+## Core concepts
+
+One guide for each part of Freyja you build with.
+
+| | |
+|---|---|
+| [Agents](guides/agents.md) | The builder, parallel tool calls, the guard, the `Run` and why it stopped |
+| [Conversations](guides/conversations.md) | Sending, streaming, what is stored, summaries and compaction |
+| [Memory](guides/memory.md) | Windows, token budgets, summaries, and writing your own `Memory` |
+| [Hooks](guides/hooks.md) | Code that watches every model call and tool call, and can end a run |
+| [Human approval](guides/human-approval.md) | Pausing on `Decision::Ask` and resuming, even after a restart |
+| [Multi-agent](guides/multi-agent.md) | An agent as a tool, and a `Team` that hands a conversation over |
+| [Structured output](guides/structured-output.md) | Typed answers from a schema |
+| [Media](guides/media.md) | Images in a prompt |
+| [Observability](guides/observability.md) | `Tracing`, the run span, token budgets and cost |
+| [Testing](guides/testing.md) | A scripted model, record and replay, and storage conformance |
 
 ## Providers
 
@@ -73,4 +90,4 @@ Samples that make a network call are written as if inside an `async fn` returnin
 
 ## Status
 
-Phases 0 through 2 are complete and Phase 3 has started. Typed tools, the provider-neutral round trip, streaming, and a conversation held between calls through `Storage`, with what the model sees chosen by a `Memory` on the agent, by turn group or by token budget, with a summary of what the window drops, and in a file that survives the process, are implemented. Multi-agent orchestration is not, and retries remain deliberately caller-owned. [Features](features.md) has the honest boundary, and the [roadmap](https://github.com/rizukirr/freyja#roadmap) has what is planned.
+Phases 0 through 2 are complete and Phase 3 has started. Typed tools, the provider-neutral round trip, streaming, and a conversation held between calls through `Storage`, with what the model sees chosen by a `Memory` on the agent, by turn group or by token budget, with a summary of what the window drops, and in a file that survives the process, are implemented. Hooks, approval, tracing, agents as tools and teams are implemented too, and retries remain deliberately caller-owned. [Features](features.md) has the honest boundary, and the [roadmap](https://github.com/rizukirr/freyja#roadmap) has what is planned.

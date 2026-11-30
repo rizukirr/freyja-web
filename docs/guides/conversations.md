@@ -62,7 +62,7 @@ let run = chat
     .await?;
 ```
 
-`AgentEvent` is `#[non_exhaustive]`, so keep the trailing `_` arm. `Model` wraps what the model streamed, including a tool call before it runs. `ToolResult` arrives once every call of a turn has finished. `Handoff` appears only inside a team. See [Building an agent](../building-an-agent.md#streaming-the-loop).
+`AgentEvent` is `#[non_exhaustive]`, so keep the trailing `_` arm. `Model` wraps what the model streamed, including a tool call before it runs. `ToolResult` arrives once every call of a turn has finished. `Handoff` appears only inside a team.
 
 ## What is stored and when
 
@@ -113,7 +113,7 @@ if run.stop == StopReason::Paused {
 }
 ```
 
-The full flow, including what survives a restart, is in [Building an agent](../building-an-agent.md#asking-a-person-first).
+The full flow, including what survives a restart, is in [Human approval](human-approval.md).
 
 ## Repair of broken tool call pairs
 
@@ -130,5 +130,8 @@ Two `Conversation` values over one shared backend can still interleave their sen
 - [Agents](agents.md) for building the agent a conversation runs
 - [Memory](memory.md) for windows and summaries
 - [Storage](../reference/storage.md) for backends and writing your own
-- [Building an agent](../building-an-agent.md) for streaming and approval in full
+- [Human approval](human-approval.md) for pausing and resuming in full
+- [Hooks](hooks.md) for code that runs around every call
+- [Multi-agent](multi-agent.md) for teams, whose conversations carry on across a handoff
+- [Testing](testing.md) for running a conversation with no key
 - [Tool calling](../reference/tools.md) for `Context` and guards

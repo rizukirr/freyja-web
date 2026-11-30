@@ -64,4 +64,5 @@ Images are billed as input tokens, and a large one can cost far more than the se
 - [Messages and content](../reference/messages.md) for roles, parts and the validation done before the network
 - [Providers overview](../providers/README.md) for what each provider carries
 - [Structured output](structured-output.md) for asking a model about an image and getting typed JSON back
+- [Conversations](conversations.md) for sending a transcript that holds images
 - [Testing](testing.md) for checking the request an image produces without a key

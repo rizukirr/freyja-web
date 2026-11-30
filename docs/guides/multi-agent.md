@@ -72,7 +72,7 @@ Each member gets one tool per other member, named `transfer_to_<name>`, that tak
 
 When a member calls a transfer tool, the turn's other tool calls still run. The named member then continues the same `send` on the full history, under its own system prompt and its own tools. The user gets one `Run` back, and `run.agent` names the member that gave the final answer. Outside a team `run.agent` is `None`.
 
-The new member sees every message so far, including the earlier member's tool calls and results, even for tools it does not have itself. `run.usage` and `run.turns` sum every member that ran in the send. A `token_budget` belongs to each member's own agent and applies to its own stretch of the send, which starts from zero, so the sum can pass any one member's budget.
+The new member sees every message so far, including the earlier member's tool calls and results, even for tools it does not have itself. OpenAI, Anthropic and Gemini were each checked to accept a history that holds calls to tools the new agent lacks. `run.usage` and `run.turns` sum every member that ran in the send. A `token_budget` belongs to each member's own agent and applies to its own stretch of the send, which starts from zero, so the sum can pass any one member's budget.
 
 ### Restarts
 
@@ -120,5 +120,7 @@ Reach for an agent tool when the caller should stay in charge and use the answer
 - [Human approval](human-approval.md) for `Ask` on transfers and on inner agents
 - [Observability](observability.md) for usage across agents and the `run` span
 - [Hooks](hooks.md) for what a hook sees in each setup
-- [Building an agent](../building-an-agent.md) for the single-agent loop
+- [Agents](agents.md) for the single-agent loop and `Run`
+- [Conversations](conversations.md) for storage and streaming
+- [Testing](testing.md) for scripting a team
 - [Reporting tokens](../reference/tools.md#reporting-tokens) for `call_metered`

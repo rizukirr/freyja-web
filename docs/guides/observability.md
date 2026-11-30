@@ -14,7 +14,7 @@ Freyja installs no subscriber. Events go wherever your application's `tracing` s
 
 ## The Tracing hook
 
-`Tracing` is a ready-made [hook](hooks.md) that emits one `INFO` event with target `freyja` per model call and per tool call. It never stops a run.
+`Tracing` is a ready-made [hook](hooks.md) that emits one `INFO` event with target `freyja` per model call and per tool call. It never stops a run. Its source, `src/agent/tracing.rs` in the repository, is a complete hook to read before writing one.
 
 ```rust
 let agent = Agent::new(client).tool(add).hook(freyja::Tracing::new());
@@ -139,6 +139,7 @@ The rates above are placeholders. For a cost per user, keep a running total in a
 
 ## See also
 
+- [Agents](agents.md) for `Run`, `StopReason` and the builder
 - [Hooks](hooks.md) for the trait `Tracing` implements
 - [Multi-agent](multi-agent.md) for how inner runs and team members add to usage
 - [Tools](../reference/tools.md) for `call_metered`

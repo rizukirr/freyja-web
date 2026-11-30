@@ -128,4 +128,5 @@ Two features both produce a Rust value, and they answer different questions. Typ
 - [Requests](../reference/requests.md) for `response_format` and `strict_schema` in full
 - [Client](../reference/client.md#generate_as) for `generate_as`
 - [Errors](../reference/errors.md) for `OutputMismatch`
+- [Agents](agents.md) for the agent that runs the tool loop
 - [Testing](testing.md) for running code that reads typed output without a key

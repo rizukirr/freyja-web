@@ -132,7 +132,7 @@ The default implementation runs `call` and reports nothing, which is right for a
 
 The agent adds that usage to `run.usage` and counts it against `token_budget`. A wrapper around another tool, a timeout for example, must forward `call_metered` as well as `call`, or the wrapped tool's tokens are not counted.
 
-[`Agent::into_tool`](../building-an-agent.md#an-agent-as-a-tool) is the built-in tool that reports usage this way.
+[`Agent::into_tool`](../guides/multi-agent.md#an-agent-as-a-tool) is the built-in tool that reports usage this way.
 
 ## Where state goes
 
@@ -349,7 +349,7 @@ The guard runs before the lookup, so it sees every name the model asks for: tool
 
 A `Deny(reason)` reaches the model as the tool result `denied: {reason}`, on the same channel it already reads `error: {error}` and `error: unknown tool '{name}'` from. Nothing else moves: parallel calls are still dispatched concurrently, eight at a time, the guard simply being the first thing each dispatch does, and an agent with no guard behaves exactly as it did before.
 
-It is a closure rather than a trait, so whatever state a policy needs it captures. It is also synchronous. `Decision::Ask` pauses the run for a person, see [Asking a person first](../building-an-agent.md#asking-a-person-first), and a policy that has to ask a database first is a different feature, one that does not exist.
+It is a closure rather than a trait, so whatever state a policy needs it captures. It is also synchronous. `Decision::Ask` pauses the run for a person, see [Asking a person first](../guides/human-approval.md), and a policy that has to ask a database first is a different feature, one that does not exist.
 
 Two consequences are better read here than discovered in a bill.
 
@@ -361,6 +361,6 @@ What the guard does not get is the tool's parsed Rust argument struct. Parsing h
 
 ## What does not exist yet
 
-**Per-tool timeouts are out of scope, deliberately.** Racing a call against a clock needs a timer, and Freyja depends on no async runtime so it has none to reach for. Every caller already does. A short wrapper tool that holds the inner one in an `Arc` and applies your runtime's timeout wraps an erased `Arc<dyn Tool>` as readily as a tool you wrote yourself; the [`Tool`](https://docs.rs/freyja/latest/freyja/trait.Tool.html) documentation carries the implementation. A call that runs out of budget reaches the model as `error: …`, the same channel every other tool failure uses.
+**Per-tool timeouts are out of scope, deliberately.** Racing a call against a clock needs a timer, and Freyja depends on no async runtime so it has none to reach for. Every caller already does. A short wrapper tool that holds the inner one in an `Arc` and applies your runtime's timeout wraps an erased `Arc<dyn Tool>` as readily as a tool you wrote yourself; the [`Tool`](https://docs.rs/freyja/latest/freyja/trait.Tool.html) documentation carries the implementation. A call that runs out of budget reaches the model as `error: …`, the same channel every other tool failure uses. A timeout fires only when the inner future returns to the executor, so a tool that blocks the thread runs past its budget and starves its siblings while it does, because concurrent dispatch drives them all on one task.
 
 What is missing is enforcement that a result's `call_id` matches a real call. Nothing checks it today.

@@ -21,6 +21,8 @@ Memory runs before the repair pass, so a cut that separates a tool call from its
 
 Windows count turn groups, not messages. A group is one message, except that an assistant turn requesting tools and the results answering it form one group. An exchange without tools is two groups and one with a tool call is three or more. `Window::last(20)` therefore keeps roughly seven exchanges for a tool-using agent, not twenty.
 
+Trimming what a tool returns bounds the cost of one round. Every tool result becomes part of the prompt on the next round and is billed as input tokens on every round after that, so a verbose tool is a recurring cost, and a tool should return what the model needs and nothing more. It does not bound the conversation, which grows until the provider rejects it outright, and that is the job of a window. A tool that occasionally returns something large is what `Window::last` handles badly, since one oversized group still counts as one group. `Window::tokens` bounds by an estimated token budget instead, so a group's size affects whether it survives the cut.
+
 Pinned turns, which are the `System` and `Developer` ones, are always sent whatever the window.
 
 ## Window::last
@@ -213,4 +215,5 @@ An error from `recall` fails the send, so return `Err` only when the send should
 - [Conversations](conversations.md) for `summary`, `compact` and `clear`
 - [Agents](agents.md) for `Agent::memory` among the builder methods
 - [Storage](../reference/storage.md) for backends and the state slot
-- [Building an agent](../building-an-agent.md#growing-transcripts) for why transcripts need bounding
+- [Testing](testing.md) for running a memory against a scripted model
+- [Building an agent](../building-an-agent.md#things-that-bite) for a short tutorial

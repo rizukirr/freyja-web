@@ -47,7 +47,7 @@ Every method takes `self` and returns the agent, so they chain. The ones that co
 
 `ask` and `conversation` are not builders. They run or start something, and are covered below.
 
-The reference pages cover the pieces a method hands off to. [Tool calling](../reference/tools.md) covers `tool`, `tools`, `tool_choice` and `guard`, and [Requests](../reference/requests.md) covers the sampling fields and `extra_for`. `memory` and the conversation methods have guides of their own, and the loop itself is walked through in [Building an agent](../building-an-agent.md).
+The reference pages cover the pieces a method hands off to. [Tool calling](../reference/tools.md) covers `tool`, `tools`, `tool_choice` and `guard`, and [Requests](../reference/requests.md) covers the sampling fields and `extra_for`. `memory` and the conversation methods have guides of their own, and a short tutorial that builds one end to end is [Building an agent](../building-an-agent.md).
 
 A tool-using agent looks like this:
 
@@ -68,6 +68,30 @@ let agent = Agent::new(client)
     .max_turns(5);
 ```
 
+Model and sampling settings live on the builder alongside the tools. The transcript does not. It is held by whatever `Storage` you pass to `conversation`, which is why there is no way to put messages into an agent's configuration.
+
+## Parallel tool calls
+
+The loop dispatches the tool calls of one turn concurrently, up to eight at once. How many a turn requests is the model's choice, and a tool holding a socket or a file handle turns that choice into pressure on your process, so the loop staggers them. Nothing is refused: calls past the limit wait for a slot and answer in the order they were requested.
+
+## The guard
+
+`.guard(|call, _cx| ...)` is consulted before every call, with a `ToolCall` that carries the call's `id`, `name` and raw JSON `arguments`. `Decision::Deny(reason)` sends the model `denied: {reason}` instead of running the tool, which keeps a tool registered for the cases it is meant for while refusing the rest. `Decision::Ask` pauses the run for a person, see [Human approval](human-approval.md).
+
+```rust
+use freyja::{Context, Decision, ToolCall};
+
+let agent = Agent::new(client)
+    .tool(add)
+    .guard(|call: &ToolCall, _cx: &Context| match call.name.as_str() {
+        "add" => Decision::Deny("arithmetic is off limits".to_string()),
+        _ => Decision::Allow,
+    })
+    .max_turns(5);
+```
+
+See [Refusing a call](../reference/tools.md#refusing-a-call).
+
 ## Agents as tools
 
 `into_tool(name, description)` wraps an agent so another agent can call it. The calling model sees the name and description and passes one string, `task`. Each call runs the inner agent on that task with no history, and only its final answer goes back. The inner run's tokens count against the outer run's usage and budget.
@@ -83,7 +107,7 @@ let run = Agent::new(client)
     .await?;
 ```
 
-The outer agent's guard and hooks see only the one call. To vet the inner agent's tools, set a guard on the inner agent. When the inner run ends any way but `Answered`, or fails, the calling model reads an `error:` result and its own run carries on. See [Building an agent](../building-an-agent.md#an-agent-as-a-tool).
+The outer agent's guard and hooks see only the one call. To vet the inner agent's tools, set a guard on the inner agent. When the inner run ends any way but `Answered`, or fails, the calling model reads an `error:` result and its own run carries on. See [Multi-agent](multi-agent.md#an-agent-as-a-tool).
 
 ## Running an agent
 
@@ -101,7 +125,7 @@ The outer agent's guard and hooks see only the one call. To vet the inner agent'
 | `stop: StopReason` | Why the loop stopped. |
 | `usage: Usage` | Token usage summed across every request of the run, as `input_tokens`, `output_tokens` and `total_tokens`. |
 | `turns: usize` | How many requests the run made. |
-| `agent: Option<String>` | The team member that gave the final answer, and `None` outside a [team](../building-an-agent.md#handing-off-to-another-agent). |
+| `agent: Option<String>` | The team member that gave the final answer, and `None` outside a [team](multi-agent.md#a-team). |
 
 The transcript is not on the run. A conversation extends its storage in place, and you read it back through `Conversation::storage`.
 
@@ -151,6 +175,11 @@ A hook or tool that holds state, such as a counter, is shared by every clone and
 
 - [Conversations](conversations.md) for sending messages and keeping a transcript
 - [Memory](memory.md) for bounding what the model sees
-- [Building an agent](../building-an-agent.md) for the loop, guards, hooks and teams
+- [Hooks](hooks.md) for code that runs around every call
+- [Human approval](human-approval.md) for the guard's `Ask`
+- [Multi-agent](multi-agent.md) for agents as tools and teams
+- [Observability](observability.md) for tracing and token budgets
+- [Testing](testing.md) for running an agent with no key
+- [Building an agent](../building-an-agent.md) for a short tutorial
 - [Tool calling](../reference/tools.md) for declaring tools
 - [Responses](../reference/responses.md) for `Usage` and the provider statuses behind a stop reason

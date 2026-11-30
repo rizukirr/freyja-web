@@ -141,6 +141,8 @@ A sub-agent that pauses does not pause its caller. The calling model reads an `e
 
 ## See also
 
+- [Conversations](conversations.md) for sending, streaming and the rest of a transcript
+- [Agents](agents.md) for the guard and the builder
 - [Hooks](hooks.md) for ending a run without a person, and for auditing refused calls
 - [Multi-agent](multi-agent.md) for how a guard sees a team's transfer calls
 - [Refusing a call](../reference/tools.md#refusing-a-call) for the guard

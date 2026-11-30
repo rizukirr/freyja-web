@@ -185,6 +185,9 @@ assert_eq!(desk.requests().len(), 1);
 ## See also
 
 - [Building an agent](../building-an-agent.md) for the loop these tests run
+- [Agents](agents.md) and [Conversations](conversations.md) for what a scripted run exercises
+- [Memory](memory.md), [Hooks](hooks.md) and [Human approval](human-approval.md) for behaviour worth a scripted test
+- [Observability](observability.md) for token counts a scripted response can supply
 - [Extending Freyja](../extending.md) for the traits a crate can implement and the rules each one honours
 - [Structured output](structured-output.md) for typed answers, which a scripted model can supply as JSON text
 - [Messages and content](../reference/messages.md) for the types a test builds
