@@ -61,5 +61,6 @@ Vectors from different models are not comparable, so embed everything you compar
 
 ## See also
 
+- [Retrieval](retrieval.md), for searching texts by meaning and giving that search to an agent
 - [Client](../reference/client.md), for building endpoints
 - [Errors](../reference/errors.md), for `UnsupportedCapability` and status errors
