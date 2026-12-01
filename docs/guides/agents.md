@@ -141,7 +141,7 @@ Check `run.stop` before trusting `run.answer`. `StopReason` is `#[non_exhaustive
 | `Incomplete` | The provider cut the generation short, for example at the token cap. `answer` holds what arrived. |
 | `Failed` | The provider reported a failed or unrecognised status. `answer` is empty. |
 | `Stopped(reason)` | A hook returned `Flow::Stop(reason)`, or a `Cancel` in the context was tripped. See [Stopping a request](#stopping-a-request). |
-| `OverBudget` | The run's summed `total_tokens` reached the `token_budget`. No requested tool runs, and `answer` is that call's text. |
+| `OverBudget` | The run's summed `total_tokens` reached the `token_budget`, or a shared `Budget` or `Cost` limit was reached. No requested tool runs, and `answer` is that call's text. |
 | `Paused` | The guard answered `Decision::Ask`, and the turn's tool calls wait for `Conversation::resume`. |
 | `HandedOff(name)` | A team member handed the conversation to `name`, and the handoff limit of three was passed. The next message goes to that agent. |
 

@@ -151,22 +151,34 @@ fn call_metered<'a>(&'a self, arguments: &'a str, cx: &'a Context) -> MeteredFut
 
 ### Computing cost
 
-Freyja counts tokens and knows no prices, because prices change and differ by provider. Multiply the counts by your provider's current rates:
+Freyja knows no prices, because they change and differ by provider. A `Cost` takes yours and totals what a request spends in dollars. Give it a default price per million input and output tokens, and an override for each model you use:
 
 ```rust
-use freyja::Usage;
+use freyja::{Context, Cost, StopReason};
 
-/// Dollars for one run, given a price per million tokens.
-fn cost(usage: &Usage, input_per_million: f64, output_per_million: f64) -> f64 {
-    usage.input_tokens as f64 / 1e6 * input_per_million
-        + usage.output_tokens as f64 / 1e6 * output_per_million
+let cost = Cost::per_million(2.00, 8.00)
+    .model("gpt-5-nano", 0.05, 0.40)
+    .model("claude-haiku-4-5", 1.00, 5.00)
+    .limit(0.50);
+let mut cx = Context::new();
+cx.insert(cost.clone());
+
+let run = agent.ask_with("Summarise the repo", &cx).await?;
+println!("${:.4}", cost.spent());
+if run.stop == StopReason::OverBudget {
+    eprintln!("hit the $0.50 limit");
 }
-
-let run = agent.ask("What is 20 + 22?").await?;
-println!("${:.4}", cost(&run.usage, 2.50, 10.00));
 ```
 
-The rates above are placeholders. For a cost per user, keep a running total in a hook's `after_model`, keyed by a value read from the `Context`, as [Hooks](hooks.md) shows for counting.
+The rates above are placeholders. Use your provider's current price list.
+
+Each model call is priced by the model id the response reports. An override applies to every id that starts with it, so `gpt-5-nano` also prices `gpt-5-nano-2025-08-07`, and when several match, the longest wins. Anything unmatched gets the default price. A helper or a team member on a different model is priced at its own rate.
+
+Like a `Budget`, clones share one total, so the agent, its helpers, team members and resumed runs all add to it. `limit` is optional. Without it, a `Cost` only counts. With it, a run stops with `StopReason::OverBudget` before its next model call once the limit is reached, and a call already in flight finishes and is charged. `spent` and `remaining` read the total, and `is_spent` says whether the limit was reached.
+
+The total is an estimate that errs high. Input tokens are priced at the input rate even when the provider served them from its cache at a discount. A tool that calls a model itself adds its usage with `cost.charge(model, &usage)`, read from the context.
+
+Reuse one `Cost` across requests and it becomes a running spend per user or per day. It lives in this process and is not saved to storage.
 
 ## See also
 
