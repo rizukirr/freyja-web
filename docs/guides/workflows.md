@@ -49,7 +49,7 @@ The results come back in the order of `questions`. Use `join_all` instead to kee
 
 ## One budget and one stop signal
 
-`ask` runs with an empty `Context`. To give every step the same [`Budget`](observability.md#a-budget-for-a-whole-request) and [`Cancel`](agents.md#stopping-a-request), build one context and send through `send_with`. Every branch borrows the same context, so they all charge one count and all stop together.
+`ask` runs with an empty `Context`. To give every step the same [`Budget`](observability.md#a-budget-for-a-whole-request) and [`Cancel`](agents.md#stopping-a-request), build one context and call `ask_with`. Every branch borrows the same context, so they all charge one count and all stop together.
 
 ```rust
 use freyja::{Budget, Cancel, Context};
@@ -61,16 +61,12 @@ let mut cx = Context::new();
 cx.insert(budget.clone());
 cx.insert(cancel.clone());
 
-let (cx, researcher) = (&cx, &researcher);
-let runs = try_join_all(questions.iter().map(|question| async move {
-    researcher.conversation(Vec::new()).send_with(*question, cx).await
-}))
-.await?;
+let runs = try_join_all(questions.iter().map(|question| researcher.ask_with(*question, &cx))).await?;
 
 println!("spent {} tokens", budget.spent());
 ```
 
-`conversation(Vec::new())` is what `ask` does inside, a throwaway conversation in memory, so this is `ask` with a context. A chain works the same way: pass `&cx` to every step.
+A chain works the same way: pass `&cx` to every step.
 
 Once the budget is spent, each branch stops before its next model call with `StopReason::OverBudget`. Once `cancel.cancel(reason)` is called, from a timeout or a stop button, each branch ends with `StopReason::Stopped(reason)`. Either way every branch still returns `Ok` with its usage, so `try_join_all` returns all of them, and you check each `stop`.
 
@@ -115,7 +111,7 @@ fn note(cx: &Context, fact: String) -> Result<String, ToolError> {
 let mut cx = Context::new();
 cx.insert(Notes::default());
 
-// run the steps with `send_with(..., &cx)`, then read what they saved
+// run the steps with `ask_with(..., &cx)`, then read what they saved
 let notes = cx.get::<Notes>().unwrap().0.lock().unwrap().clone();
 ```
 
