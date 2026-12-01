@@ -5,11 +5,21 @@ A conversation is a `Vec<Message>`. A message pairs a role with one or more cont
 ```rust
 pub struct Message {
     pub role: Role,
-    pub content: Vec<InputContent>,
+    pub content: Arc<[InputContent]>,
 }
 ```
 
 Derives `Debug`, `Clone`, `Serialize`, `Deserialize`, `PartialEq`. Being serializable means you can persist a transcript to disk or a database and load it back without writing a conversion layer. `JsonlStorage` is built on exactly that, one serialized `Message` per line. See [Storage](storage.md#jsonlstorage-keeps-the-conversation-in-a-file).
+
+`content` is shared, so cloning a message copies a pointer, not every string in it. A conversation clones its transcript on every send, when it loads from storage and when a memory picks what to send, and those clones cost nothing however long the messages are. It serializes as a plain JSON array.
+
+Build a message with `Message::new(role, parts)`, which takes a `Vec`, or with `Message::text` and `Message::tool_result`. A struct literal takes `.into()`:
+
+```rust
+let message = Message { role: Role::User, content: vec![InputContent::Text("Hi".into())].into() };
+```
+
+To change the parts, collect new ones: `message.content = message.content.iter().filter(...).cloned().collect();`.
 
 ## Role
 
