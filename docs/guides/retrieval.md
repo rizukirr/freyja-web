@@ -72,7 +72,7 @@ let index = Index::new(embedder, "gemini-embedding-001").dimensions(256);
 
 ## Scale
 
-`search` compares the query with every text. That is quick for thousands of texts and slow for millions. For a larger collection, keep the vectors in a vector database and give the agent a tool of your own that queries it. See [Tool calling](../reference/tools.md).
+`search` compares the query with every text. That is quick for thousands of texts and slow for millions. For a larger collection, keep the vectors in a vector database and give the agent a tool of your own that queries it. `Hit::new(text, score)` turns the database's results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
 
 ## Testing
 
