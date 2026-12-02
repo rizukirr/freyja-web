@@ -167,8 +167,10 @@ A non `Completed` status is not an error. The call succeeded, so you get `Ok`. O
 | `input_tokens: u64` | Prompt tokens |
 | `output_tokens: u64` | Generated tokens |
 | `total_tokens: u64` | Input and output together |
+| `cached_input_tokens: u64` | The part of `input_tokens` read from the prompt cache |
+| `cache_write_tokens: u64` | The part of `input_tokens` written to the prompt cache |
 
-Derives `Debug`, `Clone`, `Copy`, `Default`, `PartialEq`, `Eq`, `Serialize` and `Deserialize`. The struct is `#[non_exhaustive]`, so build one with `Usage::new(input_tokens, output_tokens)`, which sets `total_tokens` to their sum, or `Usage::default()`. Overwrite `total_tokens` when a provider reports another total.
+Derives `Debug`, `Clone`, `Copy`, `Default`, `PartialEq`, `Eq`, `Serialize` and `Deserialize`. The struct is `#[non_exhaustive]`, so build one with `Usage::new(input_tokens, output_tokens)`, which sets `total_tokens` to their sum, or `Usage::default()`. `Usage::cached(read, written)` sets the two cache fields. Overwrite `total_tokens` when a provider reports another total. `Usage` implements `+=`, which adds every field.
 
 `response.usage` is an `Option`, since not every provider reports usage on every response.
 
@@ -181,9 +183,9 @@ if let Some(usage) = response.usage {
 
 Field names are normalized. Gemini reports `total_input_tokens` and `total_output_tokens` on the wire, and Freyja maps them onto the same three fields so cost accounting does not have to branch per provider.
 
-Anthropic needs more than renaming. It reports no total at all, so Freyja computes one, and its `input_tokens` counts only the *uncached* part of the prompt, with cached tokens reported in two separate fields. Freyja sums all three, so `input_tokens` means the same thing on every provider. The unsummed fields stay in `provider_metadata`, which matters if you price cache reads and cache writes separately, since they do not cost the same. See [Anthropic](../providers/anthropic.md).
+Anthropic needs more than renaming. It reports no total at all, so Freyja computes one, and its `input_tokens` counts only the *uncached* part of the prompt, with cached tokens reported in two separate fields. Freyja sums all three, so `input_tokens` means the same thing on every provider, and reports the cached parts in `cached_input_tokens` and `cache_write_tokens`. See [Prompt caching](../providers/anthropic.md#prompt-caching).
 
-Cost calculation is not included. Freyja reports tokens, not money.
+`Cost` turns usage into money, pricing cache reads and writes apart from plain input. See [Observability](../guides/observability.md).
 
 ## provider_metadata
 

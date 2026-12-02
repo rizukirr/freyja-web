@@ -264,9 +264,9 @@ Output arrives in `steps`, not `output` or `candidates`. Text lives inside a `mo
 
 ### Usage
 
-Gemini reports more detail than the neutral `Usage` models. Freyja maps `total_input_tokens`, `total_output_tokens`, and `total_tokens`.
+Gemini reports more detail than the neutral `Usage` models. Freyja maps `total_input_tokens`, `total_output_tokens`, `total_tokens`, and `total_cached_tokens`, which becomes `Usage::cached_input_tokens`. Gemini caches a repeated prefix on its own.
 
-**The rest is discarded, not preserved.** `total_thought_tokens`, `total_cached_tokens`, `total_tool_use_tokens`, `raw_prompt_token`, and `input_tokens_by_modality` are all dropped. `provider_metadata` is built by flattening the response body's unknown *top-level* keys; `usage` is a named field deserialized into a struct holding exactly the three mapped counts, with no catch-all, so its other subfields do not survive deserialization. Top-level fields such as `object`, `created`, `updated`, and `service_tier` do reach `provider_metadata`. Usage detail does not, read the raw body for it.
+**The rest is discarded, not preserved.** `total_thought_tokens`, `total_tool_use_tokens`, `raw_prompt_token`, and `input_tokens_by_modality` are all dropped. `provider_metadata` is built by flattening the response body's unknown *top-level* keys; `usage` is a named field deserialized into a struct holding exactly the three mapped counts, with no catch-all, so its other subfields do not survive deserialization. Top-level fields such as `object`, `created`, `updated`, and `service_tier` do reach `provider_metadata`. Usage detail does not, read the raw body for it.
 
 Note that thinking tokens are billed. The 190 total above includes 105 thought tokens for a one-line arithmetic question, and `total_tokens` is the only place that cost is visible through Freyja.
 
