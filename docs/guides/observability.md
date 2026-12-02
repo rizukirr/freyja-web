@@ -105,7 +105,7 @@ The budget is checked again after a turn's tools. When tools take the run over, 
 
 ### A budget for a whole request
 
-`token_budget` bounds one agent's run. A `Budget` bounds everything a request spends. Make one with `Budget::tokens(n)`, put a clone in the `Context` and send with `send_with`. Clones share one count, so the agent, every helper made with `into_tool`, every team member and every resumed run charge the same budget.
+`token_budget` bounds one agent's run. A `Budget` bounds everything a request spends. Make one with `Budget::tokens(n)`, put a clone in the `Context` and send with `.context(&cx)`. Clones share one count, so the agent, every helper made with `into_tool`, every team member and every resumed run charge the same budget.
 
 ```rust
 use freyja::{Budget, Context, StopReason};
@@ -114,7 +114,7 @@ let budget = Budget::tokens(50_000);
 let mut cx = Context::new();
 cx.insert(budget.clone());
 
-let run = chat.send_with("Summarise the repo", &cx).await?;
+let run = chat.send("Summarise the repo").context(&cx).await?;
 if run.stop == StopReason::OverBudget {
     println!("spent {} of {} tokens", budget.spent(), budget.limit());
 }
@@ -163,7 +163,7 @@ let cost = Cost::per_million(2.00, 8.00)
 let mut cx = Context::new();
 cx.insert(cost.clone());
 
-let run = agent.ask_with("Summarise the repo", &cx).await?;
+let run = agent.ask("Summarise the repo").context(&cx).await?;
 println!("${:.4}", cost.spent());
 if run.stop == StopReason::OverBudget {
     eprintln!("hit the $0.50 limit");

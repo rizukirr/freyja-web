@@ -13,7 +13,7 @@ A hook is code that runs around every model call and tool call an agent makes, i
 | `before_tool` | Before each tool call the guard allowed | `&ToolCall`, `&Context` |
 | `after_tool` | After each tool call | `&ToolCall`, the output text the model will read, the `Duration`, `&Context` |
 
-`ToolCall` carries the call's `id`, `name` and raw JSON `arguments`, the same value the guard sees. `Context` is the per-run context you passed to `send_with`, so a hook can read a user id or a tenant the same way a tool does.
+`ToolCall` carries the call's `id`, `name` and raw JSON `arguments`, the same value the guard sees. `Context` is the per-run context you passed with `.context(&cx)`, so a hook can read a user id or a tenant the same way a tool does.
 
 `after_tool` also fires for a call the guard refused. Its output is `denied: <reason>` and its duration is zero, so an audit sees every call the model asked for, not just the ones that ran.
 

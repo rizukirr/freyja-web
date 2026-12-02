@@ -47,14 +47,7 @@ println!("{}", run.answer);
 
 `Allow` runs the call. `Deny(reason)` tells the model why not, in the same `denied: <reason>` form a guard denial uses. To decide call by call, match on `call.id` or `call.name`.
 
-The same four variants exist as for `send`:
-
-| Method | Use |
-|---|---|
-| `resume` | The plain form |
-| `resume_with` | Takes a `Context` first, as `send_with` does |
-| `resume_streaming` | Takes a second closure that receives each `AgentEvent` |
-| `resume_streaming_with` | Both |
+`resume` takes `.context(&cx)` and `.stream(on_event)` as `send` does.
 
 Each resume is a new run, with its own turn limit and its own token budget. It fails when no call is waiting.
 

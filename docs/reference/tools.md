@@ -148,10 +148,10 @@ struct UserId(String);
 let mut cx = Context::new();
 cx.insert(UserId("u_42".to_string()));
 
-let run = agent.conversation(&mut messages).send_with("what's the weather?", &cx).await?;
+let run = agent.conversation(&mut messages).send("what's the weather?").context(&cx).await?;
 ```
 
-`Conversation::send_with` takes the same context. `Conversation::send` is the same call with an empty one.
+`Conversation::send` takes the same context with `.context(&cx)`, and runs with an empty one without it.
 
 `Context` is keyed by type, the way `http::Extensions` is, so two values of one type collide and the second replaces the first. Give distinct values distinct newtypes, `UserId(String)` above, never a bare `String`. `get::<T>()` returns `Option<&T>`; `require::<T>()` returns a `ToolError::Execution` naming the missing type, which is usually what a tool wants, since that message is what the model ends up reading.
 
