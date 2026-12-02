@@ -137,6 +137,54 @@ let run = Agent::new(model).tool(add).hook(Stopper).ask("go").await?;
 assert_eq!(run.stop, StopReason::Stopped("no adding".into()));
 ```
 
+## Testing media
+
+A test can check that a file, an image or a recording reached the model without a key. Build the same part again and look for it in the request, since parts compare by value.
+
+```rust
+use freyja::testing::ScriptedModel;
+use freyja::{Agent, InputContent, Message, Role};
+use std::sync::Arc;
+
+#[tokio::test]
+async fn the_pdf_reaches_the_model() {
+    let pdf = std::fs::read("tests/fixtures/contract.pdf").unwrap();
+    let model = Arc::new(ScriptedModel::new().text("30 days"));
+    let message = Message::new(
+        Role::User,
+        [
+            InputContent::file(&pdf, "application/pdf"),
+            InputContent::Text("What is the notice period?".into()),
+        ],
+    );
+    let run = Agent::new(model.clone()).ask(message).await.unwrap();
+
+    assert_eq!(run.answer, "30 days");
+    let sent = &model.requests()[0];
+    assert!(sent.messages.iter().any(|m| m.content.contains(&InputContent::file(&pdf, "application/pdf"))));
+}
+```
+
+Whether a provider takes the part is a separate question, and `Client::check` answers it with no request sent, so any key will do. It runs the same checks a real call runs first.
+
+```rust
+use freyja::{Client, EndpointPreset, Error, GenerateRequest};
+
+#[test]
+fn anthropic_refuses_audio_before_sending() {
+    let client = Client::new(EndpointPreset::Anthropic, "not-a-real-key");
+    let request = GenerateRequest::new().message(Message::new(
+        Role::User,
+        [InputContent::audio(b"RIFF", "audio/wav")],
+    ));
+
+    let error = client.check(&request).unwrap_err();
+    assert!(matches!(error, Error::UnsupportedCapability { capability: "audio input", .. }));
+}
+```
+
+`check` catches what Freyja refuses. It cannot catch a provider that accepts a part and ignores it, such as a plain text file on OpenAI, so try a new kind of input once against the real provider. See [Media](media.md).
+
 ## Recording a real run
 
 A scripted model checks your code against answers you wrote. A recording checks it against answers a real model gave. `Cassette` replays a file when it exists and records it when it does not, so only the first run of a test pays:
