@@ -12,6 +12,7 @@ export default {
       'building-an-agent', 'calling-the-model-directly',
       {type: 'category', label: 'Extending Freyja', link: {type: 'doc', id: 'extending/index'}, items: [
         'extending/storage', 'extending/tool', 'extending/model', 'extending/embedder',
+        'extending/vector-store',
         'extending/memory', 'extending/token-counter', 'extending/hook'
       ]}
     ]},

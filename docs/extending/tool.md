@@ -189,7 +189,7 @@ A timed-out call reaches the model as `error: timed out after 5s`. Dropping the 
 
 ## Example: search a vector database
 
-Freyja's `Index` keeps vectors in memory and compares a query with every one, which suits thousands of texts. For millions, a crate wraps a vector database, such as Faiss, Qdrant or pgvector, in a tool. Freyja has no vector-store trait: a tool is the contract, because searching is something the model asks for.
+A vector database usually plugs in as a [VectorStore](vector-store.md), and `Index::into_tool` supplies the tool. Write the tool yourself when the search needs what a store does not answer, such as filters on metadata, a keyword search mixed in, or output that is not plain text.
 
 `VectorSearch` embeds the model's query with any `Embedder`, asks the database for the nearest texts, and turns them into `Hit`s, the type an `Index` search returns. `VectorDb` stands in for the database's own client.
 
