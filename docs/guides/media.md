@@ -115,6 +115,10 @@ WAV and MP3, `audio/wav` and `audio/mpeg`, are the types both providers that lis
 
 Use Chat Completions to send audio to OpenAI. A refusal is raised before any request is sent, so a recording is never dropped silently.
 
+## Testing without a key
+
+A scripted model shows whether a part reached the model, and `Client::check` shows whether a provider refuses it, both without a request. See [Testing media](testing.md#testing-media).
+
 ## What an image costs
 
 Images, files and audio are billed as input tokens, and a large one can cost far more than the sentence beside it. `Run::usage` reports the input tokens after the run, and the count is the one the provider charged, so it includes the image. A `data:` URL adds a third to the bytes of the file, because base64 turns three bytes into four, and the whole URL travels in every request that carries the turn. A conversation resends its transcript each turn, so an image sent once is sent and billed again on each later turn, unless the memory drops it. Prefer a hosted URL for anything large or reused. See [Responses](../reference/responses.md) for usage.
