@@ -14,6 +14,7 @@ There are no private extension points. Freyja's own pieces implement the same pu
 | A wrapper around any model | [`Model`](model.md) | A response cache, fallback between providers, a router, a rate limiter |
 | Local or custom embeddings | [`Embedder`](embedder.md) | fastembed, candle, ONNX Runtime, an in-house embedding service |
 | A rule for what the model sees | [`Memory`](memory.md) | Retrieval over older turns, summaries with your own prompt |
+| Splitting documents | Nothing. `Index::add` takes any iterator of strings | `text-splitter`, a splitter of your own. See [Splitting documents](../guides/retrieval.md#splitting-documents) |
 | Exact token counts | [`TokenCounter`](token-counter.md) | tiktoken, Hugging Face tokenizers |
 | Observability and control | [`Hook`](hook.md) | OpenTelemetry, Langfuse, Prometheus, per-user quotas, audit logs |
 | Tools from somewhere else | [`Tool`](tool.md) | The tools of an OpenAPI description or a plugin registry. MCP servers are already covered by [`freyja-mcp`](../guides/mcp.md) |
