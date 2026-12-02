@@ -7,7 +7,7 @@ Freyja reports what an agent does through the `tracing` crate and through number
 Tracing sits behind a feature, so a build that does not need it pays nothing.
 
 ```toml
-freyja = { version = "0.6", features = ["tracing"] }
+freyja = { version = "0.7", features = ["tracing"] }
 ```
 
 Freyja installs no subscriber. Events go wherever your application's `tracing` subscriber sends them.
