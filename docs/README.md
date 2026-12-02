@@ -21,7 +21,19 @@ Read these in order the first time. About twenty minutes end to end.
 | [Concepts](concepts.md) | The five ideas everything else follows from |
 | [Building an agent](building-an-agent.md) | A short tutorial: a tool, an agent, a conversation, and what will bite you |
 | [Calling the model directly](calling-the-model-directly.md) | The low-level calls under Agent: one request, typed output, raw streams, your own loop |
-| [Extending Freyja](extending.md) | Writing a `Tool`, `Storage`, `Memory` or `TokenCounter` in a crate of your own |
+
+## Extending Freyja
+
+One page for each trait a crate of your own can implement, with its contract, a worked example and how to test it.
+
+| | |
+|---|---|
+| [Implementing Tool](extending/tool.md) | A function the model can call, written by hand or wrapping another tool |
+| [Implementing Storage](extending/storage.md) | Where a conversation is kept between sends |
+| [Implementing Memory](extending/memory.md) | What the model sees of a conversation on each send |
+| [Implementing TokenCounter](extending/token-counter.md) | How many tokens a message costs, for windows with a token budget |
+| [Implementing Model](extending/model.md) | A model Freyja cannot reach over HTTP, or a wrapper around one |
+| [Implementing Hook](extending/hook.md) | Code that runs around every model call and tool call |
 
 ## Core concepts
 

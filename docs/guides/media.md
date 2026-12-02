@@ -30,7 +30,7 @@ let run = agent.ask(message).await?;
 println!("{}", run.answer);
 ```
 
-This calls a real model, so it needs a key and the network, and the model must accept images. `examples/images.rs` in the repository is the runnable version. A conversation takes the same message through `send`, and the image is stored in the transcript with the rest of the turn. See [Messages and content](../reference/messages.md) for the part types.
+This calls a real model, so it needs a key and the network, and the model must accept images. A conversation takes the same message through `send`, and the image is stored in the transcript with the rest of the turn. See [Messages and content](../reference/messages.md) for the part types.
 
 ## Local files as data URLs
 

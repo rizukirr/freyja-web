@@ -38,7 +38,7 @@ OPENAI_API_KEY=sk-...
 
 Those three are the whole built-in list, on purpose. Every other endpoint, DeepSeek, Groq, OpenRouter, a local Ollama, or your own gateway, is reached with [`Client::custom`](providers/custom.md) and is no less supported for it.
 
-Add `dotenvy` as a dev-dependency if you want `.env` loaded automatically, as the examples do. Nothing in Freyja requires it.
+Add `dotenvy` as a dev-dependency if you want `.env` loaded automatically. Nothing in Freyja requires it.
 
 ## Your first call
 
@@ -115,30 +115,6 @@ println!("{}", run.answer);
 ```
 
 The model does not run anything. It asks, and `Agent` finds the requested tool, runs it, sends the result back and repeats until the model answers or `max_turns` stops it. For several turns, `agent.conversation(InMemoryStorage::new())` and `send` keep the history. The loop in full is [Building an agent](building-an-agent.md), and writing it by hand is [Calling the model directly](calling-the-model-directly.md#your-own-tool-loop).
-
-## Run the examples
-
-The repository ships a runnable program for each pattern below:
-
-```bash
-cargo run --example simple           # one question, one answer
-cargo run --example streaming        # the same answer, printed as it arrives
-cargo run --example tool_loop        # a bounded agent loop
-cargo run --example custom_endpoint  # an endpoint with no preset
-cargo run --example retry            # a retry loop over the error classification
-cargo run --example chat             # an interactive multi-turn conversation
-cargo run --example portable         # one request, every vendor, and its limits
-cargo run --example structured_output # JSON constrained by a schema, deserialized
-cargo run --example images           # an image in a prompt, by URL or data URI
-cargo run --example async_tools      # several tool calls running at once
-cargo run --example agent            # the loop driven by Agent
-cargo run --example agent_streaming  # the same loop, printed as it streams
-cargo run --example guarded_tools    # tool state, run context, failures, and a guard
-cargo run --example memory           # bounding what reaches the model, transcript kept whole
-cargo run --example persist -- "hi"  # a conversation in a file, continued by the next run
-```
-
-They are compiled by `cargo test`, so they cannot drift out of date the way README snippets do.
 
 ## Next
 

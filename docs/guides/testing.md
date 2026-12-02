@@ -156,7 +156,7 @@ async fn my_backend_conforms() {
 }
 ```
 
-A backend that needs a resource per instance, such as a file or a schema, builds a fresh one in the closure it passes. The rules themselves are on [Extending Freyja](../extending.md#the-rules-each-implementation-honours).
+A backend that needs a resource per instance, such as a file or a schema, builds a fresh one in the closure it passes. The rules themselves are on [Implementing Storage](../extending/storage.md).
 
 ## Testing a team
 
@@ -188,7 +188,7 @@ assert_eq!(desk.requests().len(), 1);
 - [Agents](agents.md) and [Conversations](conversations.md) for what a scripted run exercises
 - [Memory](memory.md), [Hooks](hooks.md) and [Human approval](human-approval.md) for behaviour worth a scripted test
 - [Observability](observability.md) for token counts a scripted response can supply
-- [Extending Freyja](../extending.md) for the traits a crate can implement and the rules each one honours
+- [Implementing Model](../extending/model.md), [Implementing Tool](../extending/tool.md) and [Implementing Hook](../extending/hook.md) for testing your own implementations
 - [Structured output](structured-output.md) for typed answers, which a scripted model can supply as JSON text
 - [Messages and content](../reference/messages.md) for the types a test builds
 - [Storage](../reference/storage.md) for the backends `storage_conformance` checks
