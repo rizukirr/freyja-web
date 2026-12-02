@@ -19,7 +19,7 @@ let run = chat
 println!("\n{} turns", run.turns);
 ```
 
-`send_streaming_with` takes a `Context` as well. The call returns the same `Run` that `send` would have, so `run.answer`, `run.stop` and `run.usage` are all there once the stream ends. Text deltas arrive mid-line, so flush after each one if you are printing them, or nothing appears until the process exits. `examples/streaming.rs` is the full version.
+`send_streaming_with` takes a `Context` as well. The call returns the same `Run` that `send` would have, so `run.answer`, `run.stop` and `run.usage` are all there once the stream ends. Text deltas arrive mid-line, so flush after each one if you are printing them, or nothing appears until the process exits.
 
 ## AgentEvent
 

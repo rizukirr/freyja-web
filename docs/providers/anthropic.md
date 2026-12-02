@@ -260,8 +260,4 @@ Streamed tool calls have not been run anywhere. The `message_start` / `content_b
 
 The thinking gap is the other one worth knowing about, since it is the failure mode that cost the most on Gemini. The replay path is shared with Gemini and covered by `preserves_thinking_blocks_in_place`, but a signed Anthropic block has never made a round trip.
 
-To re-check after changes, point `examples/tool_loop.rs` at the endpoint and run it:
-
-```sh
-cargo run --example tool_loop
-```
+To re-check after changes, run an agent with a tool against the endpoint, as [Building an agent](../building-an-agent.md) shows.
