@@ -227,7 +227,7 @@ This is why `response.has_tool_calls()` is the correct loop condition and `respo
 "usage": { "input_tokens": 42, "output_tokens": 15, "total_tokens": 57 }
 ```
 
-Field names map straight onto the neutral `Usage`.
+Field names map straight onto the neutral `Usage`. `input_tokens_details.cached_tokens` and `input_tokens_details.cache_write_tokens` become `Usage::cached_input_tokens` and `Usage::cache_write_tokens`. OpenAI caches a repeated prefix on its own.
 
 Reasoning models add `output_tokens_details.reasoning_tokens`, and **that field is discarded, not preserved**. `usage` is a named field deserialized into a struct holding exactly `input_tokens`, `output_tokens`, and `total_tokens`, with no catch-all, so any other subfield is dropped. It is not in `provider_metadata`, which only ever holds unknown *top-level* keys. Reasoning tokens are billed as output tokens and are included in `output_tokens`, so the total is right; the breakdown is what is gone. Read the raw body if you need it.
 

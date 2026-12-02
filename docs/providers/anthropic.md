@@ -34,7 +34,8 @@ Verified against the live endpoint: a full tool round trip completes, prompt to 
 | Tool round trip | yes | Nested in messages, not flat |
 | `previous_response_id` | **no** | Rejected with `UnsupportedCapability` |
 | `metadata` | yes | Forwarded unchanged |
-| Usage reporting | yes | Total computed, cached tokens folded in |
+| Usage reporting | yes | Total computed, cache reads and writes reported apart |
+| Prompt caching | yes | `cache_control` sent on every request, turned off with `prompt_cache(false)` |
 | Refusals | partly | Surfaced as `ResponseStatus::Other("refusal")` |
 | Streaming | yes | `stream: true`, decoded from `message_start` / `content_block_*` / `message_delta`. Dialect verified live for text, against a compatible endpoint |
 
@@ -108,6 +109,22 @@ request = request
 
 Replaying a Claude thinking block to a *different* model is safe, the server drops it from the prompt rather than erroring, and you are not billed for it. So a provider swap mid conversation degrades quietly rather than failing.
 
+## Prompt caching
+
+Anthropic caches a prompt only when asked, so Freyja asks on every request with a top-level `cache_control`. Each turn of a conversation then reads the transcript the turn before wrote, and pays a tenth of the input price for it. Two identical requests of 10,525 prompt tokens cost $0.066 and $0.005.
+
+```json
+"cache_control": { "type": "ephemeral" }
+```
+
+A cache write costs a quarter more than plain input, and a cache lasts five minutes unused. A single request never repeated pays that quarter for nothing, and so does an endpoint that speaks this dialect without caching. Turn it off for either:
+
+```rust
+let config = EndpointPreset::Anthropic.config().prompt_cache(false);
+```
+
+A prompt shorter than the model's minimum, about a thousand tokens, is not cached and costs nothing extra. OpenAI and Gemini cache on their own, with no field to send, and Freyja reads their cache counts the same way.
+
 ## Usage has no total, and hides cached tokens
 
 Anthropic reports four usage fields and no total:
@@ -130,8 +147,10 @@ Freyja normalizes this by summing all three prompt fields:
 | `Usage::input_tokens` | `input_tokens + cache_creation_input_tokens + cache_read_input_tokens` |
 | `Usage::output_tokens` | `output_tokens` |
 | `Usage::total_tokens` | the sum of the two above |
+| `Usage::cached_input_tokens` | `cache_read_input_tokens` |
+| `Usage::cache_write_tokens` | `cache_creation_input_tokens` |
 
-The unsummed fields stay available through `provider_metadata` if you need to price cache reads and cache writes separately, which do not cost the same.
+`Cost` prices the cached parts at their own rates.
 
 ## Field mapping
 

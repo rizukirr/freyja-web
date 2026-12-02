@@ -198,9 +198,9 @@ Like Anthropic and unlike the Responses API, this field is accurate about pendin
 "usage": { "prompt_tokens": 42, "completion_tokens": 15, "total_tokens": 57 }
 ```
 
-Three fields, a total included, and no cache accounting to fold in, which makes this the simplest usage mapping of the four dialects. Only the names differ from the neutral `Usage`.
+Three fields, a total included. Only the names differ from the neutral `Usage`. OpenAI adds `prompt_tokens_details` with `cached_tokens` and `cache_write_tokens`, which Freyja reads into `Usage::cached_input_tokens` and `Usage::cache_write_tokens`, and an endpoint without them reports zero.
 
-Some endpoints add extra fields. DeepSeek reports `prompt_cache_hit_tokens` and `prompt_cache_miss_tokens`, and reasoning endpoints often add `completion_tokens_details`. **None of those reach you.** `usage` is a named field deserialized into a struct holding exactly `prompt_tokens`, `completion_tokens`, and `total_tokens`, with no catch-all, so every other subfield is dropped. They are not in `provider_metadata` either, which only ever holds unknown *top-level* keys. Read the raw body if you need cache accounting on this dialect.
+Some endpoints add other fields. DeepSeek reports `prompt_cache_hit_tokens` and `prompt_cache_miss_tokens`, and reasoning endpoints often add `completion_tokens_details`. **None of those reach you.** `usage` is a named field deserialized into a struct with no catch-all, so every other subfield is dropped. They are not in `provider_metadata` either, which only ever holds unknown *top-level* keys. Read the raw body if you need cache accounting on this dialect.
 
 ## Non-standard fields you may see
 

@@ -255,13 +255,11 @@ Unlike OpenAI, where a pending tool call still reports `"status": "completed"`, 
 
 **There is no `total_tokens` field**, and `input_tokens` is the *uncached remainder only*. The true prompt size is `input_tokens + cache_creation_input_tokens + cache_read_input_tokens`, which is 1110 in the example above rather than 10.
 
-Freyja sums them into `Usage::input_tokens` and computes `total_tokens` itself.
+Freyja sums them into `Usage::input_tokens` and computes `total_tokens` itself. `cache_read_input_tokens` becomes `Usage::cached_input_tokens` and `cache_creation_input_tokens` becomes `Usage::cache_write_tokens`.
 
-**The three raw fields do not survive that.** `provider_metadata` is built by flattening the *unknown top-level keys* of the response body. `usage` is a named field, deserialized into a struct with no catch-all, so any subfield of it that Freyja does not map is dropped on the floor. `input_tokens`, `cache_creation_input_tokens`, and `cache_read_input_tokens` are read, summed, and then gone; only the sum is left.
+The three are priced differently: a cache read costs roughly a tenth of an uncached input token, and a cache write roughly 1.25 times one. `Cost` prices each at its own rate.
 
-That is worth knowing because the three are priced differently: a cache read costs roughly a tenth of an uncached input token, while a cache write costs roughly 1.25 times one. A Freyja `Usage` cannot tell you what a turn cost.
-
-It also blocks the standard caching check. If `cache_read_input_tokens` is zero across requests that share a prefix, caching is silently not happening, usually because something volatile such as a timestamp sits early in the prompt. **You cannot run that check through Freyja**: the field is not in `provider_metadata` and not in `Usage`. Read the raw body, from a proxy or a direct `curl`, to see it.
+The fields also make the standard caching check possible. If `cached_input_tokens` stays zero across requests that share a prefix, caching is not happening, usually because something volatile such as a timestamp sits early in the prompt.
 
 ## Streaming
 
@@ -319,4 +317,4 @@ Freyja classifies the status into a named variant and preserves the whole body a
 
 ## What Freyja does not send
 
-`stop_sequences`, `top_k`, `container`, `mcp_servers`, `context_management`, `fallbacks`, `speed`, and `cache_control` are all left off. (`stream` used to be on this list and no longer is: it is part of the request, set by `Client::stream()`, and unset by `generate()`.) Prompt caching in particular is worth knowing about if your prompts are long and stable, and it is the most likely thing to be added next. See [Anthropic](../../providers/anthropic.md) for the capability table.
+`stop_sequences`, `top_k`, `container`, `mcp_servers`, `context_management`, `fallbacks` and `speed` are all left off. `stream` is set by `Client::stream()` and unset by `generate()`. `cache_control` is sent at the top level, `{"type": "ephemeral"}`, unless the endpoint has `prompt_cache(false)`. See [Prompt caching](../../providers/anthropic.md#prompt-caching).

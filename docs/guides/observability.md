@@ -176,7 +176,7 @@ Each model call is priced by the model id the response reports. An override appl
 
 Like a `Budget`, clones share one total, so the agent, its helpers, team members and resumed runs all add to it. `limit` is optional. Without it, a `Cost` only counts. With it, a run stops with `StopReason::OverBudget` before its next model call once the limit is reached, and a call already in flight finishes and is charged. `spent` and `remaining` read the total, and `is_spent` says whether the limit was reached.
 
-The total is an estimate that errs high. Input tokens are priced at the input rate even when the provider served them from its cache at a discount. A tool that calls a model itself adds its usage with `cost.charge(model, &usage)`, read from the context.
+The total is an estimate. Input read from the provider's prompt cache is priced at a tenth of the input rate, and input written to it at a quarter more, which are Anthropic's rates. Reads cost about a tenth on OpenAI and Gemini too, though it varies by model. Gemini reports no writes, and OpenAI does, so if your OpenAI price list charges writes as plain input, use `.cache_rates(0.1, 1.0)`. Both are fractions of the input price. A tool that calls a model itself adds its usage with `cost.charge(model, &usage)`, read from the context.
 
 Reuse one `Cost` across requests and it becomes a running spend per user or per day. It lives in this process and is not saved to storage.
 
