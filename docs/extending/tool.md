@@ -1,4 +1,4 @@
-# Implementing Tool
+# Tool
 
 A `Tool` is one function the model can call. It tells the model its name and what arguments it takes, and runs when the model asks for it. `#[tool]` writes the implementation for a plain Rust function, so write one by hand when the tool needs something a function cannot hold: a connection pool, a client with its own rate limit, a name or schema only known at run time, or another tool to wrap.
 
@@ -187,6 +187,83 @@ impl<T: Tool + ?Sized> Tool for Timeout<T> {
 
 A timed-out call reaches the model as `error: timed out after 5s`. Dropping the inner future cancels only work that is awaiting, so a tool that blocks its thread is not stopped by this, and no timer fires while it blocks.
 
+## Example: search a vector database
+
+Freyja's `Index` keeps vectors in memory and compares a query with every one, which suits thousands of texts. For millions, a crate wraps a vector database, such as Faiss, Qdrant or pgvector, in a tool. Freyja has no vector-store trait: a tool is the contract, because searching is something the model asks for.
+
+`VectorSearch` embeds the model's query with any `Embedder`, asks the database for the nearest texts, and turns them into `Hit`s, the type an `Index` search returns. `VectorDb` stands in for the database's own client.
+
+```rust
+use freyja::{Context, EmbedRequest, Embedder, Hit, Tool, ToolDefinition, ToolError, ToolFuture};
+use serde::Deserialize;
+use serde_json::json;
+use std::sync::Arc;
+
+// The database's own client: a Faiss index, Qdrant, pgvector.
+trait VectorDb: Send + Sync {
+    fn nearest(&self, vector: &[f32], k: usize) -> Vec<(String, f32)>;
+}
+
+#[derive(Deserialize)]
+struct SearchArguments {
+    query: String,
+}
+
+struct VectorSearch<D> {
+    db: D,
+    embedder: Arc<dyn Embedder>,
+    model: String,
+    k: usize,
+}
+
+impl<D: VectorDb> Tool for VectorSearch<D> {
+    fn name(&self) -> &str {
+        "search_documents"
+    }
+
+    fn definition(&self) -> ToolDefinition {
+        ToolDefinition::new("search_documents", "Searches the company documents by meaning")
+            .parameters(json!({
+                "type": "object",
+                "properties": {"query": {"type": "string", "description": "What to look for"}},
+                "required": ["query"],
+                "additionalProperties": false
+            }))
+    }
+
+    fn call<'a>(&'a self, arguments: &'a str, _cx: &'a Context) -> ToolFuture<'a> {
+        Box::pin(async move {
+            let arguments: SearchArguments =
+                serde_json::from_str(arguments).map_err(ToolError::Arguments)?;
+            let request = EmbedRequest::new(self.model.clone(), [arguments.query]);
+            let embeddings = self
+                .embedder
+                .embed(&request)
+                .await
+                .map_err(|error| ToolError::Execution(format!("could not embed the query: {error}")))?;
+            let hits: Vec<Hit> = self
+                .db
+                .nearest(&embeddings.vectors[0], self.k)
+                .into_iter()
+                .map(|(text, score)| Hit::new(text, score))
+                .collect();
+            if hits.is_empty() {
+                return Ok("no documents matched".to_string());
+            }
+            Ok(hits
+                .iter()
+                .map(|hit| format!("[{:.2}] {}", hit.score, hit.text))
+                .collect::<Vec<_>>()
+                .join("\n"))
+        })
+    }
+}
+```
+
+The embedder is an `Arc<dyn Embedder>`, so the crate's user chooses it: a `Client` for a provider's embeddings, or a local model through [Embedder](embedder.md). It must be the same model that embedded the stored texts, or the distances mean nothing.
+
+An empty result is a successful answer, not an error, so the model reads that nothing matched and can rephrase. A database whose client blocks, as Faiss's bindings do, runs the search on a blocking thread.
+
 ## Testing it
 
 A tool is a value with an async method, so a test calls it directly with a `Context` it builds:
@@ -235,5 +312,6 @@ assert!(shown.contains("no one named Grace Hopper"));
 
 - [Tool calling](../reference/tools.md) for `#[tool]`, `ToolDefinition`, `ToolChoice` and tools defined at run time
 - [Human approval](../guides/human-approval.md) for the guard that decides whether a call may run
-- [Implementing Hook](hook.md) to observe every tool call without changing any tool
+- [Hook](hook.md) to observe every tool call without changing any tool
+- [Retrieval](../guides/retrieval.md) for `Index`, the in-memory search this example scales past
 - [Testing](../guides/testing.md) for `ScriptedModel`

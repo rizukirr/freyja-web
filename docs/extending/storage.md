@@ -1,4 +1,4 @@
-# Implementing Storage
+# Storage
 
 A `Storage` holds one conversation between sends: every message, oldest first, and a small key-value slot that a memory uses to keep things such as a summary. Freyja ships `Vec<Message>`, `InMemoryStorage` and `JsonlStorage`, and the `freyja-sqlx` crate keeps conversations in Postgres or SQLite. Write your own to keep them in another database, in a schema you already have, or anywhere else.
 
@@ -169,6 +169,6 @@ It checks that a new backend loads empty, that `load` returns every appended mes
 ## See also
 
 - [Storage](../reference/storage.md) for the built-in backends, `freyja-sqlx`, and the repair pass
-- [Implementing Memory](memory.md) for what reads and writes the state slot
+- [Memory](memory.md) for what reads and writes the state slot
 - [Conversations](../guides/conversations.md) for how a send loads and appends
 - [Testing](../guides/testing.md) for the rest of `freyja::testing`

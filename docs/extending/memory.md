@@ -1,4 +1,4 @@
-# Implementing Memory
+# Memory
 
 A `Memory` decides what the model sees of a conversation on each send. The storage backend keeps every turn, and the memory chooses which of them, or what in their place, goes into the request. Freyja ships `Window::last`, `Window::tokens` and `Window::summarize`. Write your own for a rule they do not cover, such as keeping the turns that mention open tasks, or retrieving the older turns that match the new question.
 
@@ -175,6 +175,6 @@ assert_eq!(chat.storage().messages().len(), 6);
 ## See also
 
 - [Memory](../guides/memory.md) for `Window`, turn groups and summaries
-- [Implementing TokenCounter](token-counter.md) for the counter `Window::tokens` takes
-- [Implementing Storage](storage.md) for the backend side of the state slot
+- [TokenCounter](token-counter.md) for the counter `Window::tokens` takes
+- [Storage](storage.md) for the backend side of the state slot
 - [Conversations](../guides/conversations.md) for `compact`, `clear` and what a send does

@@ -1,4 +1,4 @@
-# Implementing Hook
+# Hook
 
 A `Hook` runs your code around every model call and tool call an agent makes, in every conversation. It sees each request, response and tool call, and can end the run. Use one to log, trace, meter, audit, or stop a run that has spent enough. `Tracing`, behind the `tracing` feature, is the built-in hook.
 
@@ -210,5 +210,5 @@ assert_eq!(entries[1].elapsed, Duration::ZERO);
 - [Hooks](../guides/hooks.md) for attaching hooks and more examples
 - [Observability](../guides/observability.md) for `Tracing`, token budgets and cost
 - [Human approval](../guides/human-approval.md) for the guard, and for resuming a stopped run
-- [Implementing Tool](tool.md) for wrapping one tool rather than watching all of them
+- [Tool](tool.md) for wrapping one tool rather than watching all of them
 - [Testing](../guides/testing.md) for `ScriptedModel`

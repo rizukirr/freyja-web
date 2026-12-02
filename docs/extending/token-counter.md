@@ -1,4 +1,4 @@
-# Implementing TokenCounter
+# TokenCounter
 
 A `TokenCounter` estimates how many tokens one message adds to a request. `Window::tokens` and `window_by_tokens` use it to decide how much of a conversation fits a budget. Counting exactly depends on the provider's tokenizer, and Freyja depends on none, so the built-in `HeuristicCounter` estimates from byte length. Write your own to use a real tokenizer, or to correct the estimate for content it gets wrong.
 
@@ -143,6 +143,6 @@ fn a_window_keeps_what_fits() {
 ## See also
 
 - [Memory](../guides/memory.md#counting-tokens) for `Window::tokens` and the word-count closure
-- [Implementing Memory](memory.md) for a memory with a rule of its own
+- [Memory](memory.md) for a memory with a rule of its own
 - [Messages and content](../reference/messages.md) for every `InputContent` kind
 - [Observability](../guides/observability.md) for the tokens a provider actually reports

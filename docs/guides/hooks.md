@@ -114,7 +114,7 @@ A hook sees all conversation content and never an API key, because keys stay ins
 
 - [Observability](observability.md) for `Tracing`, the ready-made hook
 - [Human approval](human-approval.md) for the guard's `Ask` and for resuming a stopped run
-- [Implementing Hook](../extending/hook.md) for the rules every `Hook` implementation follows
+- [Extending Freyja: Hook](../extending/hook.md) for the rules every `Hook` implementation follows
 - [Agents](agents.md) for the builder and the loop the hooks run in
 - [Multi-agent](multi-agent.md) for what a hook sees in each setup
 - [Testing](testing.md) for checking a hook against a scripted model
