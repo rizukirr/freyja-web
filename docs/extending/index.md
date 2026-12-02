@@ -16,7 +16,7 @@ There are no private extension points. Freyja's own pieces implement the same pu
 | A rule for what the model sees | [`Memory`](memory.md) | Retrieval over older turns, summaries with your own prompt |
 | Exact token counts | [`TokenCounter`](token-counter.md) | tiktoken, Hugging Face tokenizers |
 | Observability and control | [`Hook`](hook.md) | OpenTelemetry, Langfuse, Prometheus, per-user quotas, audit logs |
-| Tools from somewhere else | [`Tool`](tool.md) | The tools of an MCP server, an OpenAPI description, a plugin registry |
+| Tools from somewhere else | [`Tool`](tool.md) | The tools of an OpenAPI description or a plugin registry. MCP servers are already covered by [`freyja-mcp`](../guides/mcp.md) |
 
 A vector database plugs in as a [VectorStore](vector-store.md), and an `Index` over it does the embedding and offers the search tool. A search that needs more than the nearest texts, such as metadata filters, is a [tool](tool.md#example-search-a-vector-database) of your own.
 
