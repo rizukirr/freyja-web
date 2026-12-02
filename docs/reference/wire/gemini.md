@@ -134,7 +134,11 @@ Inside `user_input` and `model_output`, `content` is an array of parts:
 ```json
 { "type": "text",  "text": "hello" }
 { "type": "image", "uri": "https://example.com/cat.png" }
+{ "type": "document", "data": "JVBER...", "mime_type": "application/pdf" }
+{ "type": "document", "uri": "https://example.com/contract.pdf", "mime_type": "application/pdf" }
 ```
+
+A file's bytes go as `data` with their `mime_type`, since a data URI in `uri` is refused as an unsupported file URI. A link goes as `uri`, and Freyja adds the `mime_type` when the link's extension names one, because without it the endpoint trusts the type the link's server reports.
 
 The accepted part types are `text`, `image`, `audio`, `video`, `document`, `thought`, `function_call`, `function_result`, and the various search, maps, code execution, file search, url context, and MCP result types.
 

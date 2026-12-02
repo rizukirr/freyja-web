@@ -71,7 +71,13 @@ Structurally this sits between the other formats. Tool calls nest inside the ass
 ]
 ```
 
-Freyja sends the **string form whenever it can**, because the simpler compatible endpoints accept only that, and switches to the array form only when an image is present. A data URI goes in the same `url` field, unlike Anthropic which needs it split out.
+A file is a `file` part, its bytes as a whole data URI with a name Freyja makes from the media type. The part takes `file_data` or a `file_id` and no URL, so a file given as a link is `UnsupportedCapability` before sending.
+
+```json
+{ "type": "file", "file": { "filename": "document.pdf", "file_data": "data:application/pdf;base64,JVBER..." } }
+```
+
+Freyja sends the **string form whenever it can**, because the simpler compatible endpoints accept only that, and switches to the array form only when an image or a file is present. A data URI goes in the same `url` field, unlike Anthropic which needs it split out.
 
 `"content": null` is correct and expected on an assistant turn that carries only tool calls. Freyja sends the key explicitly rather than omitting it.
 

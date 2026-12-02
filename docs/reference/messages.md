@@ -60,6 +60,7 @@ Only text is allowed in a system or developer turn on the hoisting dialects, sin
 pub enum InputContent {
     Text(String),
     ImageUrl(String),
+    FileUrl(String),
     ToolCall { id: String, name: String, arguments: String },
     ToolResult { call_id: String, output: String },
     Reasoning { data: Value },
@@ -71,7 +72,8 @@ The enum is `#[non_exhaustive]`, so a `match` on it needs a trailing `_` arm.
 | Variant | Belongs on | Purpose |
 |---|---|---|
 | `Text` | any role except `Tool` | Plain text |
-| `ImageUrl` | `User` only | An image, by URL or data URI |
+| `ImageUrl` | `User` only | An image, by URL or data URI. `InputContent::image(bytes, media_type)` makes one from bytes |
+| `FileUrl` | `User` only | A file such as a PDF, by URL or data URI. `InputContent::file(bytes, media_type)` makes one from bytes |
 | `ToolCall` | `Assistant` | A call the model made, echoed back into the transcript |
 | `ToolResult` | `Tool` | The output of running that call |
 | `Reasoning` | `Assistant` | Opaque provider state, replayed verbatim |
@@ -134,10 +136,10 @@ let run = agent
     .await?;
 ```
 
-Data URIs work the same way, which is how you send local files:
+A local image goes in from its bytes:
 
 ```rust
-InputContent::ImageUrl(format!("data:image/png;base64,{encoded}"))
+InputContent::image(std::fs::read("photo.png")?, "image/png")
 ```
 
 Which roles may carry an image depends on the dialect, and the answer came from asking the endpoints rather than from reading them:
@@ -147,7 +149,7 @@ Which roles may carry an image depends on the dialect, and the answer came from 
 | OpenAI Chat Completions | any, user, system, assistant, and tool all verified live |
 | Gemini | user and assistant; a tool turn is `InvalidRequest`, as its text already was |
 | OpenAI Responses | user only, an assistant turn takes `output_text` and `refusal` and nothing else |
-| Anthropic | user only, **unverified**, the refusal predates any probe and no key has been available to settle it |
+| Anthropic | user only, an image on an assistant turn is rejected by name |
 
 Where a dialect will not carry one, Freyja returns `UnsupportedCapability` with the capability `"images outside user messages"`.
 

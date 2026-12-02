@@ -88,6 +88,9 @@ Input blocks Freyja sends:
 { "type": "text",  "text": "hello" }
 { "type": "image", "source": { "type": "url", "url": "https://example.com/cat.png" } }
 { "type": "image", "source": { "type": "base64", "media_type": "image/png", "data": "iVBOR..." } }
+{ "type": "document", "source": { "type": "base64", "media_type": "application/pdf", "data": "JVBER..." } }
+{ "type": "document", "source": { "type": "url", "url": "https://example.com/contract.pdf" } }
+{ "type": "document", "source": { "type": "text", "media_type": "text/plain", "data": "the text" } }
 { "type": "tool_use",    "id": "toolu_...", "name": "add", "input": { "a": 20 } }
 { "type": "tool_result", "tool_use_id": "toolu_...", "content": "42" }
 ```

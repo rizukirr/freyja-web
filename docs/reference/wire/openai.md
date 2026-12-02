@@ -78,7 +78,14 @@ Images use a third type, and only on user turns:
 { "type": "input_image", "image_url": "https://example.com/cat.png" }
 ```
 
-A data URI works in the same field, which is how you send a local file.
+A data URI works in the same field, which is how you send a local image.
+
+A file, also only on user turns, is an `input_file`. Its bytes go as a whole data URI with a name, and Freyja makes the name from the media type, since OpenAI reads the type from the extension. A link goes as `file_url`.
+
+```json
+{ "type": "input_file", "filename": "document.pdf", "file_data": "data:application/pdf;base64,JVBER..." }
+{ "type": "input_file", "file_url": "https://example.com/contract.pdf" }
+```
 
 ## Tool calling
 

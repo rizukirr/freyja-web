@@ -1,6 +1,6 @@
 # Media
 
-Media is how you put an image in a prompt. An image is one more part of a user turn, next to the text, and each provider rearranges it into the shape its API expects. Images go in only. The model returns text.
+Media is how you put an image or a file, such as a PDF, in a prompt. Each is one more part of a user turn, next to the text, and each provider rearranges it into the shape its API expects. Media goes in only. The model returns text.
 
 ## An image in a user turn
 
@@ -32,15 +32,16 @@ println!("{}", run.answer);
 
 This calls a real model, so it needs a key and the network, and the model must accept images. A conversation takes the same message through `send`, and the image is stored in the transcript with the rest of the turn. See [Messages and content](../reference/messages.md) for the part types.
 
-## Local files as data URLs
+## Images from bytes
 
-A file on disk goes in as a `data:` URL, with its media type and its bytes in base64.
+`InputContent::image` takes the bytes of an image and its media type, and sends them inside the request.
 
 ```rust
-let image = InputContent::ImageUrl(format!("data:image/png;base64,{encoded}"));
+let bytes = std::fs::read("receipt.png")?;
+let image = InputContent::image(bytes, "image/png");
 ```
 
-Freyja does not read files or encode them, so base64 comes from a crate of your own choosing. A malformed data URL on Anthropic fails locally with `InvalidRequest`. See [Anthropic](../providers/anthropic.md).
+It builds a `data:` URL, `data:image/png;base64,...`, so `InputContent::ImageUrl` with a URL of that form you made yourself does the same. A malformed data URL on Anthropic fails locally with `InvalidRequest`. See [Anthropic](../providers/anthropic.md).
 
 ## Which turns may hold images
 
@@ -51,13 +52,46 @@ Images belong on user turns. Everywhere else the answer depends on the provider,
 | [OpenAI Chat Completions](../providers/openai-chat.md) | any role |
 | [Gemini](../providers/gemini.md) | user and assistant, and a tool turn is `InvalidRequest` |
 | [OpenAI](../providers/openai.md) | user only |
-| [Anthropic](../providers/anthropic.md) | user only, not yet verified against the live API |
+| [Anthropic](../providers/anthropic.md) | user only |
 
 Where a provider will not carry an image, Freyja returns `Error::UnsupportedCapability` with the capability `images outside user messages`, and sends no request. On the providers that lift system turns into a text-only field, an image there is refused as `non-text content in system/developer messages` instead. Either way the image is never dropped silently, so the answer is never one that ignored it. Keeping images on user turns keeps a transcript portable.
 
+## Files
+
+A file the model reads, such as a contract or a report, goes in the same way. `InputContent::file` takes the bytes and the media type.
+
+```rust
+let bytes = std::fs::read("contract.pdf")?;
+let message = Message::new(
+    Role::User,
+    [
+        InputContent::file(bytes, "application/pdf"),
+        InputContent::Text("What is the notice period?".into()),
+    ],
+);
+let run = agent.ask(message).await?;
+```
+
+A file online goes in as a link, and the provider downloads it itself, so the request stays small.
+
+```rust
+let file = InputContent::FileUrl("https://example.com/contract.pdf".into());
+```
+
+PDF is the type every provider reads. The others vary, and a provider can accept a file it then ignores, so the model answers as though nothing was attached. Check a new type with one short question before relying on it.
+
+| Provider | Types read | A link | Turns that may carry a file |
+|---|---|---|---|
+| [OpenAI](../providers/openai.md) | PDF | yes | user only |
+| [Anthropic](../providers/anthropic.md) | PDF and plain text | yes | any |
+| [Gemini](../providers/gemini.md) | PDF | yes | user and assistant |
+| [OpenAI Chat Completions](../providers/openai-chat.md) | PDF on OpenAI, and most local runtimes take none | no, `UnsupportedCapability` | any |
+
+Freyja sends the media type as given and leaves the answer to the provider. A type it will not take comes back as the provider's own error. A file on a turn the provider refuses is `UnsupportedCapability` with the capability `files outside user messages`, before any request is sent.
+
 ## What an image costs
 
-Images are billed as input tokens, and a large one can cost far more than the sentence beside it. `Run::usage` reports the input tokens after the run, and the count is the one the provider charged, so it includes the image. A `data:` URL adds a third to the bytes of the file, because base64 turns three bytes into four, and the whole URL travels in every request that carries the turn. A conversation resends its transcript each turn, so an image sent once is sent and billed again on each later turn, unless the memory drops it. Prefer a hosted URL for anything large or reused. See [Responses](../reference/responses.md) for usage.
+Images and files are billed as input tokens, and a large one can cost far more than the sentence beside it. `Run::usage` reports the input tokens after the run, and the count is the one the provider charged, so it includes the image. A `data:` URL adds a third to the bytes of the file, because base64 turns three bytes into four, and the whole URL travels in every request that carries the turn. A conversation resends its transcript each turn, so an image sent once is sent and billed again on each later turn, unless the memory drops it. Prefer a hosted URL for anything large or reused. See [Responses](../reference/responses.md) for usage.
 
 ## See also
 
