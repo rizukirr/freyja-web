@@ -63,7 +63,7 @@ Five methods answer the questions a caller actually has, so the knowledge does n
 
 `is_retryable()` returning `false` means the request will fail the same way every time until something outside it changes: the key, the model name, the request body, or the account balance.
 
-None of these retries anything. See [Retries](#retries).
+Nothing retries on its own. See [Retries](#retries).
 
 ## The variants
 
@@ -340,36 +340,22 @@ match agent.ask("What is 20 + 22?").await {
 
 ## Retries
 
-**Freyja does not retry, and will not.** A `429` or a `5xx` surfaces to you exactly once.
-
-This is a deliberate boundary rather than missing work. Backing off means sleeping, and there is no runtime-agnostic timer in `std`, so an automatic retry would mean either taking a `tokio` dependency or maintaining a feature matrix over every async runtime. Freyja exposes `async fn` and never spawns, so the caller chooses the runtime; a retry loop would take that choice away to provide something a caller can write in ten lines.
-
-The policy is application-level in any case. Deadlines, budgets, circuit breakers, and whether a particular call is worth paying for twice are decisions the library cannot make. And a stream that fails after emitting tokens cannot be transparently retried at all without either duplicating output or discarding it silently.
-
-What Freyja does instead is make the decision cheap. It reads the body and the headers once, reports what it found, and leaves the loop to you:
+A `429` or a `5xx` surfaces to you once, unless the model is wrapped in `Retry`, which tries the failed call again:
 
 ```rust
-let mut attempt = 0;
-loop {
-    match agent.ask("What is 20 + 22?").await {
-        Ok(run) => break Ok(run),
-        Err(error) if error.is_retryable() && attempt < 3 => {
-            let wait = error
-                .retry_after()
-                .unwrap_or_else(|| Duration::from_secs(1 << attempt));
-            sleep(wait).await;
-            attempt += 1;
-        }
-        Err(error) => break Err(error),
-    }
-}
+use freyja::{Agent, Retry};
+
+let model = Retry::new(client, |wait| tokio::time::sleep(wait));
+let agent = Agent::new(model);
 ```
 
+`Retry` repeats a call when `is_retryable()` is true. It waits what the endpoint asked in `Retry-After`, or else one, two, then four seconds, over three tries in all. `attempts`, `backoff` and `max_wait` change those, and an endpoint asking for more than `max_wait`, one minute by default, gets its error returned rather than waited out. Freyja picks no async runtime, so you pass the sleep of yours.
 
+Retry the call, not the run. An agent that fails on its fifth model call and is asked again starts over and runs every tool again, so an email tool sends twice. Behind `Retry` only the failed call is repeated and the run goes on from where it was.
 
-Established crates do the general case better than a hand-rolled loop: `backon`, `tower::retry`, and `tokio-retry` all compose with `is_retryable()` directly.
+A stream is retried only until it starts. A failure after events arrived is returned, because a retry would show the same output again and pay for the whole prompt a second time.
 
-Bound the attempts. `Stream` failures in particular are expensive to retry, because there is no resume: a retry re-sends the request from the start and pays for the whole prompt again, plus the output tokens already generated and thrown away. On a long generation, consider surfacing the partial text instead.
+`Timeout` and `Body` failures are retryable but not idempotent: the endpoint may have accepted and billed a request whose reply never arrived. Bound the attempts. For anything `Retry` does not cover, `backon` and `tower::retry` compose with `is_retryable()` and `retry_after()` directly.
 
 ## What is not an error
 

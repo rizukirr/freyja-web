@@ -87,6 +87,8 @@ A model fails with `freyja::Error`, the same type `Client` returns, so a caller 
 
 ## Example: fall back to a second model
 
+For trying the same model again, Freyja ships `Retry`. See [Retries](../reference/errors.md#retries).
+
 `Fallback` tries one model, and tries a second when the first fails with an error that a retry could fix. A bad request would fail the same way on the second model, so it is returned as it is.
 
 ```rust
