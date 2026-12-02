@@ -52,7 +52,7 @@ let recommendation: Recommendation = client.generate_as(&request).await?;
 println!("{}: {}", recommendation.name, recommendation.purpose);
 ```
 
-This example calls a real model, so it needs `OPENAI_API_KEY` and the network. `examples/structured_output.rs` in the repository is the runnable version. The manual route still works, `generate` then `output_text()` then `serde_json::from_str`, and suits code that needs the raw text as much as the value.
+This example calls a real model, so it needs `OPENAI_API_KEY` and the network. The manual route still works, `generate` then `output_text()` then `serde_json::from_str`, and suits code that needs the raw text as much as the value.
 
 ## Making a schema acceptable
 

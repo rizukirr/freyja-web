@@ -365,7 +365,7 @@ loop {
 }
 ```
 
-`examples/retry.rs` is the full version of that loop, with an attempt cap, a ceiling on the wait, and a note on the jitter this sketch leaves out. Run it with `cargo run --example retry`; the module docs show how to point it at a dead port or a wrong key to exercise the failure paths.
+
 
 Established crates do the general case better than a hand-rolled loop: `backon`, `tower::retry`, and `tokio-retry` all compose with `is_retryable()` directly.
 

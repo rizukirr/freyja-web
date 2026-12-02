@@ -115,7 +115,7 @@ for _ in 0..5 {
 }
 ```
 
-Each round sends the request, runs every tool call the model asked for, and appends the assistant turn plus the results before sending again. The bound on rounds is not optional, since a model that keeps asking for tools would otherwise loop forever. `examples/tool_loop.rs` in the repository is the full version. `Agent` runs this loop for you, with guards, hooks and a token budget.
+Each round sends the request, runs every tool call the model asked for, and appends the assistant turn plus the results before sending again. The bound on rounds is not optional, since a model that keeps asking for tools would otherwise loop forever. `Agent` runs this loop for you, with guards, hooks and a token budget.
 
 ### One result per call
 

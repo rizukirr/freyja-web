@@ -2,7 +2,7 @@
 
 An agent is a model that can act. You give it functions, it decides when to call them, you run them, it uses the results. This page builds one end to end.
 
-Everything here runs. `examples/agent.rs` is the finished version, and `cargo run --example agent` executes it.
+Everything here runs.
 
 ## The shape of it
 
@@ -62,7 +62,7 @@ let run = chat.send("Now double it").await?;
 println!("{}", run.answer);
 ```
 
-`InMemoryStorage::new()` lives as long as the process and `JsonlStorage::open(path)?` lives in a file a later process reopens. [Conversations](guides/conversations.md) covers streaming, what is stored and when, and clearing. `examples/agent.rs` is a finished version, and `cargo run --example agent` executes it.
+`InMemoryStorage::new()` lives as long as the process and `JsonlStorage::open(path)?` lives in a file a later process reopens. [Conversations](guides/conversations.md) covers streaming, what is stored and when, and clearing.
 
 ## Going further
 

@@ -9,7 +9,11 @@ export default {
       'guides/multi-agent', 'guides/workflows', 'guides/structured-output', 'guides/media', 'guides/embeddings', 'guides/retrieval', 'guides/observability', 'guides/testing'
     ]},
     {type: 'category', label: 'Build with Freyja', collapsed: false, items: [
-      'building-an-agent', 'calling-the-model-directly', 'extending'
+      'building-an-agent', 'calling-the-model-directly',
+      {type: 'category', label: 'Extending Freyja', link: {type: 'doc', id: 'extending/index'}, items: [
+        'extending/storage', 'extending/tool', 'extending/model', 'extending/embedder',
+        'extending/memory', 'extending/token-counter', 'extending/hook'
+      ]}
     ]},
     {type: 'category', label: 'Providers', link: {type: 'doc', id: 'providers/index'}, items: [
       'providers/openai', 'providers/anthropic', 'providers/gemini', 'providers/openai-chat', 'providers/custom'

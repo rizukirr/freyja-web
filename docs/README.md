@@ -21,7 +21,20 @@ Read these in order the first time. About twenty minutes end to end.
 | [Concepts](concepts.md) | The five ideas everything else follows from |
 | [Building an agent](building-an-agent.md) | A short tutorial: a tool, an agent, a conversation, and what will bite you |
 | [Calling the model directly](calling-the-model-directly.md) | The low-level calls under Agent: one request, typed output, raw streams, your own loop |
-| [Extending Freyja](extending.md) | Writing a `Tool`, `Storage`, `Memory` or `TokenCounter` in a crate of your own |
+
+## Extending Freyja
+
+Freyja's contracts are public, so a crate of your own can add a storage backend, a vector search, a local model or an exporter. [Building on Freyja](extending/index.md) maps what you can build to the trait it implements, and covers publishing a crate. Each trait then has its own page, with its contract, a worked example and how to test it.
+
+| | |
+|---|---|
+| [Tool](extending/tool.md) | A function the model can call, written by hand or wrapping another tool |
+| [Storage](extending/storage.md) | Where a conversation is kept between sends |
+| [Memory](extending/memory.md) | What the model sees of a conversation on each send |
+| [TokenCounter](extending/token-counter.md) | How many tokens a message costs, for windows with a token budget |
+| [Model](extending/model.md) | A model Freyja cannot reach over HTTP, or a wrapper around one |
+| [Embedder](extending/embedder.md) | Text to vectors, from a local model or a service Freyja does not speak |
+| [Hook](extending/hook.md) | Code that runs around every model call and tool call |
 
 ## Core concepts
 
