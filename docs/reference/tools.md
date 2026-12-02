@@ -53,6 +53,7 @@ The future is boxed rather than written as `async fn` in the trait. `async fn` i
 The existing manual API remains available when a schema does not map cleanly onto a Rust function:
 
 ```rust
+#[non_exhaustive]
 pub struct ToolDefinition {
     pub name: String,
     pub description: Option<String>,
