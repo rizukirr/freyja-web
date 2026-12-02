@@ -18,7 +18,7 @@ There are no private extension points. Freyja's own pieces implement the same pu
 | Observability and control | [`Hook`](hook.md) | OpenTelemetry, Langfuse, Prometheus, per-user quotas, audit logs |
 | Tools from somewhere else | [`Tool`](tool.md) | The tools of an MCP server, an OpenAPI description, a plugin registry |
 
-A vector database plugs in as a tool. Freyja has no vector-store trait, because searching is something the model decides to do, and a tool is how the model asks for it. `Hit::new` turns the database's results into the same type an `Index` search returns. See [Example: search a vector database](tool.md#example-search-a-vector-database).
+A vector database plugs in as a [VectorStore](vector-store.md), and an `Index` over it does the embedding and offers the search tool. A search that needs more than the nearest texts, such as metadata filters, is a [tool](tool.md#example-search-a-vector-database) of your own.
 
 One crate can implement several traits. A crate for a local runtime might ship a `Model`, an `Embedder` and a `TokenCounter` that all use the same loaded weights.
 
