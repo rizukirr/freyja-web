@@ -22,7 +22,7 @@ What Freyja does today, and what it does not. The second list matters as much as
 | Token accounting | Yes, normalized across providers |
 | Streaming | Yes, on every dialect, see [Streaming](reference/streaming.md) |
 
-Streaming delivers the same answer incrementally, and a drained stream converts back into the same `GenerateResponse`, so `Conversation::send_streaming` runs the same loop as `send`. Tool-call arguments and reasoning blobs are assembled for you and surface only once complete, so nothing stitches partial JSON.
+Streaming delivers the same answer incrementally, and a drained stream converts back into the same `GenerateResponse`, so a streamed send runs the same loop as a plain one. Tool-call arguments and reasoning blobs are assembled for you and surface only once complete, so nothing stitches partial JSON.
 
 ### Building agents
 
@@ -81,7 +81,7 @@ Built-in means Freyja ships and tests the URL and default model. It does not mea
 | Connection pooling | One HTTP client per `Client`, reused |
 | Timeouts | 120 seconds of inactivity by default, or supply your own HTTP client |
 | Errors | Classified by cause, each attributed to the endpoint that failed |
-| Retry decisions | `is_retryable()` and the endpoint's own `Retry-After`, clamped to `MAX_RETRY_AFTER` |
+| Retry decisions | `is_retryable()` and the endpoint's own `Retry-After`, clamped to `error::MAX_RETRY_AFTER` |
 | Untrusted endpoints | A redirect is followed only within one origin, and body, stream, frame, `Retry-After` and tool fan-out all have ceilings |
 | Credential safety | `Debug` redacts the API key, `secret_header` and `secret_query` extend that to a second credential in `Debug`, error messages and `url()`, and every credential header goes out marked sensitive |
 | Dependencies | `reqwest`, `serde`, `serde_json`, `schemars`, and `freyja-macros` |

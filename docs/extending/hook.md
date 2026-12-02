@@ -31,7 +31,7 @@ The loop calls a hook inline and waits for it, so a method must return quickly a
 
 One hook value belongs to the agent and is called from every run of every conversation, possibly at the same time from different tasks. Mutable state goes behind an atomic or a lock, and state that differs per run or per user is keyed by something in the `Context`.
 
-The `Context` is the one the caller passed to `ask_with`, `send_with` or `resume_with`, or an empty one. It is how a hook learns who a run is for.
+The `Context` is the one the caller passed with `.context(&cx)` to an `ask`, a `send` or a `resume`, or an empty one. It is how a hook learns who a run is for.
 
 ## The four points
 
@@ -105,7 +105,7 @@ let agent = Agent::new(client).hook(Quota { limit: 50_000, spent: Mutex::new(Has
 
 let mut cx = Context::new();
 cx.insert(UserId("ada".to_string()));
-let run = agent.ask_with("Summarize this report.", &cx).await?;
+let run = agent.ask("Summarize this report.").context(&cx).await?;
 
 if let StopReason::Stopped(reason) = &run.stop {
     println!("stopped: {reason}");

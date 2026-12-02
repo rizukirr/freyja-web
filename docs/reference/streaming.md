@@ -1,6 +1,6 @@
 # Streaming
 
-An agent streams through a `Conversation`. `send_streaming` runs the whole turn, tool calls included, and hands each event to a closure as it happens.
+An agent streams by adding `.stream(on_event)` to a `send`, an `ask` or a `resume`. The run takes the whole turn, tool calls included, and hands each event to the closure as it happens.
 
 ```rust
 use freyja::{Agent, AgentEvent, InMemoryStorage, StreamEvent};
@@ -9,7 +9,8 @@ let agent = Agent::new(client).tool(add).max_turns(5);
 let mut chat = agent.conversation(InMemoryStorage::new());
 
 let run = chat
-    .send_streaming("What is 20 + 22?", |event| match event {
+    .send("What is 20 + 22?")
+    .stream(|event| match event {
         AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
         AgentEvent::ToolResult { name, output, .. } => println!("[{name}: {output}]"),
         _ => {}
@@ -19,7 +20,7 @@ let run = chat
 println!("\n{} turns", run.turns);
 ```
 
-`send_streaming_with` takes a `Context` as well. The call returns the same `Run` that `send` would have, so `run.answer`, `run.stop` and `run.usage` are all there once the stream ends. Text deltas arrive mid-line, so flush after each one if you are printing them, or nothing appears until the process exits.
+`.context(&cx)` adds a `Context` as well. The call returns the same `Run` that `send` would have, so `run.answer`, `run.stop` and `run.usage` are all there once the stream ends. Text deltas arrive mid-line, so flush after each one if you are printing them, or nothing appears until the process exits.
 
 ## AgentEvent
 
@@ -62,7 +63,8 @@ The enum is `#[non_exhaustive]`, so a `match` needs a trailing `_ => {}` arm. A 
 
 ```rust
 let run = chat
-    .send_streaming("What is 20 + 22?", |event| match event {
+    .send("What is 20 + 22?")
+    .stream(|event| match event {
         AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
         AgentEvent::Model(StreamEvent::ToolCall { id, name, arguments }) => {
             println!("{name}({arguments}) as {id}");
@@ -89,7 +91,7 @@ Text and refusals are the exception, because a fragment of text is useful on its
 
 ## Streaming one model call
 
-`Client::stream` is the call under `send_streaming`. It returns once the provider has accepted the request, so a non-success status arrives as `Error::Api` rather than part-way through iteration, and it yields `StreamEvent` values you drain with `next`. [Calling the model directly](../calling-the-model-directly.md#streaming-events) has the loop.
+`Client::stream` is the call under `.stream`. It returns once the provider has accepted the request, so a non-success status arrives as `Error::Api` rather than part-way through iteration, and it yields `StreamEvent` values you drain with `next`. [Calling the model directly](../calling-the-model-directly.md#streaming-events) has the loop.
 
 ## into_response
 

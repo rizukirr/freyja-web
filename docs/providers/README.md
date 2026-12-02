@@ -62,7 +62,7 @@ If a vendor's docs show `messages` with `choices` in the response, it is `OpenAi
 
 ### Streaming
 
-All four dialects stream, through the same `Conversation::send_streaming` call and the same `StreamEvent` sequence. Three differences reach the caller:
+All four dialects stream, through the same `.stream` call and the same `StreamEvent` sequence. Three differences reach the caller:
 
 | Dialect | What differs |
 |---|---|

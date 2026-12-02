@@ -68,7 +68,7 @@ A tool that wraps another must forward `call_metered` as well as `call`. A wrapp
 
 State known when the tool is built, such as a database pool or an HTTP client, goes in the struct's fields. One tool value serves every run of the agent, and runs can call it at the same time, so mutable state goes behind an atomic or a lock.
 
-State that only exists once a run starts, such as the user, the tenant or a request id, goes in the `Context`. The caller inserts it and passes the context to `Agent::ask_with` or `Conversation::send_with`, and every tool call of that run sees it. `Context` is keyed by type, so give each value its own newtype. `cx.require::<T>()` returns a `ToolError::Execution` naming the missing type, ready to return with `?`.
+State that only exists once a run starts, such as the user, the tenant or a request id, goes in the `Context`. The caller inserts it and passes the context to an `ask` or a `send` with `.context(&cx)`, and every tool call of that run sees it. `Context` is keyed by type, so give each value its own newtype. `cx.require::<T>()` returns a `ToolError::Execution` naming the missing type, ready to return with `?`.
 
 ## Example: a directory lookup
 
@@ -134,7 +134,7 @@ let agent = Agent::new(client).tool(Directory { people });
 
 let mut cx = Context::new();
 cx.insert(Tenant("acme".to_string()));
-let run = agent.ask_with("What is Ada Lovelace's email?", &cx).await?;
+let run = agent.ask("What is Ada Lovelace's email?").context(&cx).await?;
 ```
 
 A name that is not in the directory does not end the run. The model reads `error: no one named Grace Hopper in this directory` and answers the user with that.
@@ -297,7 +297,7 @@ let model = Arc::new(
 );
 let run = Agent::new(model.clone())
     .tool(directory())
-    .ask_with("What is Grace Hopper's email?", &cx)
+    .ask("What is Grace Hopper's email?").context(&cx)
     .await?;
 
 let shown = format!("{:?}", model.requests()[1].messages);

@@ -86,13 +86,14 @@ A guard sees a transfer like any other call. `Decision::Deny` keeps the conversa
 
 ### Watching handoffs
 
-`send_streaming` reports each handoff as `AgentEvent::Handoff { from, to }` just before the new member starts.
+A streamed send reports each handoff as `AgentEvent::Handoff { from, to }` just before the new member starts.
 
 ```rust
 use freyja::{AgentEvent, StreamEvent};
 
 let run = chat
-    .send_streaming("I was charged twice", |event| match event {
+    .send("I was charged twice")
+    .stream(|event| match event {
         AgentEvent::Handoff { from, to } => println!("[{from} -> {to}]"),
         AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
         _ => {}

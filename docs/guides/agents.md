@@ -113,7 +113,7 @@ The outer agent's guard and hooks see only the one call. To vet the inner agent'
 
 `ask(message)` runs one message with no history. `conversation(storage)` starts a `Conversation` that keeps the transcript in the backend you pass, and every call to `send` on it continues the same chat. Both return a `Run` once the loop stops, as an `Ok` even when the model refused or ran out of turns, because the call itself succeeded. An `Err` is a `freyja::Error` from a request that failed.
 
-`ask` is `conversation(Vec::new()).send(message)`, so a run through `ask` follows the same rules as one through a conversation. `ask_with(message, &cx)` is the same call with a `Context`, which carries a shared `Budget`, a `Cancel` or request state to the run.
+`ask` is `conversation(Vec::new()).send(message)`, so a run through `ask` follows the same rules as one through a conversation. `ask(message).context(&cx)` adds a `Context`, which carries a shared `Budget`, a `Cancel` or request state to the run.
 
 ## The Run
 
@@ -160,7 +160,7 @@ match run.stop {
 
 ## Stopping a request
 
-A `Cancel` stops every run in a request from outside it, such as a stop button, a timeout or a Ctrl+C handler. Put a clone in the `Context` and send with `send_with`. Clones share one signal, so the agent, every helper made with `into_tool` and every team member see it.
+A `Cancel` stops every run in a request from outside it, such as a stop button, a timeout or a Ctrl+C handler. Put a clone in the `Context` and send with `.context(&cx)`. Clones share one signal, so the agent, every helper made with `into_tool` and every team member see it.
 
 ```rust
 use freyja::{Cancel, Context, StopReason};
@@ -176,7 +176,7 @@ tokio::spawn(async move {
     timeout.cancel("took too long");
 });
 
-let run = chat.send_with("Summarise the repo", &cx).await?;
+let run = chat.send("Summarise the repo").context(&cx).await?;
 if let StopReason::Stopped(reason) = &run.stop {
     eprintln!("stopped: {reason}");
 }
@@ -207,7 +207,7 @@ let mut alice = agent.conversation(InMemoryStorage::new());
 let mut bob = agent.conversation(InMemoryStorage::new());
 ```
 
-A hook or tool that holds state, such as a counter, is shared by every clone and every conversation, so keep it behind an atomic or a lock. State that belongs to one request goes in a `Context` passed to `send_with`. See [Tool calling](../reference/tools.md#where-state-goes).
+A hook or tool that holds state, such as a counter, is shared by every clone and every conversation, so keep it behind an atomic or a lock. State that belongs to one request goes in a `Context` passed with `.context(&cx)`. See [Tool calling](../reference/tools.md#where-state-goes).
 
 ## See also
 

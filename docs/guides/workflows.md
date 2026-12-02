@@ -49,7 +49,7 @@ The results come back in the order of `questions`. Use `join_all` instead to kee
 
 ## One budget and one stop signal
 
-`ask` runs with an empty `Context`. To give every step the same [`Budget`](observability.md#a-budget-for-a-whole-request) and [`Cancel`](agents.md#stopping-a-request), build one context and call `ask_with`. Every branch borrows the same context, so they all charge one count and all stop together.
+`ask` runs with an empty `Context`. To give every step the same [`Budget`](observability.md#a-budget-for-a-whole-request) and [`Cancel`](agents.md#stopping-a-request), build one context and pass it to each `ask` with `.context(&cx)`. Every branch borrows the same context, so they all charge one count and all stop together.
 
 ```rust
 use freyja::{Budget, Cancel, Context};
@@ -61,7 +61,7 @@ let mut cx = Context::new();
 cx.insert(budget.clone());
 cx.insert(cancel.clone());
 
-let runs = try_join_all(questions.iter().map(|question| researcher.ask_with(*question, &cx))).await?;
+let runs = try_join_all(questions.iter().map(|question| researcher.ask(*question).context(&cx))).await?;
 
 println!("spent {} tokens", budget.spent());
 ```
@@ -111,7 +111,7 @@ fn note(cx: &Context, fact: String) -> Result<String, ToolError> {
 let mut cx = Context::new();
 cx.insert(Notes::default());
 
-// run the steps with `ask_with(..., &cx)`, then read what they saved
+// run the steps with `ask(...).context(&cx)`, then read what they saved
 let notes = cx.get::<Notes>().unwrap().0.lock().unwrap().clone();
 ```
 

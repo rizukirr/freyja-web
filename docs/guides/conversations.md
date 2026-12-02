@@ -30,7 +30,7 @@ The examples on this page call a real provider, so they need a key and network a
 
 ### Per-run context
 
-`send_with(message, &cx)` is the same call with a `Context` attached. The context reaches every tool, guard and hook of that run, and holds what exists only once a request arrives, such as a user id. `send` is `send_with` with an empty context.
+`.context(&cx)` attaches a `Context` to a send. The context reaches every tool, guard and hook of that run, and holds what exists only once a request arrives, such as a user id. Without it a send runs with an empty context.
 
 ```rust
 use freyja::Context;
@@ -40,20 +40,21 @@ struct UserId(String);
 let mut cx = Context::new();
 cx.insert(UserId("u_42".to_string()));
 
-let run = chat.send_with("What's my balance?", &cx).await?;
+let run = chat.send("What's my balance?").context(&cx).await?;
 ```
 
 `Context` is keyed by type, so give distinct values distinct newtypes. See [Tool calling](../reference/tools.md#where-state-goes).
 
 ### Streaming
 
-`send_streaming(message, on_event)` runs the same loop with every request streamed, and calls `on_event` with each `AgentEvent` as it happens. It returns the same `Run` and stores the same turns as `send`. `send_streaming_with` adds a `Context`.
+`.stream(on_event)` runs the same loop with every request streamed, and calls `on_event` with each `AgentEvent` as it happens. It returns the same `Run` and stores the same turns as a plain send, and combines with `.context`.
 
 ```rust
 use freyja::{AgentEvent, StreamEvent};
 
 let run = chat
-    .send_streaming("Count to three", |event| match event {
+    .send("Count to three")
+    .stream(|event| match event {
         AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
         AgentEvent::ToolResult { name, output, .. } => println!("[{name}: {output}]"),
         AgentEvent::Handoff { from, to } => println!("[{from} -> {to}]"),
@@ -99,7 +100,7 @@ The next send carries the summary in place of the summarized turns, and every tu
 
 ## Waiting calls and resuming
 
-When the guard answers `Decision::Ask`, the run ends with `StopReason::Paused` before any tool of that turn runs. `pending().await?` returns the tool calls still waiting, read from storage, so it works in a new process that reopens the same backend. `resume(decide)` settles them, with `Allow` running a call and `Deny(reason)` telling the model why not, and carries the conversation on as a new run. `resume_with`, `resume_streaming` and `resume_streaming_with` are the context and streaming forms.
+When the guard answers `Decision::Ask`, the run ends with `StopReason::Paused` before any tool of that turn runs. `pending().await?` returns the tool calls still waiting, read from storage, so it works in a new process that reopens the same backend. `resume(decide)` settles them, with `Allow` running a call and `Deny(reason)` telling the model why not, and carries the conversation on as a new run. It takes `.context` and `.stream` as `send` does.
 
 ```rust
 use freyja::{Decision, StopReason};
