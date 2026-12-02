@@ -54,7 +54,9 @@ Streaming delivers the same answer incrementally, and a drained stream converts 
 | Bounding a transcript by token budget | `Window::tokens` keeps pinned turns and the most recent turn groups fitting an estimated budget |
 | Summarizing what a window drops | `Window::summarize` sends one summary message in place of the turns its window drops, made by a `Summarizer` at half the window and reused until the window needs to drop more. `Conversation::summary` reads it and `Conversation::compact` makes one now |
 | A conversation that survives a restart | `JsonlStorage::open(path)` keeps one conversation in a file, one JSON record per line, as a pure store, and keeps the state slot, so a summary survives the restart too |
+| A conversation in a database | The `freyja-sqlx` crate's `PgStorage` and `SqliteStorage` keep many conversations in Postgres or SQLite, in two tables, with the state slot. It is a separate crate, so the core compiles no database driver. See [Storage](reference/storage.md#freyja-sqlx-keeps-it-in-postgres-or-sqlite) |
 | Storage written elsewhere | `Storage` is three required methods over public types, so a third-party crate implements it with no change here, and `freyja::testing::storage_conformance` checks it, and may cut anywhere it likes, because the repair pass drops both halves of a pair the cut separated |
+| Embeddings and search by meaning | `Client::embed` turns text into vectors on OpenAI-compatible endpoints and Gemini, and Anthropic refuses it with `UnsupportedCapability`. An `Index` searches texts by meaning in memory, and `Index::into_tool` hands that search to an agent. See [Embeddings](guides/embeddings.md) and [Retrieval](guides/retrieval.md) |
 
 The round trip is the load-bearing feature. A model asks for a function, you run it, you feed the result back, and it continues. [Building an agent](building-an-agent.md) is the tutorial and [Agents](guides/agents.md) the guide.
 
@@ -93,8 +95,6 @@ Be sure none of these is on your critical path before adopting.
 | **Per-tool timeouts** | Out of scope, deliberately | Racing a call against a clock needs a timer, and Freyja depends on no runtime. A wrapper tool that holds the inner one and applies your runtime's timeout gets there in a dozen lines, for a tool you did not write as much as one you did. The [`Tool`](https://docs.rs/freyja/latest/freyja/trait.Tool.html) documentation has the whole implementation. |
 | **Structured-output schema derivation** | Not implemented | `#[tool]` derives argument schemas, but `ResponseFormat::JsonSchema` still takes an explicit schema. Generate one with `schemars` and pass it through `strict_schema()`. |
 | **Capability tables** | Not planned | `Client::check` answers the same question by running the conversion, so there is nothing to keep in sync. It needs a request in hand, which a table would not. |
-| **Database storage** | Not implemented | `JsonlStorage` persists to a file and is the only persistent `Storage` Freyja ships. A database driver brings a runtime with it, and Freyja depends on none, so a database backend is written against the trait, and needs nothing else from this crate, since `Message` already derives `Serialize` and `Deserialize`. [Storage](reference/storage.md#a-worked-external-backend) has one. |
-| **Embeddings and RAG** | Not implemented | An embeddings endpoint is a request shape no dialect covers, so it is a wire format of its own rather than a feature on top of one. |
 
 ## Per-provider gaps
 
