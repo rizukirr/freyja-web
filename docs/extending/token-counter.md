@@ -30,13 +30,13 @@ A message holds a list of `InputContent` parts: `Text`, `ImageUrl`, `ToolCall`, 
 
 ## What `HeuristicCounter` does
 
-It counts four bytes of UTF-8 as one token, across every part of the message, and adds four for the turn itself. That is close for English prose. It undercounts code, JSON and Chinese, Japanese or Korean text, which spend more tokens per byte, so a budget used with it needs a margin below the model's real limit.
+It counts four bytes of UTF-8 as one token, across the text, tool calls and results of the message, and adds four for the turn itself. That is close for English prose. It undercounts code, JSON and Chinese, Japanese or Korean text, which spend more tokens per byte, so a budget used with it needs a margin below the model's real limit.
 
-An image is where it is furthest off. It counts an image by the length of its URL, while a provider charges an image by its pixel size, a few hundred to a few thousand tokens whatever its URL is. A short link to a large image counts as a few tokens, and a long `data:` URL counts as thousands.
+Media is counted by what it shows, not by its bytes, since a provider charges by pixels and pages. An image or a file counts as 1,600 tokens, whatever its URL, which is about one image or one PDF page on Anthropic, where a 1024 by 768 PNG cost 1,047 and a one-page PDF about 1,620. Audio counts about 32 tokens a second. A long PDF still counts as one page, which is where it is furthest off.
 
-## Example: images at a flat cost
+## Example: images at your provider's cost
 
-`ImageAware` counts each image as a fixed number of tokens and leaves the rest of the message to `HeuristicCounter`:
+`ImageAware` counts each image at a figure you choose instead of 1,600, and leaves the rest of the message to `HeuristicCounter`:
 
 ```rust
 use freyja::{HeuristicCounter, InputContent, Message, TokenCounter};
@@ -93,6 +93,8 @@ let counter = move |message: &Message| {
             InputContent::ToolResult { output, .. } => bpe.encode_with_special_tokens(output).len(),
             InputContent::ImageUrl(_) => 765,
             InputContent::Reasoning { data } => data.to_string().len() / 4,
+            // Files, audio, and any kind added later.
+            _ => 1_600,
         })
         .sum();
     tokens + 4
@@ -101,7 +103,7 @@ let counter = move |message: &Message| {
 let agent = Agent::new(client).memory(Window::tokens(4_000, counter));
 ```
 
-Reasoning is an opaque JSON value the provider gave back, and a tokenizer cannot read it, so it falls back to the byte estimate. The `match` names every kind, so a kind added to `InputContent` later is a compile error here rather than a part counted as free.
+Reasoning is an opaque JSON value the provider gave back, and a tokenizer cannot read it, so it falls back to the byte estimate. `InputContent` is `non_exhaustive`, so the `match` needs a last arm, and a kind added later lands there at a flat cost rather than counted as free.
 
 ## Using a counter in your own code
 
