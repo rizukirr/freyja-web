@@ -49,7 +49,7 @@ The budget covers the stored transcript only. The system instruction, the tool s
 
 `counter` is anything that implements `TokenCounter`, a trait with one method, `count(&self, message: &Message) -> usize`. Counting exactly depends on the provider, and Freyja takes no tokenizer dependency, so the count comes from you.
 
-`HeuristicCounter` is the built-in estimate, roughly four bytes per token plus a small constant per message. It undercounts code, JSON and CJK text, so leave a margin.
+`HeuristicCounter` is the built-in estimate, roughly four bytes of text per token plus a small constant per message, and 1,600 tokens for an image or a file. It undercounts code, JSON and CJK text, so leave a margin.
 
 Any closure `Fn(&Message) -> usize + Send` is a counter. This one counts words:
 

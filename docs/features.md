@@ -37,7 +37,7 @@ Streaming delivers the same answer incrementally, and a drained stream converts 
 | Group-aware trimming | `window_by_groups` is public, so a `Memory` of your own applies the same rule `Window::last` does |
 | Token-budget trimming | `window_by_tokens` is public, so a `Memory` of your own applies the same rule `Window::tokens` does, given a `TokenCounter` |
 | Summarizing dropped turns | `Summarizer` is public, so a `Memory` of your own can summarize what it trims inside its own `recall`, the way `Window::summarize` does |
-| Token estimation | `HeuristicCounter`, a dependency-free byte-length estimate, or any `Fn(&Message) -> usize + Send` closure wrapping a real tokenizer |
+| Token estimation | `HeuristicCounter`, a dependency-free estimate that counts media by what it shows, or any `Fn(&Message) -> usize + Send` closure wrapping a real tokenizer |
 | Automatic loop orchestration | `Agent` runs the tool-calling loop for you and dispatches parallel tool calls concurrently, eight at a time |
 | Hooks | `Agent::hook` takes a `Hook` that sees every model call and tool call and can end the run, see [Hooks](guides/hooks.md) |
 | Tracing and run spans | The `tracing` feature adds the `Tracing` hook and a `run` span per run, see [Observability](guides/observability.md) |
