@@ -1,6 +1,6 @@
 # Media
 
-Media is how you put an image or a file, such as a PDF, in a prompt. Each is one more part of a user turn, next to the text, and each provider rearranges it into the shape its API expects. Media goes in only. The model returns text.
+Media is how you put an image, a file such as a PDF, or a recording in a prompt. Each is one more part of a user turn, next to the text, and each provider rearranges it into the shape its API expects. Media goes in only. The model returns text.
 
 ## An image in a user turn
 
@@ -89,9 +89,35 @@ PDF is the type every provider reads. The others vary, and a provider can accept
 
 Freyja sends the media type as given and leaves the answer to the provider. A type it will not take comes back as the provider's own error. A file on a turn the provider refuses is `UnsupportedCapability` with the capability `files outside user messages`, before any request is sent.
 
+## Audio
+
+A recording goes in from its bytes and media type, and the model listens to it.
+
+```rust
+let clip = std::fs::read("question.wav")?;
+let message = Message::new(
+    Role::User,
+    [
+        InputContent::audio(clip, "audio/wav"),
+        InputContent::Text("Answer the question in this recording.".into()),
+    ],
+);
+```
+
+WAV and MP3, `audio/wav` and `audio/mpeg`, are the types both providers that listen will take. The model has to accept audio too, which on OpenAI means an audio model such as `gpt-audio-mini`.
+
+| Provider | Audio | A link | Turns that may carry audio |
+|---|---|---|---|
+| [Gemini](../providers/gemini.md) | yes | yes | user and assistant |
+| [OpenAI Chat Completions](../providers/openai-chat.md) | on OpenAI's audio models | no, `UnsupportedCapability` | user only |
+| [OpenAI](../providers/openai.md) | sent, and OpenAI answers `Audio input is not available` | no, `UnsupportedCapability` | user only |
+| [Anthropic](../providers/anthropic.md) | no, `UnsupportedCapability` with `audio input` | no | none |
+
+Use Chat Completions to send audio to OpenAI. A refusal is raised before any request is sent, so a recording is never dropped silently.
+
 ## What an image costs
 
-Images and files are billed as input tokens, and a large one can cost far more than the sentence beside it. `Run::usage` reports the input tokens after the run, and the count is the one the provider charged, so it includes the image. A `data:` URL adds a third to the bytes of the file, because base64 turns three bytes into four, and the whole URL travels in every request that carries the turn. A conversation resends its transcript each turn, so an image sent once is sent and billed again on each later turn, unless the memory drops it. Prefer a hosted URL for anything large or reused. See [Responses](../reference/responses.md) for usage.
+Images, files and audio are billed as input tokens, and a large one can cost far more than the sentence beside it. `Run::usage` reports the input tokens after the run, and the count is the one the provider charged, so it includes the image. A `data:` URL adds a third to the bytes of the file, because base64 turns three bytes into four, and the whole URL travels in every request that carries the turn. A conversation resends its transcript each turn, so an image sent once is sent and billed again on each later turn, unless the memory drops it. Prefer a hosted URL for anything large or reused. See [Responses](../reference/responses.md) for usage.
 
 ## See also
 

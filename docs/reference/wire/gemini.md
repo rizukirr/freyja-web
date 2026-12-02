@@ -136,6 +136,7 @@ Inside `user_input` and `model_output`, `content` is an array of parts:
 { "type": "image", "uri": "https://example.com/cat.png" }
 { "type": "document", "data": "JVBER...", "mime_type": "application/pdf" }
 { "type": "document", "uri": "https://example.com/contract.pdf", "mime_type": "application/pdf" }
+{ "type": "audio", "data": "UklGR...", "mime_type": "audio/wav" }
 ```
 
 A file's bytes go as `data` with their `mime_type`, since a data URI in `uri` is refused as an unsupported file URI. A link goes as `uri`, and Freyja adds the `mime_type` when the link's extension names one, because without it the endpoint trusts the type the link's server reports.

@@ -87,6 +87,12 @@ A file, also only on user turns, is an `input_file`. Its bytes go as a whole dat
 { "type": "input_file", "file_url": "https://example.com/contract.pdf" }
 ```
 
+Audio is an `input_audio` holding base64 data and a format, `wav` or `mp3`, which Freyja takes from the media type. The part is in the schema, and every request carrying it is answered `Audio input is not available`, audio models included.
+
+```json
+{ "type": "input_audio", "input_audio": { "data": "UklGR...", "format": "wav" } }
+```
+
 ## Tool calling
 
 ### Declaring tools

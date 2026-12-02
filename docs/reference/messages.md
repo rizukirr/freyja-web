@@ -61,6 +61,7 @@ pub enum InputContent {
     Text(String),
     ImageUrl(String),
     FileUrl(String),
+    AudioUrl(String),
     ToolCall { id: String, name: String, arguments: String },
     ToolResult { call_id: String, output: String },
     Reasoning { data: Value },
@@ -74,6 +75,7 @@ The enum is `#[non_exhaustive]`, so a `match` on it needs a trailing `_` arm.
 | `Text` | any role except `Tool` | Plain text |
 | `ImageUrl` | `User` only | An image, by URL or data URI. `InputContent::image(bytes, media_type)` makes one from bytes |
 | `FileUrl` | `User` only | A file such as a PDF, by URL or data URI. `InputContent::file(bytes, media_type)` makes one from bytes |
+| `AudioUrl` | `User` only | A recording, by data URI, or by URL on Gemini. `InputContent::audio(bytes, media_type)` makes one from bytes |
 | `ToolCall` | `Assistant` | A call the model made, echoed back into the transcript |
 | `ToolResult` | `Tool` | The output of running that call |
 | `Reasoning` | `Assistant` | Opaque provider state, replayed verbatim |

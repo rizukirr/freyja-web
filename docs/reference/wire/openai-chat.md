@@ -77,6 +77,12 @@ A file is a `file` part, its bytes as a whole data URI with a name Freyja makes 
 { "type": "file", "file": { "filename": "document.pdf", "file_data": "data:application/pdf;base64,JVBER..." } }
 ```
 
+Audio is an `input_audio`, base64 data and a format, `wav` or `mp3`, on user turns only. OpenAI's audio models read it, and other models reject the part type by name.
+
+```json
+{ "type": "input_audio", "input_audio": { "data": "UklGR...", "format": "wav" } }
+```
+
 Freyja sends the **string form whenever it can**, because the simpler compatible endpoints accept only that, and switches to the array form only when an image or a file is present. A data URI goes in the same `url` field, unlike Anthropic which needs it split out.
 
 `"content": null` is correct and expected on an assistant turn that carries only tool calls. Freyja sends the key explicitly rather than omitting it.
