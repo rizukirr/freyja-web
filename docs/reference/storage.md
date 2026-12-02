@@ -77,11 +77,11 @@ One `append` is one write, followed by a sync. A process killed inside that writ
 
 Two limits are specific to a file. It is read and written with blocking `std::fs` calls, since Freyja has no runtime to hand them to, and each is one small write next to a model call that takes seconds. Nothing locks the file either, so two processes over one path race the way two conversations over one backend do.
 
-## `freyja-sqlx` keeps it in Postgres or SQLite
+## `freyja-sqlx` keeps it in Postgres, MySQL or SQLite
 
 ```toml
 [dependencies]
-freyja-sqlx = { version = "0.7", features = ["postgres"] }   # or "sqlite"
+freyja-sqlx = { version = "0.7", features = ["postgres"] }   # or "mysql", "sqlite"
 sqlx = { version = "0.9", features = ["runtime-tokio"] }
 ```
 
@@ -97,14 +97,16 @@ let mut chat = agent.conversation(storage);
 
 `freyja-sqlx` is a separate crate, so an application that keeps conversations elsewhere never compiles a database driver. It picks no async runtime: your own `sqlx` dependency does, with a feature such as `runtime-tokio`, and the two must share a major version, because a pool from another sqlx version is a different type. `freyja_sqlx::sqlx` re-exports the one it was built against. It needs Rust 1.94, because sqlx 0.9 does.
 
-`migrate` creates two tables and an index if they are missing, and changes nothing that exists, so it is safe to run on every start. `new` touches no database, so building one per request is cheap. Every conversation shares the pool and the tables, told apart by the id given to `new`. `SqliteStorage` is the same over a `SqlitePool`.
+`migrate` creates two tables and an index if they are missing, and changes nothing that exists, so it is safe to run on every start. `new` touches no database, so building one per request is cheap. Every conversation shares the pool and the tables, told apart by the id given to `new`. `MySqlStorage` and `SqliteStorage` are the same over a `MySqlPool` and a `SqlitePool`.
 
 | Table | Holds |
 |---|---|
 | `freyja_messages` | One row per message: an auto-increment `id`, the `conversation` id, and the `message` as JSON text |
-| `freyja_state` | The state slot: one row per `conversation` and `key`, the `value` as JSON text |
+| `freyja_state` | The state slot: one row per `conversation` and `name`, the `value` as JSON text |
 
 `load` orders by the auto-increment id, never a timestamp. `append` writes a turn in one transaction, so a crash saves all of it or none. `clear` deletes the conversation's messages and state in one transaction, and succeeds on a conversation that is already empty. A message is stored as text, not as Postgres `jsonb`, because `jsonb` reorders keys and provider reasoning data must replay byte for byte. It can still be queried with `message::jsonb`.
+
+On MySQL and MariaDB, ids are `VARCHAR(255)`, because MySQL cannot index a `TEXT` column, so a conversation id is at most 255 characters. Bodies are `LONGTEXT`, because MySQL's `TEXT` stops at 64 KB and a message carrying an image can be larger. The `mysql` feature leaves out sqlx's `mysql-rsa`, which carries an unfixed advisory. sqlx uses TLS when the server offers it, which covers MySQL's default login. A server without TLS that uses `caching_sha2_password` needs `sqlx/mysql-rsa`, enabled in your own sqlx dependency.
 
 `load` reads the whole conversation on every send. A [memory](../guides/memory.md) bounds what reaches the model, not what is read from the database, which is fine into the thousands of messages.
 
@@ -122,7 +124,7 @@ let held = chat.storage();
 
 ## A worked external backend
 
-[`freyja-sqlx`](#freyja-sqlx-keeps-it-in-postgres-or-sqlite) is ready made. This section shows what writing one of your own takes, for another database or a schema you already have. This backend keys its row by a conversation id bound once at construction, so `load`, `append`, and `clear` need no parameter for which conversation they mean.
+[`freyja-sqlx`](#freyja-sqlx-keeps-it-in-postgres-mysql-or-sqlite) is ready made. This section shows what writing one of your own takes, for another database or a schema you already have. This backend keys its row by a conversation id bound once at construction, so `load`, `append`, and `clear` need no parameter for which conversation they mean.
 
 ```rust
 struct MyStorage {
@@ -198,4 +200,4 @@ A backend fails with a boxed standard error rather than `freyja::Error`, because
 
 ## What is not built
 
-Freyja ships `InMemoryStorage` (holding a `Vec<Message>` and its state slot), `JsonlStorage` (the same, written through to a file), `impl Storage for Vec<Message>` so a transcript you hold yourself can be passed as `&mut history`, and forwarding impls for `&mut T` and `Box<T>`. `freyja-sqlx` adds Postgres and SQLite. A backend for another database, such as MySQL or Redis, is not built. It is written against the `Storage` trait as it stands and needs nothing else from this crate: `Message` already derives `Serialize` and `Deserialize`, so a backend only has to move bytes and implement three methods, and `freyja::testing::storage_conformance` checks it.
+Freyja ships `InMemoryStorage` (holding a `Vec<Message>` and its state slot), `JsonlStorage` (the same, written through to a file), `impl Storage for Vec<Message>` so a transcript you hold yourself can be passed as `&mut history`, and forwarding impls for `&mut T` and `Box<T>`. `freyja-sqlx` adds Postgres, MySQL and SQLite. A backend for another database, such as Redis, is not built. It is written against the `Storage` trait as it stands and needs nothing else from this crate: `Message` already derives `Serialize` and `Deserialize`, so a backend only has to move bytes and implement three methods, and `freyja::testing::storage_conformance` checks it.
