@@ -28,7 +28,7 @@ Every trait has a page with the same parts: when to implement it, the trait itse
 
 ## Publishing a crate
 
-[`freyja-sqlx`](../reference/storage.md#freyja-sqlx-keeps-it-in-postgres-or-sqlite) keeps conversations in Postgres or SQLite and is built the way a community crate is: a separate crate, depending on `freyja`, with a feature for each database.
+[`freyja-sqlx`](../reference/storage.md#freyja-sqlx-keeps-it-in-postgres-mysql-or-sqlite) keeps conversations in Postgres, MySQL or SQLite and is built the way a community crate is: a separate crate, depending on `freyja`, with a feature for each database.
 
 ### Name and dependency
 
