@@ -1,6 +1,6 @@
 # Testing
 
-Testing an agent should not need a key, the network or money. `freyja::testing` holds a scripted model that answers from a list you write, a recorder that turns one real run into such a list, and a conformance check for storage backends. Each runs under any async runtime, and the examples below use `tokio`.
+Testing an agent should not need a key, the network or money. `freyja::testing` holds a scripted model that answers from a list you write, a cassette that records one real run and replays it from then on, an embedder for testing retrieval, and conformance checks for storage backends and vector stores. Each runs under any async runtime, and the examples below use `tokio`.
 
 ## A scripted model
 
@@ -40,9 +40,26 @@ assert!(format!("{:?}", second.messages).contains("3"));
 
 A call after the script runs out returns `Error::InvalidResponse`, which a test that scripted too little will see as a failed run. Streaming replays each response through the default `Model::stream`, so a streaming send answers the same as a plain one.
 
+## Token usage and failures
+
+`usage` gives the response added last a token count, which is what a `Budget` or a `Cost` charges. `error` adds a call that fails, so a test can check how your code handles a rate limit or an outage without provoking a real one. The script goes on after it.
+
+```rust
+use freyja::Error;
+
+let model = ScriptedModel::new()
+    .text("hi")
+    .usage(10, 2)
+    .error(Error::RateLimit {
+        endpoint: "scripted".into(),
+        retry_after: None,
+        body: "slow down".into(),
+    });
+```
+
 ## Custom responses
 
-`respond` adds any response shape the other builders do not cover, such as token usage, a cut-off answer or parallel tool calls. Build it with `GenerateResponse::new` and set the public fields you care about. `Usage::new` fills `total_tokens` from the other two counts.
+`respond` adds any response shape the other builders do not cover, such as a cut-off answer or parallel tool calls. Build it with `GenerateResponse::new` and set the public fields you care about. `Usage::new` fills `total_tokens` from the other two counts.
 
 ```rust
 use freyja::{GenerateResponse, OutputContent, ResponseStatus, Usage};
@@ -122,26 +139,54 @@ assert_eq!(run.stop, StopReason::Stopped("no adding".into()));
 
 ## Recording a real run
 
-`Recorder` wraps a model and keeps a copy of every response it returns. Run the agent once against the real provider, save what the model answered, and replay the file in tests. The recording step needs a key and the network. The replay needs neither.
+A scripted model checks your code against answers you wrote. A recording checks it against answers a real model gave. `Cassette` replays a file when it exists and records it when it does not, so only the first run of a test pays:
+
+```rust
+use freyja::testing::Cassette;
+use freyja::{Client, EndpointPreset};
+
+let model = Cassette::new("tests/fixtures/add.jsonl", || {
+    Client::from_env(EndpointPreset::OpenAi)
+})?;
+let run = Agent::new(model).tool(add).ask("add 1 and 2").await?;
+```
+
+The closure makes the real model only when recording, so a replaying test needs no key. The recording is saved after every response. Commit it with the test. When the `CI` environment variable is set and the file is missing, `Cassette::new` fails instead of recording, so a forgotten recording never spends money in CI.
+
+Each line of the file keeps the model and the tool names the call asked for. When a replayed call asks for another model or offers other tools, it fails with `Error::InvalidResponse` saying what changed, because the recorded answers no longer fit the code. Delete the file and run the test once to record it again. The prompts and the conversation are not compared, so changing a system prompt replays the old answers.
+
+`Recorder` and `ScriptedModel::replay` are the two halves `Cassette` is made of, for recording somewhere other than a test:
 
 ```rust
 use freyja::testing::{Recorder, ScriptedModel};
-use freyja::{Client, EndpointPreset};
 use std::sync::Arc;
 
-// Once, against the real provider.
 let model = Arc::new(Recorder::new(Client::from_env(EndpointPreset::OpenAi)?));
 Agent::new(model.clone()).tool(add).ask("add 1 and 2").await?;
 model.save("tests/fixtures/add.jsonl")?;
 
-// In the test, from then on.
 let model = ScriptedModel::replay("tests/fixtures/add.jsonl")?;
-let run = Agent::new(model).tool(add).ask("add 1 and 2").await?;
 ```
 
-The file is JSON Lines. The first line is the header `{"freyja_recording":1}`, and each later line is one serialized `GenerateResponse`, in the order the model answered. `ScriptedModel::replay` fails with `InvalidData`, naming the line, when the header is missing or a line is not a response.
+The file is JSON Lines. The first line is the header `{"freyja_recording":2}`, and each later line holds `model`, `tools` and the `response`, in the order the model answered. Recordings from freyja 0.6, with the header `{"freyja_recording":1}`, still replay, without the check. `ScriptedModel::replay` fails with `InvalidData`, naming the line, when the header is missing or a line is not a recorded response.
 
-Only answers are saved. Replay hands them out in order whatever the requests are, so a test on a replayed model checks the agent's behaviour and not the prompts it sent. A call that failed is not saved, and a recorder answers a streaming caller all at once, after the whole response has arrived. Recorded responses can carry provider metadata, so read a fixture before committing it.
+A call that failed is not saved, and a recording answers a streaming caller all at once, after the whole response has arrived. Recorded responses can carry provider metadata, so read a fixture before committing it.
+
+## Testing retrieval
+
+`HashEmbedder` turns text into vectors by hashing its words, so an `Index` runs with no embedding model:
+
+```rust
+use freyja::Index;
+use freyja::testing::HashEmbedder;
+
+let index = Index::new(HashEmbedder, "hash");
+index.add(["Refunds are paid within five days", "We ship to Europe"]).await?;
+let hits = index.search("when are refunds paid", 1).await?;
+assert_eq!(hits[0].text, "Refunds are paid within five days");
+```
+
+A search finds the texts sharing the most words with the query. It knows nothing of meaning, so "car" and "automobile" do not match. Use it to test what your code does with the hits, and a [cassette](#recording-a-real-run) on the agent for the answers.
 
 ## Checking a storage backend
 

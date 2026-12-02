@@ -42,7 +42,7 @@ Streaming delivers the same answer incrementally, and a drained stream converts 
 | Hooks | `Agent::hook` takes a `Hook` that sees every model call and tool call and can end the run, see [Hooks](guides/hooks.md) |
 | Tracing and run spans | The `tracing` feature adds the `Tracing` hook and a `run` span per run, see [Observability](guides/observability.md) |
 | Token budgets | `Agent::token_budget` ends a run with `StopReason::OverBudget`, see [Observability](guides/observability.md#token-budget) |
-| Record and replay | `ScriptedModel` and `Recorder` run an agent with no key, see [Testing](guides/testing.md) |
+| Record and replay | `ScriptedModel` scripts answers, usage and failures, `Cassette` records a real run once and replays it after, and `HashEmbedder` tests retrieval, all with no key, see [Testing](guides/testing.md) |
 | Pause and resume | A guard answers `Decision::Ask`, and `Conversation::resume` carries on, even after a restart, see [Human approval](guides/human-approval.md) |
 | Agents as tools and teams | `Agent::into_tool` lends work to another agent, and `Team` hands a conversation over, see [Multi-agent](guides/multi-agent.md) |
 | Refusing a tool call | `Agent::guard` vets every requested call, and a refusal reaches the model as text it can act on |

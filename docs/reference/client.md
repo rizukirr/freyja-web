@@ -281,6 +281,7 @@ For pointing Freyja at an endpoint it does not ship, see [Custom endpoints](../p
 ## EndpointPreset
 
 ```rust
+#[non_exhaustive]
 pub enum EndpointPreset {
     OpenAi,     // OpenAiResponses
     Gemini,

@@ -7,6 +7,7 @@ This page is the contract for an implementation. [Hooks](../guides/hooks.md) cov
 ## The trait
 
 ```rust
+#[non_exhaustive]
 pub enum Flow {
     Continue,
     Stop(String),
