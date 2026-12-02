@@ -53,7 +53,34 @@ println!("{}", result.answer);`
       <div role="tabpanel" id="provider-code" aria-labelledby={`provider-${selected}`} tabIndex={0}>
         <CodeBlock language="rust">{code}</CodeBlock>
       </div>
-      <div className="workbench-note">Switch providers. Keep your agent.</div>
+      <div className="workbench-note">
+        <span>Switch providers. Keep your agent.</span>
+        <InstallCommand />
+      </div>
+    </div>
+  )
+}
+
+function InstallCommand() {
+  const [copied, setCopied] = useState(false)
+  const command = 'cargo add freyja'
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(command)
+    } catch {
+      return
+    }
+    setCopied(true)
+    setTimeout(() => setCopied(false), 2000)
+  }
+
+  return (
+    <div className="install-command">
+      <code><span aria-hidden="true">$ </span>{command}</code>
+      <button type="button" onClick={copy} aria-label={copied ? 'Copied' : 'Copy install command'}>
+        {copied ? 'Copied' : 'Copy'}
+      </button>
     </div>
   )
 }
@@ -81,7 +108,6 @@ export default function Home() {
               <ProviderExample />
             </div>
             <div className="installation">
-              <code>cargo add freyja</code>
               <span>Rust 1.88 or later</span>
               <span className="development-note">Pre-1.0, unstable API.</span>
               <button type="button" className="motion-toggle" aria-pressed={motionPaused}
