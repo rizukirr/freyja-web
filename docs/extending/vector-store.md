@@ -1,6 +1,6 @@
 # Vector store
 
-A `VectorStore` keeps texts with their vectors and finds the ones nearest a query vector. An `Index` embeds texts and queries, and hands the vectors to its store. Freyja ships `InMemoryVectors`, the default, and the `freyja-sqlx` crate keeps vectors in Postgres with pgvector. Write your own to keep them in another vector database, such as Qdrant, Faiss or Redis.
+A `VectorStore` keeps texts and their metadata with their vectors and finds the ones nearest a query vector. An `Index` embeds texts and queries, and hands the vectors to its store. Freyja ships `InMemoryVectors`, the default, and the `freyja-sqlx` crate keeps vectors in Postgres with pgvector. Write your own to keep them in another vector database, such as Qdrant, Faiss or Redis.
 
 A store gets everything else from `Index`: embedding in batches of 100, `dimensions`, and `into_tool`, the search tool an agent calls, with the query's tokens charged to a `Budget` or `Cost`.
 
@@ -8,7 +8,7 @@ A store gets everything else from `Index`: embedding in batches of 100, `dimensi
 
 ```rust
 pub trait VectorStore: Send + Sync {
-    fn insert(&self, entries: Vec<(String, Vec<f32>)>) -> StorageFuture<'_, ()>;
+    fn insert(&self, entries: Vec<(Document, Vec<f32>)>) -> StorageFuture<'_, ()>;
     fn search<'a>(&'a self, vector: &'a [f32], k: usize) -> StorageFuture<'a, Vec<Hit>>;
     fn len(&self) -> StorageFuture<'_, usize>;
 
@@ -26,11 +26,11 @@ Freyja forwards `VectorStore` through `Arc<T>`, so a caller can keep a handle to
 
 ## `insert`
 
-Keeps each text with its vector. `Index::add` calls it once per batch of up to 100 texts, and `Index::insert` once per text. A text added twice is kept twice, so a store needs no notion of identity. Store a batch whole or not at all when the database allows it, since `add` reports an error for the batch.
+Keeps each `Document` with its vector. A `Document` is a `text` and its `metadata`, a `serde_json::Value` that is an empty object unless the caller set one, such as `{"source": "handbook.md"}`. Keep the metadata exactly as given, nested objects and all, since `search` must return it unchanged. A JSON column, or the JSON text in a string field, does it. `Index::add` calls `insert` once per batch of up to 100 texts, and `Index::insert` once per text. A text added twice is kept twice, so a store needs no notion of identity. Store a batch whole or not at all when the database allows it, since `add` reports an error for the batch.
 
 ## `search`
 
-Returns the `k` texts nearest `vector`, nearest first, each as a `Hit` with its cosine similarity, from `-1.0` for the opposite direction to `1.0` for the same one. A database that reports cosine distance instead converts with `1.0 - distance`. Keeping the score in that range is what lets an application set one threshold that works on any store.
+Returns the `k` texts nearest `vector`, nearest first, each as a `Hit` with its metadata and its cosine similarity, from `-1.0` for the opposite direction to `1.0` for the same one. A database that reports cosine distance instead converts with `1.0 - distance`. Keeping the score in that range is what lets an application set one threshold that works on any store.
 
 `k` is never 0, because `Index` answers that itself. A `k` past the number of texts returns every text. An empty store returns an empty list, not an error, so the agent reads that nothing matched.
 
@@ -45,12 +45,14 @@ How many texts the store holds. `Index::len` and `Index::is_empty` call it, and 
 `VectorDb` stands in for the database's own client.
 
 ```rust
-use freyja::{Hit, StorageFuture, VectorStore};
+use freyja::{Document, Hit, StorageFuture, VectorStore};
+use serde_json::Value;
 
-// The database's own client: Qdrant, Faiss, Redis.
+// The database's own client: Qdrant, Faiss, Redis. Each point carries a
+// payload, which is where the metadata goes.
 trait VectorDb: Send + Sync {
-    fn upsert(&self, points: &[(String, Vec<f32>)]) -> Result<(), String>;
-    fn nearest(&self, vector: &[f32], k: usize) -> Result<Vec<(String, f32)>, String>;
+    fn upsert(&self, points: Vec<(String, Value, Vec<f32>)>) -> Result<(), String>;
+    fn nearest(&self, vector: &[f32], k: usize) -> Result<Vec<(String, Value, f32)>, String>;
     fn count(&self) -> Result<usize, String>;
 }
 
@@ -59,8 +61,12 @@ struct DbStore<D> {
 }
 
 impl<D: VectorDb> VectorStore for DbStore<D> {
-    fn insert(&self, entries: Vec<(String, Vec<f32>)>) -> StorageFuture<'_, ()> {
-        Box::pin(async move { Ok(self.db.upsert(&entries)?) })
+    fn insert(&self, entries: Vec<(Document, Vec<f32>)>) -> StorageFuture<'_, ()> {
+        let points = entries
+            .into_iter()
+            .map(|(document, vector)| (document.text, document.metadata, vector))
+            .collect();
+        Box::pin(async move { Ok(self.db.upsert(points)?) })
     }
 
     fn search<'a>(&'a self, vector: &'a [f32], k: usize) -> StorageFuture<'a, Vec<Hit>> {
@@ -69,7 +75,7 @@ impl<D: VectorDb> VectorStore for DbStore<D> {
                 .db
                 .nearest(vector, k)?
                 .into_iter()
-                .map(|(text, distance)| Hit::new(text, 1.0 - distance))
+                .map(|(text, metadata, distance)| Hit::new(text, 1.0 - distance).metadata(metadata))
                 .collect())
         })
     }
@@ -93,7 +99,7 @@ A store must be searched with the model that filled it, or the distances mean no
 
 ## Testing it
 
-`freyja::testing::vector_store_conformance` checks the rules on this page: an empty store, `len` after two inserts, nearest first, `k`, and scores that are cosine similarity. `make` returns a new, empty store each time it is called, holding vectors of 3 numbers:
+`freyja::testing::vector_store_conformance` checks the rules on this page: an empty store, `len` after two inserts, nearest first, `k`, scores that are cosine similarity, and metadata that comes back unchanged and with its own text. `make` returns a new, empty store each time it is called, holding vectors of 3 numbers:
 
 ```rust
 #[tokio::test]

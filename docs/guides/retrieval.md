@@ -23,15 +23,60 @@ for hit in index.search("how long until I get my money back?", 2).await? {
 }
 ```
 
-Each `Hit` holds the `text` as it was added and a `score`, the cosine similarity to the query, where `1.0` means the same direction.
+Each `Hit` holds the `text` as it was added, its `metadata`, and a `score`, the cosine similarity to the query, where `1.0` means the same direction.
 
 `add` sends texts 100 to a request, which Gemini requires, and returns the input tokens the provider reports. If a request fails, the texts from the requests before it stay in the index.
 
+## Splitting documents
+
 Split long documents before adding them. One embedding covers one text, so a page about refunds, shipping and support hours matches all three questions weakly. A paragraph each matches one strongly.
+
+Freyja has no splitter of its own, because `add` takes any iterator of strings and any splitter plugs in. The [`text-splitter`](https://crates.io/crates/text-splitter) crate is a good one. It splits at the largest boundary that fits, paragraphs before sentences before words, and its Markdown and code modes keep headings and functions whole. It is a separate crate, so add it yourself:
+
+```toml
+text-splitter = { version = "0.33", features = ["markdown"] }
+```
+
+```rust
+use text_splitter::MarkdownSplitter;
+
+let handbook = std::fs::read_to_string("handbook.md")?;
+index.add(MarkdownSplitter::new(1000).chunks(&handbook)).await?;
+```
+
+`1000` is the most characters in a chunk. A few hundred to a couple of thousand characters suits most embedding models.
+
+## Metadata
+
+A chunk on its own does not say where it came from. A `Document` carries a text and metadata, a JSON value kept with the text and returned with every hit for it. The metadata is never embedded, so it does not change what a search finds.
+
+```rust
+use freyja::Document;
+use serde_json::json;
+
+let splitter = MarkdownSplitter::new(1000);
+let chunks = splitter.chunks(&handbook);
+index
+    .add(chunks.map(|text| Document::new(text).metadata(json!({"source": "handbook.md"}))))
+    .await?;
+
+let hits = index.search("how long do refunds take?", 3).await?;
+println!("{} (from {})", hits[0].text, hits[0].metadata["source"]);
+```
+
+Plain strings and `Document`s mix freely, and a plain string gets an empty object. Put whatever your app needs to act on a hit in the metadata: a file name, a URL to link to, a page number, a document id to find its chunks again.
 
 ## Giving the search to an agent
 
-`into_tool(name, description, k)` turns the index into a tool. The model calls it with a `query` and reads back the `k` closest texts, numbered.
+`into_tool(name, description, k)` turns the index into a tool. The model calls it with a `query` and reads back the `k` closest texts, numbered, each followed by its metadata, so it can cite a source:
+
+```text
+1. Refunds are paid within five days.
+   page: 4
+   source: handbook.md
+```
+
+Keys come in alphabetical order, the same from every store. The model sees every key, so keep values it should not read, such as internal ids, out of the metadata of a searched index.
 
 ```rust
 use freyja::Agent;
@@ -92,7 +137,7 @@ let index = Index::new(embedder, "gemini-embedding-001").dimensions(256);
 
 ## Scale
 
-In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A search that needs filters or a keyword search mixed in is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
+In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A search that needs filters on metadata, or a keyword search mixed in, is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
 
 ## Testing
 
