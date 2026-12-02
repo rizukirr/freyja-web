@@ -12,7 +12,7 @@ let run = chat.send("What is 20 + 22?").await?;
 println!("{}", run.answer);
 ```
 
-`Agent::conversation(storage)` always takes the backend, so nothing chooses one for you. `InMemoryStorage` lives as long as the process, `JsonlStorage::open(path)?` lives in a file, the `freyja-sqlx` crate's `PgStorage` and `SqliteStorage` live in a database, and `&mut history` runs over a `Vec<Message>` you already hold. See [Storage](../reference/storage.md) for the backends.
+`Agent::conversation(storage)` always takes the backend, so nothing chooses one for you. `InMemoryStorage` lives as long as the process, `JsonlStorage::open(path)?` lives in a file, the `freyja-sqlx` crate's `PgStorage`, `MySqlStorage` and `SqliteStorage` live in a database, and `&mut history` runs over a `Vec<Message>` you already hold. See [Storage](../reference/storage.md) for the backends.
 
 A `Conversation` owns its storage and is deliberately not `Clone`. Every send takes `&mut self`, so two sends on one conversation cannot overlap, and the compiler refuses the attempt. One agent hands out as many conversations as you like.
 
