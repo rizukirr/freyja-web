@@ -59,26 +59,42 @@ Starting points, not guarantees. These were correct when written and are **not**
 | Groq | `OpenAiChat` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
 | Together | `OpenAiChat` | `https://api.together.xyz/v1` | `TOGETHER_API_KEY` |
 | OpenRouter | `OpenAiChat` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
-| Ollama | `OpenAiChat` | `http://localhost:11434/v1` | none |
-| vLLM, LM Studio | `OpenAiChat` | your own host | usually none |
 
 Fireworks, xAI, Mistral, and Gemini's own OpenAI-compatible endpoint speak `OpenAiChat` too. Several vendors offer drop-in Claude endpoints that speak `Anthropic`.
 
-Model names are omitted on purpose. They change most often of all, and a wrong one is the single most likely reason a first request fails.
+Model names are omitted on purpose. They change most often of all, and a wrong one is the single most likely reason a first request fails. Runtimes on your own machine are listed below.
 
 ## Local runtimes need no key
+
+A model on your own machine costs nothing per call, which makes it the cheapest way to develop against a real model. Every common local runtime serves the OpenAI Chat Completions format, so it is reached through `OpenAiChat`:
 
 ```rust
 let config = EndpointConfig::new(
     Dialect::OpenAiChat,
-    "ollama",
-    "http://localhost:11434/v1",
-);
+    "llama.cpp",
+    "http://localhost:8080/v1",
+)
+.default_model("qwen3");
 
 let client = Client::without_key(config);
 ```
 
 `without_key` sends no credentials regardless of the config's `auth`, so there is nothing else to set. Add `.auth(Auth::None)` only if you also want `Client::from_env` to succeed for that endpoint.
+
+Freyja needs a model name on every request, so set `default_model` or `Agent::model`. A runtime serving one model ignores the name, and any value works. A runtime serving several picks the model by it.
+
+| Runtime | Usual base URL | Needed for tool calls |
+|---|---|---|
+| llama.cpp (`llama serve`, `llama-server`) | `http://localhost:8080/v1` | `--jinja` |
+| Ollama | `http://localhost:11434/v1` | nothing |
+| vLLM | `http://localhost:8000/v1` | `--enable-auto-tool-choice` and a `--tool-call-parser` for the model |
+| SGLang | `http://localhost:30000/v1` | `--tool-call-parser` |
+| LM Studio | `http://localhost:1234/v1` | nothing |
+| LocalAI, llamafile, `mlx_lm.server` | `http://localhost:8080/v1` | depends on the model |
+
+Tool calls also need a model trained for them, such as Qwen 3, Llama 3.1 or later, or Mistral. A plain chat works with any model. Embeddings work wherever the runtime serves `/v1/embeddings` with an embedding model loaded, such as llama.cpp started with `--embeddings`, so an `Index` can run locally too.
+
+llama.cpp was checked with Qwen3 1.7B at Q4_K_M: a plain answer, a tool call and a streamed run with a tool call all worked through `OpenAiChat`. The other rows are starting points, as the table above is.
 
 ## The fields
 
