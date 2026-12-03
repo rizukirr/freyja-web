@@ -6,13 +6,16 @@ An agent is the part of Freyja that runs the tool-calling loop for you. You desc
 
 `Agent` holds configuration only. It does not hold a transcript, a connection or any per-user state. The transcript belongs to a `Conversation`, which you start from the agent with a [`Storage`](../reference/storage.md) backend, so one agent can serve any number of conversations at once.
 
-`Agent::new(model)` takes anything that implements `Model`. A `Client` is one, and so is anything else that can answer a `GenerateRequest`, such as a scripted model in a test. A new agent has no tools, no system instruction and a bound of five turns.
+`Agent::new(model)` takes anything that implements `Model`. A `Client` is one, and so is anything else that can answer a `GenerateRequest`, such as a scripted model in a test. A new agent has no tools, no system instruction and a bound of ten turns.
 
 ```rust
-use freyja::Agent;
+use freyja::{Agent, Client, EndpointPreset};
+
+// Connects to OpenAI with the key in OPENAI_API_KEY.
+let client = Client::from_env(EndpointPreset::OpenAi)?;
 
 let agent = Agent::new(client)
-    .model("gpt-4o")
+    .model("gpt-5-mini")
     .system("You answer in one sentence.")
     .max_turns(5);
 
@@ -20,7 +23,7 @@ let run = agent.ask("What is 20 + 22?").await?;
 println!("{}", run.answer);
 ```
 
-This example calls a real provider, so it needs a key and network access. The `client` is a `Client` built as in [Getting started](../getting-started.md). `ask` answers one message with no history and keeps nothing, so a second call knows nothing of the first. For a chat, start a [conversation](conversations.md).
+This example calls a real provider, so it needs a key and network access. `Client::from_env` picks the provider and reads its API key from the environment, and the examples further down this page reuse the same `client`. [Providers](../providers/README.md) lists the others. `ask` answers one message with no history and keeps nothing, so a second call knows nothing of the first. For a chat, start a [conversation](conversations.md).
 
 ## The builder
 
@@ -60,7 +63,7 @@ fn add(a: i64, b: i64) -> i64 {
 }
 
 let agent = Agent::new(client)
-    .model("gpt-4o")
+    .model("gpt-5-mini")
     .system("Use the add tool for arithmetic.")
     .tool(add)
     .max_tokens(500)
