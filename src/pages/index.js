@@ -147,15 +147,6 @@ let agent = Agent::new(client)
     .memory(Window::last(20));`}</CodeBlock>
           </div>
         </section>
-        <section className="notes-section" aria-labelledby="notes-heading">
-          <div className="site-width">
-            <div className="notes-heading"><h2 id="notes-heading">Notes from the build.</h2><Link className="text-action" to="/blog">Read the blog</Link></div>
-            <div className="notes-list">
-              <Link className="note-row" to="/blog/dialects-and-endpoints"><time dateTime="2026-11-28">November 28, 2026</time><h3>A dialect is not a provider</h3><p>The boundary that keeps one request portable.</p></Link>
-              <Link className="note-row" to="/blog/freyja-0-5"><time dateTime="2026-11-27">November 27, 2026</time><h3>Freyja 0.5: memory belongs to the agent</h3><p>Public extension points for models, memory, storage, and hooks.</p></Link>
-            </div>
-          </div>
-        </section>
       </main>
     </Layout>
   )

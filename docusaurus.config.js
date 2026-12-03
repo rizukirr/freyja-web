@@ -64,16 +64,7 @@ export default {
       editUrl: 'https://github.com/rizukirr/freyja-web/edit/main/',
       beforeDefaultRemarkPlugins: [preserveDiagramUrls]
     },
-    blog: {
-      blogTitle: 'Freyja field notes',
-      blogDescription: 'Release notes and engineering decisions from the Freyja Rust library.',
-      showReadingTime: true,
-      blogSidebarTitle: 'Field notes',
-      blogSidebarCount: 'ALL',
-      onInlineTags: 'throw',
-      onUntruncatedBlogPosts: 'throw',
-      feedOptions: {type: ['rss', 'atom'], title: 'Freyja field notes', language: 'en'}
-    },
+    blog: false,
     theme: {customCss: './src/css/custom.css'}
   }]],
   themeConfig: {
@@ -97,7 +88,6 @@ export default {
         {to: '/docs/introduction', label: 'Guide', position: 'left'},
         {to: '/docs/providers', label: 'Providers', position: 'left'},
         {to: '/docs/reference/client', label: 'Reference', position: 'left'},
-        {to: '/blog', label: 'Blog', position: 'left'},
         {href: 'https://github.com/rizukirr/freyja', label: 'GitHub', position: 'right'}
       ]
     },
@@ -114,8 +104,7 @@ export default {
       links: [
         {title: 'Read', items: [
           {label: 'Getting started', to: '/docs/getting-started'},
-          {label: 'Building an agent', to: '/docs/building-an-agent'},
-          {label: 'Field notes', to: '/blog'}
+          {label: 'Building an agent', to: '/docs/building-an-agent'}
         ]},
         {title: 'Build', items: [
           {label: 'Rust API', href: 'https://docs.rs/freyja'},

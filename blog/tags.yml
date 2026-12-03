@@ -1,9 +1,0 @@
-releases:
-  label: Releases
-  description: Freyja releases and migration notes.
-architecture:
-  label: Architecture
-  description: The boundaries and decisions behind Freyja.
-rust:
-  label: Rust
-  description: Building provider-neutral clients and agents in Rust.
