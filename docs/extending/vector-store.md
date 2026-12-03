@@ -15,6 +15,10 @@ pub trait VectorStore: Send + Sync {
     fn is_empty(&self) -> StorageFuture<'_, bool> {
         Box::pin(async move { Ok(self.len().await? == 0) })
     }
+
+    fn delete<'a>(&'a self, filter: &'a Value) -> StorageFuture<'a, usize> {
+        Box::pin(async { Err("this vector store cannot delete".into()) })
+    }
 }
 ```
 
@@ -39,6 +43,12 @@ A database that filters after an approximate index scan can come back short when
 ## `len`
 
 How many texts the store holds. `Index::len` and `Index::is_empty` call it, and nothing on the search path does, so a slow count costs nothing per query.
+
+## `delete`
+
+Deletes every text whose metadata holds, for each top-level key of `filter`, an equal value, and returns how many it deleted. So `{"source": "a.md"}` deletes every chunk of `a.md`, and a second key narrows it further. A `filter` that is not an object with at least one key is an error and deletes nothing. Delete in one statement when the database allows it, so a delete is whole or not at all. `Index::delete` calls it.
+
+The default refuses with an error, so a store written before `delete` existed keeps compiling, and a store that keeps the default cannot delete. `InMemoryVectors` and `PgVectorStore` implement it. The conformance check below does not test `delete`, so test it yourself if you implement it.
 
 ## Example: a store over a vector database
 
