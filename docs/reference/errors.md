@@ -357,6 +357,28 @@ A stream is retried only until it starts. A failure after events arrived is retu
 
 `Timeout` and `Body` failures are retryable but not idempotent: the endpoint may have accepted and billed a request whose reply never arrived. Bound the attempts. For anything `Retry` does not cover, `backon` and `tower::retry` compose with `is_retryable()` and `retry_after()` directly.
 
+## Falling back to another model
+
+`Fallback` sends a call to a second model when the first is down, such as Anthropic overloaded with OpenAI as the backup, or a large model with a lite one behind it:
+
+```rust
+use freyja::{Agent, Client, EndpointPreset, Fallback, Retry};
+
+let primary = Client::from_env(EndpointPreset::Anthropic.config().default_model("claude-sonnet-5-5"))?;
+let backup = Client::from_env(EndpointPreset::OpenAi.config().default_model("gpt-5-mini"))?;
+let model = Fallback::new(
+    Retry::new(primary, |wait| tokio::time::sleep(wait)),
+    Retry::new(backup, |wait| tokio::time::sleep(wait)),
+);
+let agent = Agent::new(model);
+```
+
+It falls over on what `is_retryable()` names, and on `QuotaExceeded`, which waiting does not cure but another account does. Any other error, such as a `BadRequest`, comes back from the primary without the backup being asked. When the backup fails too, its error is returned.
+
+The same request goes to both models, so each client names its own model with `default_model`, and the agent sets none. A model name set with `Agent::model` would be sent to the backup as well, where it most likely does not exist.
+
+Wrapped in `Retry` as above, the primary gets its three tries before the backup is asked. A `Fallback` inside a `Fallback` makes a chain of three. A stream falls over only until it starts, as with `Retry`. `run.usage` and cost tracking follow the model that answered, since `GenerateResponse::model` names it.
+
 ## What is not an error
 
 A non `Completed` `ResponseStatus` is not an error. A truncated answer, a refusal, or a response waiting on tool results all come back as `Ok`, because the call succeeded and the response is real. Check `response.status` for those. See [Responses](../reference/responses.md).
