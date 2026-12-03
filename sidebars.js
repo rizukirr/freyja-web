@@ -6,7 +6,7 @@ export default {
     ]},
     {type: 'category', label: 'Core concepts', collapsed: false, items: [
       'guides/agents', 'guides/conversations', 'guides/memory', 'guides/hooks', 'guides/human-approval',
-      'guides/multi-agent', 'guides/workflows', 'guides/structured-output', 'guides/media', 'guides/embeddings', 'guides/retrieval', 'guides/mcp', 'guides/batches', 'guides/outages', 'guides/observability', 'guides/testing'
+      'guides/multi-agent', 'guides/workflows', 'guides/structured-output', 'guides/media', 'guides/embeddings', 'guides/retrieval', 'guides/mcp', 'guides/batches', 'guides/outages', 'guides/cost', 'guides/observability', 'guides/testing'
     ]},
     {type: 'category', label: 'Build with Freyja', collapsed: false, items: [
       'building-an-agent', 'calling-the-model-directly',
