@@ -49,7 +49,7 @@ let run = agent.ask("What is 20 + 22?").await?;
 println!("{}", run.answer);
 ```
 
-`ask` keeps no history. Check `run.stop` before trusting `run.answer`, because a run can end `MaxTurns`, `Refused` or `Incomplete` and still be an `Ok`. [Agents](guides/agents.md) lists every builder method, every stop reason and how to share one agent. To write the loop by hand, see [Calling the model directly](calling-the-model-directly.md#your-own-tool-loop).
+`ask` keeps no history. `max_turns` defaults to ten model calls. Check `run.stop` before trusting `run.answer`, because a run can end `MaxTurns`, `Refused` or `Incomplete` and still be an `Ok`. [Agents](guides/agents.md) lists every builder method, every stop reason and how to share one agent. To write the loop by hand, see [Calling the model directly](calling-the-model-directly.md#your-own-tool-loop).
 
 ## Step 3: hold a conversation
 
