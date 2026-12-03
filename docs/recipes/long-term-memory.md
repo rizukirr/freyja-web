@@ -1,10 +1,12 @@
-# Remember users across conversations
+# Long-term memory
 
-An agent forgets a user when the conversation ends. To remember them, keep what they tell you as facts in an index of their own, let the model save new facts with a tool, and let `Recall` put the facts that match each question into the request.
+An agent forgets everything when a conversation ends. To keep facts across conversations, store them in an index, let the model save new ones with a tool, and let `Recall` put the facts that match each question into the request. The facts can be about anything that outlives one conversation: a user's preferences, a customer account, a project's decisions, or what an agent learned on earlier runs.
 
-## One index per user
+This page keeps facts per user. For facts per customer or per project, key the collection by that id instead.
 
-Keep each user's facts in their own collection in Postgres, so one user's facts never reach another user's requests. `PgVectorStore` is in the `freyja-sqlx` crate with its `pgvector` feature, and `Index::with_store` searches whatever the collection already holds, as [Keeping an index across restarts](../guides/retrieval.md#keeping-an-index-across-restarts) shows.
+## One index per owner
+
+Keep each owner's facts in their own collection in Postgres, so one user's facts never reach another user's requests. `PgVectorStore` is in the `freyja-sqlx` crate with its `pgvector` feature, and `Index::with_store` searches whatever the collection already holds, as [Keeping an index across restarts](../guides/retrieval.md#keeping-an-index-across-restarts) shows.
 
 ```rust
 use freyja::{Client, EndpointPreset, Index};
