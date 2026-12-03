@@ -93,7 +93,7 @@ let agent = Agent::new(client)
 
 `after_model` sees the response, so a hook can read `response.usage` there and stop the run once the tokens it has summed pass a limit. The count covers every run, because the hook is shared.
 
-Stopping from `before_model` means the request that would have been the twenty-first is never sent. To bound the tokens a run spends rather than the calls it makes, `Agent::token_budget` does it without a hook. See [Observability](observability.md#tokens-and-cost).
+Stopping from `before_model` means the request that would have been the twenty-first is never sent. To bound the tokens a run spends rather than the calls it makes, `Agent::token_budget` does it without a hook. See [Observability](cost.md).
 
 ## Hooks and the guard
 

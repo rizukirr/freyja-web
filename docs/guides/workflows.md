@@ -49,7 +49,7 @@ The results come back in the order of `questions`. Use `join_all` instead to kee
 
 ## One budget and one stop signal
 
-`ask` runs with an empty `Context`. To give every step the same [`Budget`](observability.md#a-budget-for-a-whole-request) and [`Cancel`](agents.md#stopping-a-request), build one context and pass it to each `ask` with `.context(&cx)`. Every branch borrows the same context, so they all charge one count and all stop together.
+`ask` runs with an empty `Context`. To give every step the same [`Budget`](cost.md#a-budget-for-a-whole-request) and [`Cancel`](agents.md#stopping-a-request), build one context and pass it to each `ask` with `.context(&cx)`. Every branch borrows the same context, so they all charge one count and all stop together.
 
 ```rust
 use freyja::{Budget, Cancel, Context};

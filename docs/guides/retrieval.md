@@ -90,7 +90,7 @@ let run = agent.ask("Do you ship to Canada?").await?;
 
 The model decides when to search and what to search for, so it can rephrase the question or search twice. A system prompt that says to search first makes it more reliable.
 
-The index and the tool share their texts, so texts added after `into_tool` are searched too. The tokens spent embedding each query count in the run's `usage`, and are charged to a [`Budget`](observability.md#a-budget-for-a-whole-request) or a [`Cost`](observability.md#computing-cost) in the context.
+The index and the tool share their texts, so texts added after `into_tool` are searched too. The tokens spent embedding each query count in the run's `usage`, and are charged to a [`Budget`](cost.md#a-budget-for-a-whole-request) or a [`Cost`](cost.md#computing-cost) in the context.
 
 The example chats with Claude and embeds with OpenAI. The two never need to match, but the index must embed every text and every query with the same model, since vectors from different models do not compare.
 
