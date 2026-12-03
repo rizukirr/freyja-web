@@ -94,7 +94,7 @@ struct Waiting {
 }
 
 /// Request one: run the message, report what needs approval.
-async fn send(agent: &Agent, chat_id: &str, text: &str) -> Result<Vec<Waiting>, freyja::Error> {
+async fn send(agent: &Agent, chat_id: &str, text: &str) -> Result<Vec<Waiting>, Box<dyn std::error::Error>> {
     let mut chat = agent.conversation(JsonlStorage::open(format!("chats/{chat_id}.jsonl"))?);
     let run = chat.send(text).await?;
     if run.stop != StopReason::Paused {
@@ -109,7 +109,7 @@ async fn send(agent: &Agent, chat_id: &str, text: &str) -> Result<Vec<Waiting>, 
 }
 
 /// Request two: the person approved some call ids.
-async fn approve(agent: &Agent, chat_id: &str, approved: HashSet<String>) -> Result<String, freyja::Error> {
+async fn approve(agent: &Agent, chat_id: &str, approved: HashSet<String>) -> Result<String, Box<dyn std::error::Error>> {
     let mut chat = agent.conversation(JsonlStorage::open(format!("chats/{chat_id}.jsonl"))?);
     let run = chat
         .resume(|call| {
