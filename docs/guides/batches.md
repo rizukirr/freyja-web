@@ -53,7 +53,7 @@ A request is the same `GenerateRequest` `generate` takes, and each result is wha
 | `Cancelled` | Not run, because the batch was cancelled |
 | `Expired` | Not run before the batch expired |
 
-Cancelled, expired and failed requests are not billed.
+Anthropic does not bill cancelled, expired or failed requests.
 
 ## Providers
 
