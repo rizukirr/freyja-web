@@ -6,6 +6,17 @@ OpenAI and Anthropic run requests offline at half price and answer within 24 hou
 use freyja::{BatchOutcome, BatchRequest, BatchStatus, Client, EndpointPreset, GenerateRequest, Message, Role};
 use std::time::Duration;
 
+/// A support ticket from your own system, such as a database row.
+struct Ticket {
+    id: String,
+    text: String,
+}
+
+let tickets = vec![
+    Ticket { id: "t-1".into(), text: "I was charged twice this month".into() },
+    Ticket { id: "t-2".into(), text: "The export button does nothing".into() },
+];
+
 let client = Client::from_env(EndpointPreset::Anthropic)?;
 let requests: Vec<BatchRequest> = tickets
     .iter()
@@ -34,7 +45,7 @@ for result in client.batch_results(&batch.id).await? {
 }
 ```
 
-Each request carries an id, and its result comes back under it. Ids are 1 to 64 ASCII letters, digits, `-` and `_`, unique within the batch. Providers return results in their own order, so match on the id.
+`tickets` stands for whatever your program has to process, here two support tickets with an id and a text. Each request carries an id, and its result comes back under it. Ids are 1 to 64 ASCII letters, digits, `-` and `_`, unique within the batch. Providers return results in their own order, so match on the id.
 
 A request is the same `GenerateRequest` `generate` takes, and each result is what `generate` would have returned, so code that reads responses does not change. Nothing is sent when the batch is empty, an id is malformed or repeated, or a request is one `Client::check` refuses.
 
