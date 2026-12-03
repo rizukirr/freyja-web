@@ -373,7 +373,7 @@ let model = Fallback::new(
 let agent = Agent::new(model);
 ```
 
-It falls over on what `is_retryable()` names, and on `QuotaExceeded`, which waiting does not cure but another account does. Any other error, such as a `BadRequest`, comes back from the primary without the backup being asked. When the backup fails too, its error is returned.
+It falls over on what `is_retryable()` names, and on two errors that waiting does not cure but another endpoint does: `QuotaExceeded`, and an `Http` error of kind `Connect`, an endpoint that could not be reached. Any other error, such as a `BadRequest`, comes back from the primary without the backup being asked. When the backup fails too, its error is returned.
 
 The same request goes to both models, so each client names its own model with `default_model`, and the agent sets none. A model name set with `Agent::model` would be sent to the backup as well, where it most likely does not exist.
 
