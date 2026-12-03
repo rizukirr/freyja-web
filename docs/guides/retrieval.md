@@ -66,6 +66,19 @@ println!("{} (from {})", hits[0].text, hits[0].metadata["source"]);
 
 Plain strings and `Document`s mix freely, and a plain string gets an empty object. Put whatever your app needs to act on a hit in the metadata: a file name, a URL to link to, a page number, a document id to find its chunks again.
 
+## Deleting
+
+`delete` deletes every text whose metadata matches a filter, and returns how many it deleted. Each top-level key of the filter must hold an equal value, so `{"source": "handbook.md"}` deletes every chunk of that file, and a second key narrows it further.
+
+```rust
+use serde_json::json;
+
+let deleted = index.delete(&json!({"source": "handbook.md"})).await?;
+println!("deleted {deleted} chunks");
+```
+
+A filter that is not an object with at least one key is an error and deletes nothing. `InMemoryVectors` and `PgVectorStore` can delete, and a store of your own returns an error until it implements `delete`. To replace a changed file, see [Update and delete documents](../recipes/update-documents.md).
+
 ## Giving the search to an agent
 
 `into_tool(name, description, k)` turns the index into a tool. The model calls it with a `query` and reads back the `k` closest texts, numbered, each followed by its metadata, so it can cite a source:
