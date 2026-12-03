@@ -1,5 +1,7 @@
 # Streaming
 
+For printing an answer as it is written, showing tool progress, sending text to a web page and stopping partway, start with the [Streaming answers](../guides/streaming.md) guide. This page has the details.
+
 An agent streams by adding `.stream(on_event)` to a `send`, an `ask` or a `resume`. The run takes the whole turn, tool calls included, and hands each event to the closure as it happens.
 
 ```rust
