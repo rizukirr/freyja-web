@@ -81,8 +81,8 @@ Built-in means Freyja ships and tests the URL and default model. It does not mea
 | Connection pooling | One HTTP client per `Client`, reused |
 | Timeouts | 120 seconds of inactivity by default, or supply your own HTTP client |
 | Errors | Classified by cause, each attributed to the endpoint that failed |
-| Retry decisions | `is_retryable()` and the endpoint's own `Retry-After`, clamped to `error::MAX_RETRY_AFTER` |
-| A second model when the first is down | `Fallback::new(primary, backup)` falls over on a rate limit, a server error, a dropped connection, an unreachable endpoint or a spent quota |
+| Retrying a failed call | `Retry` tries it again, deciding with `is_retryable()` and waiting the endpoint's own `Retry-After`, clamped to `error::MAX_RETRY_AFTER`. See [Handling outages](guides/outages.md) |
+| A second model when the first is down | `Fallback::new(primary, backup)` falls over on a rate limit, a server error, a dropped connection, an unreachable endpoint or a spent quota. See [Handling outages](guides/outages.md) |
 | Half price for work that can wait | `Client::submit_batch` sends a batch to OpenAI or Anthropic, `batch` and `batch_results` read it back within 24 hours |
 | Untrusted endpoints | A redirect is followed only within one origin, and body, stream, frame, `Retry-After` and tool fan-out all have ceilings |
 | Credential safety | `Debug` redacts the API key, `secret_header` and `secret_query` extend that to a second credential in `Debug`, error messages and `url()`, and every credential header goes out marked sensitive |
@@ -94,7 +94,6 @@ Be sure none of these is on your critical path before adopting.
 
 | | Status | Workaround |
 |---|---|---|
-| **Retries** | Out of scope, deliberately | A 429 or 5xx surfaces once. `is_retryable()` and `retry_after()` tell you what to do; the loop is yours, and composes with `backon` or `tower::retry`. See [Errors](reference/errors.md#retries). |
 | **Per-tool timeouts** | Out of scope, deliberately | Racing a call against a clock needs a timer, and Freyja depends on no runtime. A wrapper tool that holds the inner one and applies your runtime's timeout gets there in a dozen lines, for a tool you did not write as much as one you did. The [`Tool`](https://docs.rs/freyja/latest/freyja/trait.Tool.html) documentation has the whole implementation. |
 | **Structured-output schema derivation** | Not implemented | `#[tool]` derives argument schemas, but `ResponseFormat::JsonSchema` still takes an explicit schema. Generate one with `schemars` and pass it through `strict_schema()`. |
 | **Capability tables** | Not planned | `Client::check` answers the same question by running the conversion, so there is nothing to keep in sync. It needs a request in hand, which a table would not. |
