@@ -79,6 +79,20 @@ println!("deleted {deleted} chunks");
 
 A filter that is not an object with at least one key is an error and deletes nothing. `InMemoryVectors` and `PgVectorStore` can delete, and a store of your own returns an error until it implements `delete`. To replace a changed file, see [Update and delete documents](../recipes/update-documents.md).
 
+## Searching some of the texts
+
+`search_filtered` searches only the texts whose metadata matches a filter, matched the way `delete` matches. One index can then hold every user's documents, and each search stays inside one user's.
+
+```rust
+use serde_json::json;
+
+let hits = index
+    .search_filtered("how long do refunds take?", 3, &json!({"user": "ana"}))
+    .await?;
+```
+
+`InMemoryVectors` and `PgVectorStore` can filter, and a store of your own returns an error until it implements `search_filtered`. In Postgres the HNSW index keeps scanning until it finds `k` matching texts, up to pgvector's `hnsw.max_scan_tuples` of 20,000 by default, so a filter that matches very few of many texts can come back short.
+
 ## Giving the search to an agent
 
 `into_tool(name, description, k)` turns the index into a tool. The model calls it with a `query` and reads back the `k` closest texts, numbered, each followed by its metadata, so it can cite a source:
@@ -102,6 +116,15 @@ let run = agent.ask("Do you ship to Canada?").await?;
 ```
 
 The model decides when to search and what to search for, so it can rephrase the question or search twice. A system prompt that says to search first makes it more reliable.
+
+`filter` on the tool searches only matching texts. The model never sees the filter and cannot change it, so it keeps an agent inside one user's documents:
+
+```rust
+let tool = index
+    .clone()
+    .into_tool("search_notes", "Searches this user's notes", 3)
+    .filter(json!({"user": user_id}));
+```
 
 The index and the tool share their texts, so texts added after `into_tool` are searched too. The tokens spent embedding each query count in the run's `usage`, and are charged to a [`Budget`](cost.md#a-budget-for-a-whole-request) or a [`Cost`](cost.md#computing-cost) in the context.
 
@@ -150,7 +173,7 @@ let index = Index::new(embedder, "gemini-embedding-001").dimensions(256);
 
 ## Scale
 
-In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A search that needs filters on metadata, or a keyword search mixed in, is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
+In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A keyword search mixed in, or a filter beyond equal values, such as a date range, is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
 
 ## Testing
 
