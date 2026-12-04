@@ -19,6 +19,15 @@ pub trait VectorStore: Send + Sync {
     fn delete<'a>(&'a self, filter: &'a Value) -> StorageFuture<'a, usize> {
         Box::pin(async { Err("this vector store cannot delete".into()) })
     }
+
+    fn search_filtered<'a>(
+        &'a self,
+        vector: &'a [f32],
+        k: usize,
+        filter: &'a Value,
+    ) -> StorageFuture<'a, Vec<Hit>> {
+        Box::pin(async { Err("this vector store cannot filter a search".into()) })
+    }
 }
 ```
 
@@ -49,6 +58,12 @@ How many texts the store holds. `Index::len` and `Index::is_empty` call it, and 
 Deletes every text whose metadata holds, for each top-level key of `filter`, an equal value, and returns how many it deleted. So `{"source": "a.md"}` deletes every chunk of `a.md`, and a second key narrows it further. A `filter` that is not an object with at least one key is an error and deletes nothing. Delete in one statement when the database allows it, so a delete is whole or not at all. `Index::delete` calls it.
 
 The default refuses with an error, so a store written before `delete` existed keeps compiling, and a store that keeps the default cannot delete. `InMemoryVectors` and `PgVectorStore` implement it. The conformance check below does not test `delete`, so test it yourself if you implement it.
+
+## `search_filtered`
+
+Like `search`, over only the texts whose metadata matches `filter` the same way `delete` matches it. So `{"user": "ana"}` returns the `k` nearest of Ana's texts, and fewer only when she has fewer. A `filter` that is not an object with at least one key is an error. Filter inside the database query rather than after it, since filtering the `k` nearest afterwards can leave none. `Index::search_filtered` and a tool made with `into_tool(...).filter(...)` call it.
+
+The default refuses with an error, like `delete`, so a store without it keeps compiling. `InMemoryVectors` and `PgVectorStore` implement it, and the conformance check does not test it.
 
 ## Example: a store over a vector database
 
