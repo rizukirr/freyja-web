@@ -1,7 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" role="img" aria-label="Freyja mark">
-  <path d="M240 24L289 160L240 456L191 160Z" fill="#f2aa40"/>
-  <path d="M32 108L174 209L187 262L88 187L124 266L165 292Q208 374 238 454Q164 364 84 268Z" fill="#f2aa40"/>
-  <path d="M448 108L306 209L293 262L392 187L356 266L315 292Q272 374 242 454Q316 364 396 268Z" fill="#f2aa40"/>
-  <path d="M133 231L171 257L143 257Z" fill="#f2aa40"/>
-  <path d="M347 231L309 257L337 257Z" fill="#f2aa40"/>
-</svg>
+<svg role="img" aria-label="Freyja mark" width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><g><g><path transform="matrix(1 0 0 1 25.467 3.2)" d="M6.533 0L13.067 18.133L6.533 57.6L0 18.133L6.533 0Z" fill="#F2AA40"/></g><g><path transform="matrix(1 0 0 1 4.267 14.4)" d="M0 0L18.933 13.467L20.667 20.533L7.467 10.533L12.267 21.067L17.733 24.533C21.556 31.822 24.8 39.022 27.467 46.133C20.889 38.133 14.044 29.867 6.933 21.333L0 0Z" fill="#F2AA40"/></g><g><path transform="matrix(1 0 0 1 32.267 14.4)" d="M27.467 0L8.533 13.467L6.8 20.533L20 10.533L15.2 21.067L9.733 24.533C5.911 31.822 2.667 39.022 0 46.133C6.578 38.133 13.422 29.867 20.533 21.333L27.467 0Z" fill="#F2AA40"/></g><g><path transform="matrix(1 0 0 1 17.733 30.8)" d="M0 0L5.067 3.467L1.333 3.467L0 0Z" fill="#F2AA40"/></g><g><path transform="matrix(1 0 0 1 41.2 30.8)" d="M5.067 0L0 3.467L3.733 3.467L5.067 0Z" fill="#F2AA40"/></g></g></svg>
