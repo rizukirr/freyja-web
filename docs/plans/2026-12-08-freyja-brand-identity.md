@@ -149,7 +149,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 **Files:**
 - Modify: `brand/freyja.figcraft`
 
-- [ ] Step 1: Ensure the `freyja` document is active in FigCraft (and fonts are loaded if needed via `file.fontReport`). Build Board `01 / Logo and construction` at `x: 0, y: 284, width: 1440, height: 1040`, fill `#1b2026`, stroke `#3c4654` 1px, clip `true`:
+- [x] Step 1: Ensure the `freyja` document is active in FigCraft (and fonts are loaded if needed via `file.fontReport`). Build Board `01 / Logo and construction` at `x: 0, y: 284, width: 1440, height: 1040`, fill `#1b2026`, stroke `#3c4654` 1px, clip `true`:
   - Header Bar (`01 | Logo and construction`, right meta `Freyja brand identity | Nordic slate and burnished amber`).
   - Top row (two side-by-side panels at `y: 84`, height `380`, fill `#22272e`, stroke `#3c4654` 1px, `cornerRadius: 8`):
     - Hero Lockup Panel (`x: 64, width: 780`): eyebrow `PRIMARY HORIZONTAL LOCKUP` (left) and `5-path emblem + IBM Plex Sans SemiBold` (right), centered hero lockup (96x96 bare `#f2aa40` emblem + `freyja` at 72px SemiBold `#eef1f5`), tagline `One agent, Any Model` (20px `#c6ced8`), and bottom spec strip (`480u viewBox`, `5 geometric vector paths`, `Slate #1b2026 / Amber #f2aa40`).
@@ -163,8 +163,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     - Favicon & Icon Scaling (`x: 64, width: 640`): Freyja rounded-badge marks at `64px`, `48px`, `32px`, `24px`, and `16px` aligned on a shared baseline with mono size captions underneath.
     - Stacked Lockup (`x: 728, width: 312`): centered `Logo/Lockup/Stacked` instance (or vertical badge + `freyja`).
     - Navbar Lockup (`x: 1064, width: 312`): centered navbar lockup (`28px` mark + `freyja` 28px SemiBold `-1.4px` tracking, matching `.navbar__logo` and `.navbar__title` in `src/css/custom.css`).
-- [ ] Step 2: Take a `screenshot` of Board `01 / Logo and construction` via FigCraft MCP and verify alignment, zero clipping, and legibility.
-- [ ] Step 3: Save `freyja` to `<worktree>/brand/freyja.figcraft` via FigCraft MCP `file.save`, run `test -s brand/freyja.figcraft`, and commit `brand/freyja.figcraft`.
+- [x] Step 2: Take a `screenshot` of Board `01 / Logo and construction` via FigCraft MCP and verify alignment, zero clipping, and legibility.
+- [x] Step 3: Save `freyja` to `<worktree>/brand/freyja.figcraft` via FigCraft MCP `file.save`, run `test -s brand/freyja.figcraft`, and commit `brand/freyja.figcraft`.
 
 ### Task 3: Board 02 Color system → verify: `test -s brand/freyja.figcraft` exits 0
 
