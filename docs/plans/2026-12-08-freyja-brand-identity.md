@@ -216,7 +216,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 **Files:**
 - Modify: `brand/freyja.figcraft`
 
-- [ ] Step 1: Build Board `03 / Typography and applications` at `x: 0, y: 2492, width: 1440, height: 980`, fill `#1b2026`, stroke `#3c4654` 1px, clip `true`:
+- [x] Step 1: Build Board `03 / Typography and applications` at `x: 0, y: 2492, width: 1440, height: 980`, fill `#1b2026`, stroke `#3c4654` 1px, clip `true`:
   - Header Bar (`03 | Typography and applications`, right meta `IBM Plex Sans + IBM Plex Mono | 4px and 8px radii | 1px hairline grammar`).
   - Left column (`x: 64, width: 620`):
     - Type Scale Card (`y: 84, height: 540`, fill `#22272e`, stroke `#3c4654` 1px, `cornerRadius: 8`): header `TYPE SCALE` + `IBM Plex Sans 400, 500, 600 | IBM Plex Mono 400, 500` and 6 stacked specimen rows:
@@ -235,7 +235,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     - Bottom right split (`y: 504, height: 420`):
       - Avatars & App Tiles Card (`x: 708, width: 322`, fill `#22272e`, stroke `#3c4654` 1px, `cornerRadius: 8`): `AVATARS & APP TILES` showing `apple-touch-icon` (90x90 square `#22272e` tile with amber emblem), `freyja-favicon` (90x90 `cornerRadius: 20` `#22272e` tile), `Amber tile` (72x72 `#f2aa40` tile with `#1b2026` emblem), and `Light tile` (72x72 `#f6f7f9` tile with `#9a5804` emblem).
       - Badges & Metadata Card (`x: 1054, width: 322`, fill `#22272e`, stroke `#3c4654` 1px, `cornerRadius: 8`): `BADGES & COLOPHON` showing key-value badge chips (`crate | freyja`, `rust | 1.88+`, `license | MIT`, `providers | OpenAI / Anthropic / Gemini`) and mini footer colophon (`20px` emblem + `Freyja is open source, under the MIT license.`).
-- [ ] Step 2: Build Board `04 / Social Card 1200x630` at `x: 0, y: 3536, width: 1200, height: 630`, fill `#1b2026`, clip `true`, matching `static/img/social-card.svg` 1:1 with native FigCraft layers:
+- [x] Step 2: Build Board `04 / Social Card 1200x630` at `x: 0, y: 3536, width: 1200, height: 630`, fill `#1b2026`, clip `true`, matching `static/img/social-card.svg` 1:1 with native FigCraft layers:
   - Right panel rect (`x: 756, y: 0, width: 444, height: 630`, fill `#22272e`).
   - Divider rules (`#3c4654` 1px): vertical at `x: 756, y: 0, height: 630`, top horizontal `x: 72, y: 56, width: 1056`, bottom horizontal `x: 72, y: 574, width: 1056`.
   - Top-left lockup (`x: 72, y: 96`): 46x46 bare `#f2aa40` emblem + `freyja` (IBM Plex Sans SemiBold 38px `-1.8px` tracking `#eef1f5`).
@@ -244,8 +244,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   - Right emblem (`x: 838, y: 118`, 280x280 bare `#f2aa40` 5-path vector) plus centered captions `OpenAI / Anthropic / Gemini` (`y: 432`, IBM Plex Mono 14px `1.4px` tracking `#9aa5b3`) and `Typed tools, streaming, and memory` (`y: 464`, IBM Plex Sans 16px `#c6ced8`).
   - Footer strip (`y: 590`): `Provider-neutral Rust AI agents` (`x: 72`, IBM Plex Sans 14px `#9aa5b3`) and `MIT license` (`x: 1128` right-aligned, IBM Plex Sans Medium 14px `#f2aa40`).
   - Attach PNG (`1x`) and SVG export settings via `export.add` to Board `04 / Social Card 1200x630`.
-- [ ] Step 3: Take `screenshot`s of Board `03 / Typography and applications` and Board `04 / Social Card 1200x630`, verify zero text overlaps and zero missing fonts (`file.fontReport`).
-- [ ] Step 4: Save `freyja` to `<worktree>/brand/freyja.figcraft` via FigCraft MCP `file.save`, run `test -s brand/freyja.figcraft`, and commit `brand/freyja.figcraft`.
+- [x] Step 3: Take `screenshot`s of Board `03 / Typography and applications` and Board `04 / Social Card 1200x630`, verify zero text overlaps and zero missing fonts (`file.fontReport`).
+- [x] Step 4: Save `freyja` to `<worktree>/brand/freyja.figcraft` via FigCraft MCP `file.save`, run `test -s brand/freyja.figcraft`, and commit `brand/freyja.figcraft`.
 
 ### Task 5: Export standalone SVG logo kit and add brand-kit test → verify: `npm test` exits 0
 
