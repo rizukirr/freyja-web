@@ -39,11 +39,11 @@ const codeTheme = {
 export default {
   title: 'Freyja',
   tagline: 'One agent, Any Model',
-  favicon: 'img/freyja-favicon.svg',
+  favicon: 'img/freyja-icon.svg',
   url: process.env.SITE_URL || `https://${owner}.github.io`,
   baseUrl,
   headTags: [
-    {tagName: 'link', attributes: {rel: 'apple-touch-icon', sizes: '180x180', href: `${baseUrl}img/apple-touch-icon.png`}},
+    {tagName: 'link', attributes: {rel: 'apple-touch-icon', sizes: '180x180', href: `${baseUrl}img/freyja-touch-icon.png`}},
     {tagName: 'meta', attributes: {name: 'theme-color', media: '(prefers-color-scheme: light)', content: '#f6f7f9'}},
     {tagName: 'meta', attributes: {name: 'theme-color', media: '(prefers-color-scheme: dark)', content: '#1b2026'}}
   ],
