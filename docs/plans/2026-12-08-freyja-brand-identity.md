@@ -262,8 +262,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 - Create: `brand/svg/logo-lockup-stacked.svg`
 - Create: `test/figcraft-brand-kit.test.mjs`
 
-- [ ] Step 1: Ensure `<worktree>/brand/svg` exists. Using FigCraft MCP `inspect_document` (outline) on `freyja`, look up the node ids of the 8 `COMPONENT` layers inside Board `00 / Logo components`.
-- [ ] Step 2: Export each of the 8 components via FigCraft MCP `file.exportSvg` with `svgOutlineText: true` (so wordmark lockups render as pure vector `<path>` geometry with no font dependency) to the corresponding file under `<worktree>/brand/svg/`:
+- [x] Step 1: Ensure `<worktree>/brand/svg` exists. Using FigCraft MCP `inspect_document` (outline) on `freyja`, look up the node ids of the 8 `COMPONENT` layers inside Board `00 / Logo components`.
+- [x] Step 2: Export each of the 8 components via FigCraft MCP `file.exportSvg` with `svgOutlineText: true` (so wordmark lockups render as pure vector `<path>` geometry with no font dependency) to the corresponding file under `<worktree>/brand/svg/`:
   - `Logo/Mark/Primary` to `brand/svg/logo-mark-primary.svg`
   - `Logo/Mark/Dark` to `brand/svg/logo-mark-dark.svg`
   - `Logo/Mark/Inverse` to `brand/svg/logo-mark-inverse.svg`
@@ -272,7 +272,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   - `Logo/Lockup/Primary` to `brand/svg/logo-lockup-primary.svg`
   - `Logo/Lockup/Light` to `brand/svg/logo-lockup-light.svg`
   - `Logo/Lockup/Stacked` to `brand/svg/logo-lockup-stacked.svg`
-- [ ] Step 3: Create `test/figcraft-brand-kit.test.mjs`:
+- [x] Step 3: Create `test/figcraft-brand-kit.test.mjs`:
 
 ```js
 import assert from 'node:assert/strict'
@@ -319,5 +319,5 @@ test('all FigCraft-exported brand SVGs are valid pure-vector assets using Freyja
 })
 ```
 
-- [ ] Step 4: Run `npm test` and verify every test passes.
-- [ ] Step 5: Commit `brand/svg/` and `test/figcraft-brand-kit.test.mjs`.
+- [x] Step 4: Run `npm test` and verify every test passes.
+- [x] Step 5: Commit `brand/svg/` and `test/figcraft-brand-kit.test.mjs`.
