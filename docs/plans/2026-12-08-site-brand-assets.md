@@ -69,7 +69,7 @@
 - Create: `static/img/freyja-touch-icon.png`
 - Delete: `static/img/apple-touch-icon.png`
 
-- [ ] Step 1: Replace `scripts/build-brand-assets.mjs` so it builds `static/img/social-card.png` (1200x630) and `static/img/freyja-touch-icon.png` (180x180) deterministically from the FigCraft-exported `static/img/social-card.svg` and `static/img/logo-mark-dark.svg` without duplicated hardcoded paths:
+- [x] Step 1: Replace `scripts/build-brand-assets.mjs` so it builds `static/img/social-card.png` (1200x630) and `static/img/freyja-touch-icon.png` (180x180) deterministically from the FigCraft-exported `static/img/social-card.svg` and `static/img/logo-mark-dark.svg` without duplicated hardcoded paths:
 
 ```js
 import assert from 'node:assert/strict'
@@ -130,12 +130,12 @@ try {
 }
 ```
 
-- [ ] Step 2: Update `docusaurus.config.js`:
+- [x] Step 2: Update `docusaurus.config.js`:
   - Change line 42 from `favicon: 'img/freyja-favicon.svg',` to `favicon: 'img/freyja-icon.svg',`.
   - Change line 46 from `href: \`\${baseUrl}img/apple-touch-icon.png\`` to `href: \`\${baseUrl}img/freyja-touch-icon.png\``.
-- [ ] Step 3: Delete superseded `static/img/apple-touch-icon.png`.
-- [ ] Step 4: Update `README.md` line 75 under `## Design files` to name `brand/freyja.figcraft`, `brand/svg/`, and the updated `static/img/` assets (`logo-mark.svg`, `logo-mark-dark.svg`, `logo-wordmark.svg`, `logo-wordmark-dark.svg`, `freyja-icon.svg`, `freyja-touch-icon.png`, `social-card.svg`, and `social-card.png`).
-- [ ] Step 5: Run `npm run build:brand && test -s static/img/freyja-touch-icon.png && test -s static/img/social-card.png`.
+- [x] Step 3: Delete superseded `static/img/apple-touch-icon.png`.
+- [x] Step 4: Update `README.md` line 75 under `## Design files` to name `brand/freyja.figcraft`, `brand/svg/`, and the updated `static/img/` assets (`logo-mark.svg`, `logo-mark-dark.svg`, `logo-wordmark.svg`, `logo-wordmark-dark.svg`, `freyja-icon.svg`, `freyja-touch-icon.png`, `social-card.svg`, and `social-card.png`).
+- [x] Step 5: Run `npm run build:brand && test -s static/img/freyja-touch-icon.png && test -s static/img/social-card.png`.
 
 ### Task 3: Update brand-identity tests and headless browser checks → verify: `npm test && npm run build` exits 0
 
