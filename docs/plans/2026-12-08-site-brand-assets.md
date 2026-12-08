@@ -146,7 +146,7 @@ try {
 - Modify: `test/figcraft-brand-kit.test.mjs:1-42`
 - Modify: `scripts/check-browser.mjs:135-149`
 
-- [ ] Step 1: Update `test/brand-identity.test.mjs` to validate all 6 new FigCraft-exported `static/img/` SVGs (pure vector `<path>` geometry, zero `<defs>`, zero `id=`, zero `<text>`, zero `<image>`, zero `<script>`, SVGO valid, expected brand hex colors), the 2 PNGs (`freyja-touch-icon.png`, `social-card.png`), and the new `docusaurus.config.js` icon wiring (`freyja-icon.svg`, `freyja-touch-icon.png`):
+- [x] Step 1: Update `test/brand-identity.test.mjs` to validate all 6 new FigCraft-exported `static/img/` SVGs (pure vector `<path>` geometry, zero `<defs>`, zero `id=`, zero `<text>`, zero `<image>`, zero `<script>`, SVGO valid, expected brand hex colors), the 2 PNGs (`freyja-touch-icon.png`, `social-card.png`), and the new `docusaurus.config.js` icon wiring (`freyja-icon.svg`, `freyja-touch-icon.png`):
 
 ```js
 import assert from 'node:assert/strict'
@@ -222,6 +222,6 @@ test('docusaurus.config.js wires every visual identity asset', () => {
 })
 ```
 
-- [ ] Step 2: Tighten `test/figcraft-brand-kit.test.mjs` to also assert zero `<defs>`, zero `id="`, and zero `<text>` on all 8 `brand/svg/*.svg` files.
-- [ ] Step 3: Update `scripts/check-browser.mjs` lines 139 through 146 to assert `img/freyja-icon.svg` (HTTP 200, `image/svg+xml`, contains `<path`, `#f2aa40`, and `#22272e` case-insensitively) and `img/freyja-touch-icon.png`.
-- [ ] Step 4: Run `npm test && npm run build`.
+- [x] Step 2: Tighten `test/figcraft-brand-kit.test.mjs` to also assert zero `<defs>`, zero `id="`, and zero `<text>` on all 8 `brand/svg/*.svg` files.
+- [x] Step 3: Update `scripts/check-browser.mjs` lines 139 through 146 to assert `img/freyja-icon.svg` (HTTP 200, `image/svg+xml`, contains `<path`, `#f2aa40`, and `#22272e` case-insensitively) and `img/freyja-touch-icon.png`.
+- [x] Step 4: Run `npm test && npm run build`.
