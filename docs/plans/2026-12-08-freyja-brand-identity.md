@@ -173,7 +173,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 **Files:**
 - Modify: `brand/freyja.figcraft`
 
-- [ ] Step 1: Build Board `02 / Color system` at `x: 0, y: 1388, width: 1440, height: 1040`, fill `#1b2026`, stroke `#3c4654` 1px, clip `true`:
+- [x] Step 1: Build Board `02 / Color system` at `x: 0, y: 1388, width: 1440, height: 1040`, fill `#1b2026`, stroke `#3c4654` 1px, clip `true`:
   - Header Bar (`02 | Color system`, right meta `Nordic slate charcoal and burnished amber | src/css/tokens.css`).
   - Row 1 (`DARK GROUND & RULES`, 4 swatch cards at `y: 112`, height `164`, width `312`, gap `24`, `#22272e` card with `#3c4654` 1px border and `cornerRadius: 8`):
     - `#1B2026` / `--color-paper` / `Primary dark ground`
@@ -206,8 +206,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     - `Aa  muted / paper` (`#9aa5b3` on `#1b2026`, `6.6:1 AA`)
     - `Aa  light ink` (`#1e242b` on `#f6f7f9`, `14.6:1 AAA`)
     - `Aa  light accent` (`#9a5804` on `#f6f7f9`, `5.2:1 AA`)
-- [ ] Step 2: Take a `screenshot` of Board `02 / Color system` via FigCraft MCP and check swatch readability (dark text on bright swatches, light text on dark swatches) and alignment.
-- [ ] Step 3: Save `freyja` to `<worktree>/brand/freyja.figcraft` via FigCraft MCP `file.save`, run `test -s brand/freyja.figcraft`, and commit `brand/freyja.figcraft`.
+- [x] Step 2: Take a `screenshot` of Board `02 / Color system` via FigCraft MCP and check swatch readability (dark text on bright swatches, light text on dark swatches) and alignment.
+- [x] Step 3: Save `freyja` to `<worktree>/brand/freyja.figcraft` via FigCraft MCP `file.save`, run `test -s brand/freyja.figcraft`, and commit `brand/freyja.figcraft`.
 
 ### Task 4: Board 03 Typography and applications and Board 04 Social Card 1200x630 → verify: `test -s brand/freyja.figcraft` exits 0
 
