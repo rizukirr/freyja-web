@@ -22,7 +22,7 @@
 - Create: `scripts/extract-plex-ttf.mjs`
 - Create: `brand/freyja.figcraft`
 
-- [ ] Step 1: Create `scripts/extract-plex-ttf.mjs` to decompress the 5 bundled `@fontsource` IBM Plex WOFF 1.0 files into temporary `.ttf` files using Node stdlib `node:zlib`:
+- [x] Step 1: Create `scripts/extract-plex-ttf.mjs` to decompress the 5 bundled `@fontsource` IBM Plex WOFF 1.0 files into temporary `.ttf` files using Node stdlib `node:zlib`:
 
 ```js
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs'
@@ -120,15 +120,15 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
 }
 ```
 
-- [ ] Step 2: Run `node scripts/extract-plex-ttf.mjs` and note the 5 generated `.ttf` file paths under `/tmp/freyja-plex-ttf/`.
-- [ ] Step 3: Using FigCraft MCP `run_command`, check `doc.list` to verify `freyja` is not already open. Create a new design document with `file.new` (`params: {name: "freyja"}`), rename its page to `Brand Identity` (`page.rename`), and set page background to `#12161b` (`page.setBackground`).
-- [ ] Step 4: Load all 5 TTF files from Step 2 into FigCraft via `text.loadFont` (`params: {path: "/tmp/freyja-plex-ttf/..."}`) and observe the exact `families` strings returned by FigCraft so every subsequent text node uses exact registered family names (for example `IBM Plex Sans`, `IBM Plex Sans Medium`, `IBM Plex Sans SemiBold`, `IBM Plex Mono`, `IBM Plex Mono Medium` or `IBM Plex Sans` + `fontWeight`).
-- [ ] Step 5: Create 20 named paint styles on `freyja` via `style.create` (`type: "paint"`) from `src/css/tokens.css`:
+- [x] Step 2: Run `node scripts/extract-plex-ttf.mjs` and note the 5 generated `.ttf` file paths under `/tmp/freyja-plex-ttf/`.
+- [x] Step 3: Using FigCraft MCP `run_command`, check `doc.list` to verify `freyja` is not already open. Create a new design document with `file.new` (`params: {name: "freyja"}`), rename its page to `Brand Identity` (`page.rename`), and set page background to `#12161b` (`page.setBackground`).
+- [x] Step 4: Load all 5 TTF files from Step 2 into FigCraft via `text.loadFont` (`params: {path: "/tmp/freyja-plex-ttf/..."}`) and observe the exact `families` strings returned by FigCraft so every subsequent text node uses exact registered family names (for example `IBM Plex Sans`, `IBM Plex Sans Medium`, `IBM Plex Sans SemiBold`, `IBM Plex Mono`, `IBM Plex Mono Medium` or `IBM Plex Sans` + `fontWeight`).
+- [x] Step 5: Create 20 named paint styles on `freyja` via `style.create` (`type: "paint"`) from `src/css/tokens.css`:
   - `Dark/Paper` (`#1b2026`), `Dark/Paper 2` (`#22272e`), `Dark/Paper 3` (`#2c333d`), `Dark/Rule` (`#3c4654`)
   - `Light/Paper` (`#f6f7f9`), `Light/Paper 2` (`#eceff3`), `Light/Paper 3` (`#e1e6ec`), `Light/Rule` (`#cfd6df`)
   - `Accent/Gold` (`#f2aa40`), `Accent/Gold Hover` (`#f7be66`), `Accent/Gold Light` (`#9a5804`), `Accent/Gold Light Hover` (`#7c4602`), `Semantic/Amber Dark` (`#f0946d`), `Semantic/Amber Light` (`#9c3f1c`)
   - `Ink/Dark Primary` (`#eef1f5`), `Ink/Dark Secondary` (`#c6ced8`), `Ink/Dark Muted` (`#9aa5b3`), `Ink/Light Primary` (`#1e242b`), `Syntax/String` (`#8fd4a4`), `Syntax/Function` (`#8ec2f0`)
-- [ ] Step 6: Build Board `00 / Logo components` as a top-level frame (`x: 0, y: 0, width: 1440, height: 220`, fill `#1b2026`, stroke `#3c4654` 1px, vertical layout, padding `[24, 64, 32, 64]`, gap `20`):
+- [x] Step 6: Build Board `00 / Logo components` as a top-level frame (`x: 0, y: 0, width: 1440, height: 220`, fill `#1b2026`, stroke `#3c4654` 1px, vertical layout, padding `[24, 64, 32, 64]`, gap `20`):
   - Header Bar (`00 | Logo components` on left, `Reusable master symbols in the Assets panel` on right in `#9aa5b3` mono 12px).
   - Components Row (horizontal auto-layout, gap `28`, crossAlign `center`) holding 8 `COMPONENT` masters built from the exact 5 native `VECTOR` paths (`Center Crest`, `Left Wing`, `Right Wing`, `Left Feather`, `Right Feather`) using the cubic-converted coordinate scaling rule in Global constraints:
     1. `Logo/Mark/Primary` (64x64, fill `#22272e`, `cornerRadius: 13`, stroke `#3c4654` 1px inside, 5 `#f2aa40` paths with `m = 0.1`)
@@ -139,8 +139,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     6. `Logo/Lockup/Primary` (horizontal 204x48, transparent fill: 44x44 bare `#f2aa40` mark + `freyja` text 36px SemiBold `-1.8px` tracking in `#eef1f5`)
     7. `Logo/Lockup/Light` (horizontal 204x48, transparent fill: 44x44 `#22272e` rounded-9px badge with `m = 0.1` `#f2aa40` mark + `freyja` text 36px SemiBold `-1.8px` tracking in `#1e242b`)
     8. `Logo/Lockup/Stacked` (vertical 108x108, transparent fill, center-aligned: 56x56 `#22272e` rounded-11px badge with `m = 0.1` `#f2aa40` mark + `freyja` text 24px SemiBold `-1.0px` tracking in `#eef1f5`)
-- [ ] Step 7: Attach an SVG export setting (`export.add` with `{format: "svg"}`) to every one of the 8 `COMPONENT` nodes. Take a `screenshot` of Board `00 / Logo components` and check `file.fontReport` to confirm crisp emblem curves and zero missing fonts.
-- [ ] Step 8: Save the `freyja` document to `<worktree>/brand/freyja.figcraft` via FigCraft MCP `file.saveAs`, run `node scripts/extract-plex-ttf.mjs --check && test -s brand/freyja.figcraft`, and commit `scripts/extract-plex-ttf.mjs` and `brand/freyja.figcraft`.
+- [x] Step 7: Attach an SVG export setting (`export.add` with `{format: "svg"}`) to every one of the 8 `COMPONENT` nodes. Take a `screenshot` of Board `00 / Logo components` and check `file.fontReport` to confirm crisp emblem curves and zero missing fonts.
+- [x] Step 8: Save the `freyja` document to `<worktree>/brand/freyja.figcraft` via FigCraft MCP `file.saveAs`, run `node scripts/extract-plex-ttf.mjs --check && test -s brand/freyja.figcraft`, and commit `scripts/extract-plex-ttf.mjs` and `brand/freyja.figcraft`.
 
 ### Task 2: Board 01 Logo and construction → verify: `test -s brand/freyja.figcraft` exits 0
 
