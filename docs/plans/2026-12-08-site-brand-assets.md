@@ -36,9 +36,9 @@
 - Delete: `static/img/freyja-favicon.svg`
 - Delete: `static/img/favicon.svg`
 
-- [ ] Step 1: On FigCraft document `3` (`freyja`), inspect Board `00 / Logo components` (`id: 2`) and Board `04 / Social Card 1200x630` (`id: 590`) to confirm the node ids of every rounded badge frame (`Logo/Mark/Primary` `7`, `Logo/Mark/Inverse` `19`, `Logo/Mark/Light` `25`, `Logo/Mark/Mono` `31`, the `Badge` child inside `Logo/Lockup/Light` `45`, the `Badge` child inside `Logo/Lockup/Stacked` `53`, and Board 04 `590`).
-- [ ] Step 2: Set `clip: false` via `set_properties` on document `3` for those rounded badge frames and Board `04 / Social Card 1200x630` (none of their children overflow their bounds, so `clip: false` preserves identical pixels while removing `<defs><clipPath id="clip1">` from SVG exports). Confirm visually with a `screenshot` of Board 00 and Board 04, then save document `3` via `file.saveAs` to `/home/rizukirr/Projects/freyja-web/.vibe-worktrees/site-brand-assets/brand/freyja.figcraft`.
-- [ ] Step 3: Re-export all 8 logo components from document `3` via FigCraft MCP `run_command` (`file.exportSvg`, `svgOutlineText: true`) into `/home/rizukirr/Projects/freyja-web/.vibe-worktrees/site-brand-assets/brand/svg/`:
+- [x] Step 1: On FigCraft document `3` (`freyja`), inspect Board `00 / Logo components` (`id: 2`) and Board `04 / Social Card 1200x630` (`id: 590`) to confirm the node ids of every rounded badge frame (`Logo/Mark/Primary` `7`, `Logo/Mark/Inverse` `19`, `Logo/Mark/Light` `25`, `Logo/Mark/Mono` `31`, the `Badge` child inside `Logo/Lockup/Light` `45`, the `Badge` child inside `Logo/Lockup/Stacked` `53`, and Board 04 `590`).
+- [x] Step 2: Set `clip: false` via `set_properties` on document `3` for those rounded badge frames and Board `04 / Social Card 1200x630` (none of their children overflow their bounds, so `clip: false` preserves identical pixels while removing `<defs><clipPath id="clip1">` from SVG exports). Confirm visually with a `screenshot` of Board 00 and Board 04, then save document `3` via `file.saveAs` to `/home/rizukirr/Projects/freyja-web/.vibe-worktrees/site-brand-assets/brand/freyja.figcraft`.
+- [x] Step 3: Re-export all 8 logo components from document `3` via FigCraft MCP `run_command` (`file.exportSvg`, `svgOutlineText: true`) into `/home/rizukirr/Projects/freyja-web/.vibe-worktrees/site-brand-assets/brand/svg/`:
   - `7` (`Logo/Mark/Primary`) to `brand/svg/logo-mark-primary.svg`
   - `13` (`Logo/Mark/Dark`) to `brand/svg/logo-mark-dark.svg`
   - `19` (`Logo/Mark/Inverse`) to `brand/svg/logo-mark-inverse.svg`
@@ -47,15 +47,15 @@
   - `37` (`Logo/Lockup/Primary`) to `brand/svg/logo-lockup-primary.svg`
   - `45` (`Logo/Lockup/Light`) to `brand/svg/logo-lockup-light.svg`
   - `53` (`Logo/Lockup/Stacked`) to `brand/svg/logo-lockup-stacked.svg`
-- [ ] Step 4: Export Board `04 / Social Card 1200x630` (`id: 590`) from document `3` via `file.exportSvg` (`svgOutlineText: true`) to `/home/rizukirr/Projects/freyja-web/.vibe-worktrees/site-brand-assets/static/img/social-card.svg`.
-- [ ] Step 5: Copy the clean exports into `static/img/` and add `role="img"` and `aria-label` on each `<svg>` root (keeping `brand/svg/*.svg` and `static/img/*.svg` free of `<defs>`, `id="..."`, `<text>`, `<image>`, and `<script>`):
+- [x] Step 4: Export Board `04 / Social Card 1200x630` (`id: 590`) from document `3` via `file.exportSvg` (`svgOutlineText: true`) to `/home/rizukirr/Projects/freyja-web/.vibe-worktrees/site-brand-assets/static/img/social-card.svg`.
+- [x] Step 5: Copy the clean exports into `static/img/` and add `role="img"` and `aria-label` on each `<svg>` root (keeping `brand/svg/*.svg` and `static/img/*.svg` free of `<defs>`, `id="..."`, `<text>`, `<image>`, and `<script>`):
   - `brand/svg/logo-mark-primary.svg` to `static/img/logo-mark.svg` (`aria-label="Freyja mark"`) and `static/img/freyja-icon.svg` (`aria-label="Freyja"`)
   - `brand/svg/logo-mark-dark.svg` to `static/img/logo-mark-dark.svg` (`aria-label="Freyja mark"`)
   - `brand/svg/logo-lockup-light.svg` to `static/img/logo-wordmark.svg` (`aria-label="Freyja"`)
   - `brand/svg/logo-lockup-primary.svg` to `static/img/logo-wordmark-dark.svg` (`aria-label="Freyja"`)
   - Add `role="img" aria-label="Freyja: One agent, Any Model"` on `static/img/social-card.svg`
   - Delete superseded `static/img/freyja-favicon.svg` and `static/img/favicon.svg`.
-- [ ] Step 6: Verify zero `<defs>`, zero `id="`, and zero `<text>` across all 8 `brand/svg/*.svg` and all 6 `static/img/*.svg` brand files, and run `node --test test/figcraft-brand-kit.test.mjs`.
+- [x] Step 6: Verify zero `<defs>`, zero `id="`, and zero `<text>` across all 8 `brand/svg/*.svg` and all 6 `static/img/*.svg` brand files, and run `node --test test/figcraft-brand-kit.test.mjs`.
 
 ### Task 2: Wire new icons and assets into build script, docusaurus.config.js, and README → verify: `npm run build:brand && test -s static/img/freyja-touch-icon.png && test -s static/img/social-card.png` exits 0
 
