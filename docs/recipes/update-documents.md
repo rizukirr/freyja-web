@@ -1,6 +1,6 @@
 # Update and delete documents
 
-`Index::delete` deletes every chunk whose metadata matches a filter, so a changed file is replaced by deleting its chunks and adding the new ones. It works on `InMemoryVectors` and on `PgVectorStore`.
+`Index::delete` deletes every chunk whose metadata matches a filter, so a changed file is replaced by deleting its chunks and adding the new ones. It works on `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore`.
 
 ## Replacing a file
 
