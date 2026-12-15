@@ -77,7 +77,7 @@ let deleted = index.delete(&json!({"source": "handbook.md"})).await?;
 println!("deleted {deleted} chunks");
 ```
 
-A filter that is not an object with at least one key is an error and deletes nothing. `InMemoryVectors` and `PgVectorStore` can delete, and a store of your own returns an error until it implements `delete`. To replace a changed file, see [Update and delete documents](../recipes/update-documents.md).
+A filter that is not an object with at least one key is an error and deletes nothing. `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore` can delete, and a store of your own returns an error until it implements `delete`. To replace a changed file, see [Update and delete documents](../recipes/update-documents.md).
 
 ## Searching some of the texts
 
@@ -91,7 +91,7 @@ let hits = index
     .await?;
 ```
 
-`InMemoryVectors` and `PgVectorStore` can filter, and a store of your own returns an error until it implements `search_filtered`. In Postgres the HNSW index keeps scanning until it finds `k` matching texts, up to pgvector's `hnsw.max_scan_tuples` of 20,000 by default, so a filter that matches very few of many texts can come back short.
+`InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore` can filter, and a store of your own returns an error until it implements `search_filtered`. In Postgres the HNSW index keeps scanning until it finds `k` matching texts, up to pgvector's `hnsw.max_scan_tuples` of 20,000 by default, so a filter that matches very few of many texts can come back short.
 
 ## Giving the search to an agent
 
@@ -134,7 +134,36 @@ The example chats with Claude and embeds with OpenAI. The two never need to matc
 
 `Index::new` keeps its vectors in memory, so the index is empty again after a restart. `Index::with_store` keeps them in a `VectorStore` instead, and starts from whatever the store already holds, so a later process searches without paying to embed again.
 
-The `freyja-sqlx` crate's `PgVectorStore` keeps them in Postgres with the pgvector extension, 0.8 or later:
+### In SQLite
+
+The `freyja-sqlx` crate's `SqliteVectorStore` keeps them in a SQLite file, with no server and no extension to install:
+
+```toml
+[dependencies]
+freyja-sqlx = { version = "0.7", features = ["sqlite"] }
+sqlx = { version = "0.9", features = ["runtime-tokio"] }
+```
+
+```rust
+use freyja_sqlx::SqliteVectorStore;
+
+let pool = sqlx::SqlitePool::connect("sqlite://app.db?mode=rwc").await?;
+SqliteVectorStore::migrate(&pool).await?;
+
+let store = SqliteVectorStore::new(pool.clone(), "help-pages");
+let index = Index::with_store(embedder, "text-embedding-3-small", store);
+if index.is_empty().await? {
+    index.add(pages).await?;
+}
+```
+
+`migrate` creates one `freyja_vectors` table if it is missing, and is safe to run on every start. Collections share the table, told apart by the name given to `new`, and `clear` deletes one collection. Each vector is stored as a blob of 4-byte floats, so the table takes vectors of any size.
+
+A search reads every vector of the collection and scores it in Rust, a page of rows at a time, so it is quick up to tens of thousands of texts. Filters match the way `InMemoryVectors` matches, so `2` and `2.0` are different values. The same database can hold the conversations of a `SqliteStorage`.
+
+### In Postgres
+
+The `freyja-sqlx` crate's `PgVectorStore` keeps them in Postgres with the pgvector extension, 0.8 or later, and searches through an HNSW index, which stays quick at millions of texts:
 
 ```toml
 [dependencies]
@@ -157,6 +186,8 @@ if index.is_empty().await? {
 
 `migrate` enables the extension, and creates one `freyja_vectors` table with an HNSW index for vectors of the size it is given, the 1536 numbers `text-embedding-3-small` returns here, or the `dimensions` you set. It refuses a table made earlier for another size, since the index holds one size only. Collections share the table, told apart by the name given to `new`, and a search returns `k` texts of its own collection however many others there are. `clear` deletes one collection.
 
+### Either way
+
 A collection must be searched with the model that filled it. The store does not record the model, so name a collection after its model, or keep one model per database.
 
 For another vector database, implement `VectorStore`. See [Vector store](../extending/vector-store.md).
@@ -173,7 +204,7 @@ let index = Index::new(embedder, "gemini-embedding-001").dimensions(256);
 
 ## Scale
 
-In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A keyword search mixed in, or a filter beyond equal values, such as a date range, is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
+In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `SqliteVectorStore` does the same over the rows of a collection, quick up to tens of thousands. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A keyword search mixed in, or a filter beyond equal values, such as a date range, is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
 
 ## Testing
 
