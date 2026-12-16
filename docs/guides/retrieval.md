@@ -202,6 +202,14 @@ For another vector database, implement `VectorStore`. See [Vector store](../exte
 let index = Index::new(embedder, "gemini-embedding-001").dimensions(256);
 ```
 
+In memory, `InMemoryVectors::quantized()` keeps each number in one byte instead of four, so a store of small chunks takes about a third of the memory. Each vector is scaled so its largest number becomes 127 and rounded, so a score is within about 0.01 of the exact one, and two texts that score almost the same may swap places:
+
+```rust
+use freyja::InMemoryVectors;
+
+let index = Index::with_store(embedder, "gemini-embedding-001", InMemoryVectors::quantized());
+```
+
 ## Scale
 
 In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `SqliteVectorStore` does the same over the rows of a collection, quick up to tens of thousands. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A keyword search mixed in, or a filter beyond equal values, such as a date range, is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
