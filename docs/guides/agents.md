@@ -27,7 +27,7 @@ This example calls a real provider, so it needs a key and network access. `Clien
 
 ## The builder
 
-Every method takes `self` and returns the agent, so they chain. The ones that configure the request, `model`, `max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `tool_choice` and `extra_for`, set the same fields a [`GenerateRequest`](../reference/requests.md) has and apply them to every turn of every run.
+Every method takes `self` and returns the agent, so they chain. The ones that configure the request, `model`, `max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `tool_choice`, `response_format` and `extra_for`, set the same fields a [`GenerateRequest`](../reference/requests.md) has and apply them to every turn of every run.
 
 | Method | What it does |
 | --- | --- |
@@ -40,6 +40,7 @@ Every method takes `self` and returns the agent, so they chain. The ones that co
 | `top_p(x)` | Sets nucleus sampling. |
 | `reasoning_effort(effort)` | Sets how much internal reasoning the model spends, a `ReasoningEffort` from `None` up to `Max`. |
 | `tool_choice(choice)` | Constrains which tools the model may call. `ToolChoice::Required` is sent on the first turn only and downgraded to `Auto` afterwards, so the model can still answer. |
+| `response_format(format)` | Constrains the shape of every answer, such as `ResponseFormat::of::<T>()` for a type, and `Run::parse` reads the final answer back as that type. See [Structured output](structured-output.md#from-an-agent). |
 | `extra_for(dialect, fields)` | Merges vendor-only JSON fields into the wire body of one dialect. Panics when `fields` is not a JSON object. |
 | `max_turns(n)` | Sets how many requests one run may make. |
 | `token_budget(n)` | Ends a run once the tokens it has spent reach `n`. |

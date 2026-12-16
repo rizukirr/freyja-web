@@ -16,7 +16,7 @@ What Freyja does today, and what it does not. The second list matters as much as
 | Reasoning effort | Yes, on every dialect; a level a vendor lacks is that vendor's rejection |
 | Asking before sending | `Client::check`, no network call and no key used |
 | Structured output | JSON schema, and free JSON where the provider offers it |
-| Typed responses | `generate_as::<T>()` deserializes for you, see [Typed output](calling-the-model-directly.md#typed-output) |
+| Typed responses | `ResponseFormat::of::<T>()` derives the schema from a type, and `generate_as::<T>()` or an agent's `Run::parse` deserializes the answer, see [Structured output](guides/structured-output.md) |
 | Strict-mode schemas | `strict_schema()` rewrites a schema into the subset OpenAI accepts |
 | Vendor-only fields | `extra_for()`, scoped to a dialect so the request stays portable |
 | Token accounting | Yes, normalized across providers |
@@ -95,7 +95,6 @@ Be sure none of these is on your critical path before adopting.
 | | Status | Workaround |
 |---|---|---|
 | **Per-tool timeouts** | Out of scope, deliberately | Racing a call against a clock needs a timer, and Freyja depends on no runtime. A wrapper tool that holds the inner one and applies your runtime's timeout gets there in a dozen lines, for a tool you did not write as much as one you did. The [`Tool`](https://docs.rs/freyja/latest/freyja/trait.Tool.html) documentation has the whole implementation. |
-| **Structured-output schema derivation** | Not implemented | `#[tool]` derives argument schemas, but `ResponseFormat::JsonSchema` still takes an explicit schema. Generate one with `schemars` and pass it through `strict_schema()`. |
 | **Capability tables** | Not planned | `Client::check` answers the same question by running the conversion, so there is nothing to keep in sync. It needs a request in hand, which a table would not. |
 
 ## Per-provider gaps
@@ -133,12 +132,11 @@ Beyond text and tool calling, coverage is uneven and worth reading closely.
 |---|---|
 | Reasoning effort | OpenAI, both dialects, every level; Gemini, all six levels |
 | Chat Completions token cap | Both spellings |
-| Structured output | OpenAI and Gemini: nested struct, enum, `Option`, `Vec`, through `generate_as` |
+| Structured output | OpenAI and Gemini: nested struct, enum, `Option`, `Vec`, through `generate_as`. OpenAI, Gemini and Anthropic: a nested struct with `Option` and `u32`, through `Agent::response_format` and `Run::parse`, with a strict tool on Anthropic |
 | Streaming, text | All four dialects, deltas, usage on `Done`, and `into_response` parity |
 | Streaming, tool calls | **None.** The assembler joining argument fragments is fixture-only |
 | Images | An `image_url` part accepted live on OpenAI Chat Completions, on every role. Not exercised on the other three |
 | Reasoning effort on Anthropic | **None** |
-| Structured output on Anthropic | **None** |
 
 Two entries deserve their asterisks. The Anthropic dialect's live runs go through a compatible endpoint rather than Anthropic's own service, which covers the wire format and not the vendor. And streamed *tool calls* are the part of streaming most likely to differ between vendors, since that is where fragments are joined, so the one path with no live coverage is also the one that would benefit most.
 
