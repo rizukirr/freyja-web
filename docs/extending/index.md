@@ -25,7 +25,7 @@ One crate can implement several traits. A crate for a local runtime might ship a
 
 ## Each page
 
-Every trait has a page with the same parts: when to implement it, the trait itself, what each method must and must not do, one or two complete examples, and how to test an implementation with no network and no key. Every complete example on these pages is compiled and tested against Freyja 0.8. The few that use a crate Freyja does not depend on, such as a tokenizer, say so.
+Every trait has a page with the same parts: when to implement it, the trait itself, what each method must and must not do, one or two complete examples, and how to test an implementation with no network and no key. Every complete example on these pages is compiled and tested against Freyja 0.9. The few that use a crate Freyja does not depend on, such as a tokenizer, say so.
 
 ## Publishing a crate
 
@@ -39,10 +39,10 @@ Depend on `freyja` alone for the traits, with no features you do not need. The `
 
 ```toml
 [dependencies]
-freyja = "0.8"
+freyja = "0.9"
 ```
 
-Freyja is before 1.0. Cargo treats `"0.8"` as any 0.8.x release and not 0.9, because a 0.x minor release may break. Publish a new release of your crate for each Freyja minor release you support, and say in your README which one it is.
+Freyja is before 1.0. Cargo treats `"0.9"` as any 0.9.x release and not 0.10, because a 0.x minor release may break. Publish a new release of your crate for each Freyja minor release you support, and say in your README which one it is.
 
 ### Take traits, not types
 
