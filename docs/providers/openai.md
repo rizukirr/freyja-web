@@ -68,7 +68,7 @@ Unset fields are omitted from the body rather than sent as null, and empty `tool
 |---|---|
 | `id` | `id` |
 | `model` | `model` |
-| `status` | `status` |
+| `status` | `status`, except that `completed` with a `function_call` in the output becomes `RequiresAction` |
 | `output[].message.content[].output_text` | `OutputContent::Text` |
 | `output[].message.content[].refusal` | `OutputContent::Refusal` |
 | `output[].function_call` | `OutputContent::ToolCall` |
