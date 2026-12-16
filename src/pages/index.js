@@ -1,8 +1,48 @@
 import React, {useRef, useState} from 'react'
 import Layout from '@theme/Layout'
 import Link from '@docusaurus/Link'
+import Head from '@docusaurus/Head'
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 import CodeBlock from '@theme/CodeBlock'
 import HeroParticles from '../components/HeroParticles'
+
+const summary = 'Freyja is an open-source Rust library for LLM calls and AI agents, with one request type for OpenAI, Anthropic, Gemini and any compatible endpoint.'
+
+function StructuredData() {
+  const {siteConfig} = useDocusaurusContext()
+  const site = `${siteConfig.url}${siteConfig.baseUrl}`
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'SoftwareSourceCode',
+        '@id': `${site}#software`,
+        name: 'Freyja',
+        description: summary,
+        url: site,
+        image: `${site}img/social-card.png`,
+        programmingLanguage: 'Rust',
+        codeRepository: 'https://github.com/rizukirr/Freyja',
+        license: 'https://opensource.org/licenses/MIT',
+        isAccessibleForFree: true,
+        sameAs: ['https://github.com/rizukirr/Freyja', 'https://crates.io/crates/freyja', 'https://docs.rs/freyja'],
+        author: {'@id': 'https://github.com/rizukirr#person'}
+      },
+      {
+        '@type': 'Person',
+        '@id': 'https://github.com/rizukirr#person',
+        name: 'rizuki',
+        url: 'https://github.com/rizukirr',
+        sameAs: ['https://github.com/rizukirr']
+      }
+    ]
+  }
+  return (
+    <Head>
+      <script type="application/ld+json">{JSON.stringify(data)}</script>
+    </Head>
+  )
+}
 
 const providers = [
   {name: 'OpenAI', preset: 'OpenAi'},
@@ -90,8 +130,8 @@ export default function Home() {
   const [motionPaused, setMotionPaused] = useState(false)
 
   return (
-    <Layout title="Provider-neutral AI agents in Rust"
-      description="Build AI agents in Rust with typed tools, streaming, memory, and your choice of provider.">
+    <Layout title="Rust library for provider-neutral AI agents" description={summary}>
+      <StructuredData />
       <main>
         <section ref={heroRef} className="hero-stage" aria-labelledby="hero-heading">
           <HeroParticles hostRef={heroRef} paused={motionPaused} />
@@ -121,7 +161,7 @@ export default function Home() {
           <div className="site-width">
             <div className="reading-head">
               <h2 id="reading-heading">A path from<br />prompt to agent.</h2>
-              <p>From first call to working agent.</p>
+              <p>{summary}</p>
             </div>
             <div className="reading-links">
               <Link to="/docs/getting-started"><h3>Make your first call</h3><p>Install, configure, and send.</p></Link>

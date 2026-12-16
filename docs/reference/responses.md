@@ -1,3 +1,7 @@
+---
+description: "Agent::send returns a Run for a whole agent run. GenerateResponse is what one model call returns. Their fields and stop reasons."
+---
+
 # Responses
 
 `Agent::ask` and `Conversation::send` return a `Run`, which is the result of a whole agent run. `GenerateResponse` is what one model call returns, and it is the shape the rest of this page describes.

@@ -1,3 +1,7 @@
+---
+description: Install Freyja with cargo, set a provider key, make your first model call, switch providers, then turn it into an agent with a tool.
+---
+
 # Getting started
 
 From nothing to a working call, then to an agent.

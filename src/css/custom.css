@@ -1,11 +1,16 @@
 /* Hallmark · redesign: full · brand: freya.png · shape: workbench · genre: modern-minimal · theme: brand · job: try · idea: "One Rust agent, forged in slate and amber, across any provider." · vibe: "Nordic slate charcoal, forged amber gold, sharp Rust tooling" · hero: Stage (5/7 statement beside framed provider workbench) · nav: emblem wordmark, inline destinations, GitHub and mode toggle · footer: colophon emblem with reading and build index · imagery: vectorized Freya emblem and live Rust code · signature: live EndpointPreset switcher framed in brand slate and gold · axes: dark+light/grotesk/slate-gold · posture: restrained · modes: dark+light · contrast: measured in tokens · finish-review: subagent, 2 findings, 2 resolved · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · cut decorative chrome and extra badges so the Freya emblem and live Rust workbench hold the fold */
 /* Hallmark · dismissed 58 · the homepage balances interactive Rust agent code, three reading guides, and two field notes across distinct surfaces */
-@import url('@fontsource/ibm-plex-sans/400.css');
-@import url('@fontsource/ibm-plex-sans/500.css');
-@import url('@fontsource/ibm-plex-sans/600.css');
-@import url('@fontsource/ibm-plex-sans/400-italic.css');
-@import url('@fontsource/ibm-plex-mono/400.css');
+@import url('@fontsource/ibm-plex-sans/latin-400.css');
+@import url('@fontsource/ibm-plex-sans/latin-ext-400.css');
+@import url('@fontsource/ibm-plex-sans/latin-500.css');
+@import url('@fontsource/ibm-plex-sans/latin-ext-500.css');
+@import url('@fontsource/ibm-plex-sans/latin-600.css');
+@import url('@fontsource/ibm-plex-sans/latin-ext-600.css');
+@import url('@fontsource/ibm-plex-sans/latin-400-italic.css');
+@import url('@fontsource/ibm-plex-sans/latin-ext-400-italic.css');
+@import url('@fontsource/ibm-plex-mono/latin-400.css');
+@import url('@fontsource/ibm-plex-mono/latin-ext-400.css');
 @import url('./tokens.css');
 @import url('./base.css');
 

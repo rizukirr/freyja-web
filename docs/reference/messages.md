@@ -1,3 +1,7 @@
+---
+description: A Freyja conversation is a list of messages. Each pairs a role with one or more content parts, such as text, images or files.
+---
+
 # Messages and content
 
 A conversation is a `Vec<Message>`. A message pairs a role with one or more content parts.

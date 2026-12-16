@@ -1,3 +1,7 @@
+---
+description: "Use Client for one request and one response under Agent: typed output, raw stream events, pre-flight checks or your own tool loop."
+---
+
 # Calling the model directly
 
 `Agent` is the way to build with Freyja, and this page is the layer under it. Reach for `Client` when you want one request and one response, typed output, raw stream events, a pre-flight check, or your own tool loop.

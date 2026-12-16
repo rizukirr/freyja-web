@@ -1,3 +1,7 @@
+---
+description: Run OpenAI and Anthropic requests offline at half price with answers within 24 hours, for evals, bulk classification and backlogs.
+---
+
 # Batches
 
 OpenAI and Anthropic run requests offline at half price and answer within 24 hours. A batch suits work nobody waits on: evals, bulk classification, summaries of a backlog.

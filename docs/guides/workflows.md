@@ -1,3 +1,7 @@
+---
+description: Compose agent calls in plain async Rust, one after another or in parallel, with a shared Context for a token budget, a stop signal and state.
+---
+
 # Workflows
 
 A workflow is a fixed order of agent calls that your code decides, such as one agent's answer feeding the next or several agents working on parts of a question at once. Freyja has no workflow type. Each call is an `async` function, so ordinary Rust composes them, and a shared `Context` carries a token budget, a stop signal and any state across every call. This guide shows the common shapes.

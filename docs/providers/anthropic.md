@@ -1,3 +1,9 @@
+---
+title: Anthropic in Rust
+sidebar_label: Anthropic
+description: "Use Anthropic Claude models from Rust with Freyja, implemented against the Messages API: capability support, field mapping and quirks."
+---
+
 # Anthropic
 
 Implemented against the Messages API.

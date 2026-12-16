@@ -1,3 +1,9 @@
+---
+title: OpenAI in Rust
+sidebar_label: OpenAI
+description: "Use OpenAI models from Rust with Freyja, implemented against the Responses API: capability support, field mapping and quirks."
+---
+
 # OpenAI
 
 Implemented against the Responses API.

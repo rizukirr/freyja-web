@@ -1,3 +1,7 @@
+---
+description: Handle rate limits, overloaded servers and dropped connections. Wrap a model in Retry to try again, or in Fallback to hand the call to another.
+---
+
 # Handling outages
 
 Providers fail in ordinary ways: a rate limit, an overloaded server, a dropped connection. Freyja reports each one as an [`Error`](../reference/errors.md) once and does not hide it. `Retry` tries the same model again after a wait, and `Fallback` hands the call to a second model. Both wrap a model, so an agent built on them needs no other change.

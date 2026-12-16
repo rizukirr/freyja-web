@@ -1,3 +1,9 @@
+---
+title: Core concepts
+sidebar_label: Concepts
+description: "The five ideas behind Freyja: one request across many wire formats, dialects and endpoints, vendor defaults, refusals and opaque state."
+---
+
 # Concepts
 
 Five ideas. Once these land, the rest of Freyja is detail you can look up.

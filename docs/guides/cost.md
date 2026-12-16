@@ -1,3 +1,7 @@
+---
+description: See what each Freyja run spent, stop a run at a token limit, price the spend in dollars, and lower the bill with prompt caching and batches.
+---
+
 # Controlling cost
 
 Every model call is billed by the token. Freyja reports what each run spent, stops a run or a whole request at a limit you set, and prices the spend in dollars from your price list. Two features lower the bill itself: prompt caching and batches.

@@ -1,3 +1,7 @@
+---
+description: "Split work across agents in Freyja: an agent another agent calls as a tool, or a team of agents passing one conversation between them."
+---
+
 # Multi-agent
 
 One agent with a long list of tools and a long prompt does many jobs badly. Freyja offers two ways to split the work across agents: an agent that another agent calls as a tool, and a team of agents that pass one conversation between them. This guide covers both and how to choose.

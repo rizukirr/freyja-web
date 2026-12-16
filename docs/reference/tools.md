@@ -1,3 +1,7 @@
+---
+description: Tool calling lets the model ask you to run a function and use the result. In Freyja the full round trip works on every provider.
+---
+
 # Tool calling
 
 Tool calling lets the model ask you to run a function and then use the result. In Freyja the full round trip works on every provider, and it is what [`Agent`](../building-an-agent.md) is built on.

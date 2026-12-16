@@ -1,3 +1,7 @@
+---
+description: "Replace a changed file in an index by deleting its chunks with Index::delete and adding the new ones, on any of the bundled vector stores."
+---
+
 # Update and delete documents
 
 `Index::delete` deletes every chunk whose metadata matches a filter, so a changed file is replaced by deleting its chunks and adding the new ones. It works on `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore`.

@@ -1,3 +1,9 @@
+---
+title: Write a Model
+sidebar_label: Model
+description: Implement the Model trait for a model Freyja cannot reach over HTTP, or to put behaviour in front of another model.
+---
+
 # Model
 
 A `Model` answers a `GenerateRequest` with a `GenerateResponse`. `Client` is one, for every provider Freyja has a dialect for, and an `Agent` or a `Summarizer` takes any model. Write your own for a model Freyja cannot reach over HTTP, or to put behaviour in front of another model.

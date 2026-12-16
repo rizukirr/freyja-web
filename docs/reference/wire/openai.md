@@ -1,3 +1,7 @@
+---
+description: "The native JSON of the OpenAI Responses API as Freyja sends and reads it, for understanding the wire or debugging an Error::Api body."
+---
+
 # OpenAI wire format
 
 The native JSON of the OpenAI Responses API, as Freyja speaks it. This page exists so you do not have to read OpenAI's documentation to understand what is going over the wire, or to debug a `Error::Api` body.

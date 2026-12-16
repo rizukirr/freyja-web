@@ -1,3 +1,9 @@
+---
+title: Write a Memory
+sidebar_label: Memory
+description: Implement the Memory trait to choose what the model sees of a conversation on each send, for rules the built-in windows do not cover.
+---
+
 # Memory
 
 A `Memory` decides what the model sees of a conversation on each send. The storage backend keeps every turn, and the memory chooses which of them, or what in their place, goes into the request. Freyja ships `Window::last`, `Window::tokens` and `Window::summarize`. Write your own for a rule they do not cover, such as keeping the turns that mention open tasks, or retrieving the older turns that match the new question.

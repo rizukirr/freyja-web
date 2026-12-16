@@ -1,3 +1,9 @@
+---
+title: Write a vector store
+sidebar_label: Vector store
+description: Implement the VectorStore trait to keep Freyja vectors in another vector database, such as Qdrant, Faiss or Redis.
+---
+
 # Vector store
 
 A `VectorStore` keeps texts and their metadata with their vectors and finds the ones nearest a query vector. An `Index` embeds texts and queries, and hands the vectors to its store. Freyja ships `InMemoryVectors`, the default, and the `freyja-sqlx` crate keeps vectors in SQLite or in Postgres with pgvector. Write your own to keep them in another vector database, such as Qdrant, Faiss or Redis.

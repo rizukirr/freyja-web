@@ -1,3 +1,9 @@
+---
+title: Architecture of the freyja crate
+sidebar_label: Architecture
+description: "How the freyja crate is laid out: its boundaries, the request and streaming flow, where new support goes, and how it is tested."
+---
+
 # Architecture
 
 ## Layout

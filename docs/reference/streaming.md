@@ -1,3 +1,7 @@
+---
+description: "Reference for streaming in Freyja: AgentEvent and StreamEvent, streaming one model call, timeouts, size limits, errors and provider differences."
+---
+
 # Streaming
 
 For printing an answer as it is written, showing tool progress, sending text to a web page and stopping partway, start with the [Streaming answers](../guides/streaming.md) guide. This page has the details.

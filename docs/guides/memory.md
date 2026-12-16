@@ -1,3 +1,9 @@
+---
+title: Memory for long conversations
+sidebar_label: Memory
+description: "Keep a growing conversation inside the model's context: the last few exchanges, a token budget, or a summary plus the recent turns."
+---
+
 # Memory
 
 A conversation grows with every message, and a model can only read so much. Memory decides what the model sees of a conversation on each send, for example only the last few exchanges, only what fits a token budget, or a summary of the older turns plus the recent ones. This guide covers the memories Freyja ships and how to write your own.

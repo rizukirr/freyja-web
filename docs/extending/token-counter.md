@@ -1,3 +1,9 @@
+---
+title: Write a TokenCounter
+sidebar_label: TokenCounter
+description: Implement the TokenCounter trait to count tokens with a real tokenizer, or to correct the built-in byte-length estimate.
+---
+
 # TokenCounter
 
 A `TokenCounter` estimates how many tokens one message adds to a request. `Window::tokens` and `window_by_tokens` use it to decide how much of a conversation fits a budget. Counting exactly depends on the provider's tokenizer, and Freyja depends on none, so the built-in `HeuristicCounter` estimates from byte length. Write your own to use a real tokenizer, or to correct the estimate for content it gets wrong.

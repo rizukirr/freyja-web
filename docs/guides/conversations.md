@@ -1,3 +1,7 @@
+---
+description: A conversation is an agent plus a transcript that persists between messages. Sending, streaming, what gets stored, and managing a transcript.
+---
+
 # Conversations
 
 A conversation is an agent plus a transcript that persists between messages. You send a message, the agent runs its loop, and the turns it produced are written to a storage backend, so the next message continues where the last one stopped. This guide covers sending, streaming, what gets stored, and the operations that manage a transcript.

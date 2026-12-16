@@ -1,3 +1,7 @@
+---
+description: The Chat Completions dialect that OpenAI-compatible endpoints speak. One mapping in Freyja reaches many services.
+---
+
 # OpenAI Chat Completions
 
 The dialect the compatible ecosystem speaks. One mapping, many endpoints.

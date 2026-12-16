@@ -62,10 +62,12 @@ export default {
       sidebarPath: './sidebars.js',
       exclude: ['**/plans/**', '**/specs/**', '**/notes/**', '**/reviews/**', '**/verifications/**'],
       editUrl: 'https://github.com/rizukirr/freyja-web/edit/main/',
+      showLastUpdateTime: true,
       beforeDefaultRemarkPlugins: [preserveDiagramUrls]
     },
     blog: false,
-    theme: {customCss: './src/css/custom.css'}
+    theme: {customCss: './src/css/custom.css'},
+    sitemap: {lastmod: 'date', changefreq: null, priority: null}
   }]],
   themeConfig: {
     image: 'img/social-card.png',
