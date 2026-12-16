@@ -45,7 +45,7 @@ let request = GenerateRequest::new()
 let person: Person = client.generate_as(&request).await?;
 ```
 
-`generate_as` deserializes the answer into your type. A well-formed answer of the wrong shape fails with `Error::OutputMismatch`, which keeps the text and says whether it was cut short.
+`generate_as` deserializes the answer into your type. `ResponseFormat::of::<Person>()` derives the same schema from a type that also derives `schemars::JsonSchema`, see [Structured output](guides/structured-output.md). A well-formed answer of the wrong shape fails with `Error::OutputMismatch`, which keeps the text and says whether it was cut short.
 
 ## Streaming events
 

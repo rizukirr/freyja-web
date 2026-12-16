@@ -95,6 +95,8 @@ Anthropic has no schema-less JSON mode, so `JsonObject` is refused rather than s
 
 The `name` and `strict` fields on `JsonSchema` are dropped, because Anthropic's structured outputs take neither. The name is a label with no effect on behaviour, and schema enforcement is inherent to the feature rather than opt in. Tool level `strict` is a separate thing and is forwarded.
 
+The schema of a `JsonSchema` format and of a strict tool goes through the same grammar, which rejects numeric limits such as `minimum`, `minLength` and `maxLength`, array limits other than `minItems` of 0 or 1, and string formats outside its list, such as the `uint32` a derived schema puts on a `u32`. Freyja takes each of these out and adds it to the field's description as JSON, such as `{"minimum":0}`, so the model still reads the constraint.
+
 ## Thinking blocks must be replayed
 
 A response from a reasoning model contains `thinking` blocks carrying an opaque `signature`, and `redacted_thinking` blocks carrying an opaque `data` field. When you continue the conversation on the same model, those blocks have to come back unchanged and in position. Editing or reconstructing one is rejected.
