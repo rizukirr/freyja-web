@@ -28,6 +28,15 @@ pub trait VectorStore: Send + Sync {
     ) -> StorageFuture<'a, Vec<Hit>> {
         Box::pin(async { Err("this vector store cannot filter a search".into()) })
     }
+
+    fn search_text<'a>(
+        &'a self,
+        query: &'a str,
+        k: usize,
+        filter: Option<&'a Value>,
+    ) -> StorageFuture<'a, Vec<Hit>> {
+        Box::pin(async { Err("this vector store cannot search by keyword".into()) })
+    }
 }
 ```
 
@@ -64,6 +73,14 @@ The default refuses with an error, so a store written before `delete` existed ke
 Like `search`, over only the texts whose metadata matches `filter` the same way `delete` matches it. So `{"user": "ana"}` returns the `k` nearest of Ana's texts, and fewer only when she has fewer. A `filter` that is not an object with at least one key is an error. Filter inside the database query rather than after it, since filtering the `k` nearest afterwards can leave none. `Index::search_filtered` and a tool made with `into_tool(...).filter(...)` call it.
 
 The default refuses with an error, like `delete`, so a store without it keeps compiling. `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore` implement it, and the conformance check does not test it.
+
+## `search_text`
+
+Returns the `k` texts that best match the words of `query`, best first, of only those whose metadata matches `filter` when there is one. A text matches when it holds any word of the query, ignoring case. `freyja::keywords(text)` splits a text into the words `InMemoryVectors` matches, each run of letters and digits, lowercased, so a store can split its texts and queries the same way. A query with no words finds nothing.
+
+A score is the store's own keyword score, higher for a better match, such as a BM25 score. It does not need to compare with a cosine similarity or with another store's score, since `Index::search_hybrid` uses only the order. Search through the database's full-text index rather than scanning every text, as `SqliteVectorStore` does with FTS5 and `PgVectorStore` with a GIN index. `Index::search_hybrid` and a tool made with `into_tool(...).hybrid()` call it.
+
+The default refuses with an error, so a store without it keeps compiling. `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore` implement it, and `freyja::testing::keyword_search_conformance` tests it.
 
 ## Example: a store over a vector database
 
@@ -145,9 +162,18 @@ freyja::testing::vector_store_conformance(|| {
 .await;
 ```
 
+A store that implements `search_text` runs the keyword check too, with the same `make`:
+
+```rust
+#[tokio::test]
+async fn keeps_the_keyword_rules() {
+    freyja::testing::keyword_search_conformance(|| DbStore { db: TestDb::default() }).await;
+}
+```
+
 ## When a tool fits better
 
-A store answers one question: the nearest texts to a vector. A search that needs more, such as filters on metadata, a keyword search mixed in, or results that are not plain text, is a [tool](tool.md#example-search-a-vector-database) of your own, which decides its own arguments and output.
+A store answers two questions: the nearest texts to a vector, and the best matches for some words. A search that needs more, such as a date range, or results that are not plain text, is a [tool](tool.md#example-search-a-vector-database) of your own, which decides its own arguments and output.
 
 ## See also
 
