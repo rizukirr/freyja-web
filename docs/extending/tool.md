@@ -266,9 +266,17 @@ An empty result is a successful answer, not an error, so the model reads that no
 
 ## Testing it
 
-A tool is a value with an async method, so a test calls it directly with a `Context` it builds:
+A tool is a value with an async method, so a test calls it directly with a `Context` it builds. `directory` builds the tool with one person in it:
 
 ```rust
+fn directory() -> Directory {
+    let people = HashMap::from([(
+        ("acme".to_string(), "ada lovelace".to_string()),
+        "ada@acme.example".to_string(),
+    )]);
+    Directory { people }
+}
+
 #[tokio::test]
 async fn the_directory_finds_a_person_in_the_callers_tenant() {
     let tool = directory();
@@ -295,6 +303,8 @@ let model = Arc::new(
         .tool_call("lookup_person", json!({"name": "Grace Hopper"}))
         .text("I could not find her."),
 );
+let mut cx = Context::new();
+cx.insert(Tenant("acme".to_string()));
 let run = Agent::new(model.clone())
     .tool(directory())
     .ask("What is Grace Hopper's email?").context(&cx)
