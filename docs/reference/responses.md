@@ -88,7 +88,7 @@ Iterates the tool calls as `(id, name, arguments)`. Borrows, so no allocation.
 pub fn has_tool_calls(&self) -> bool
 ```
 
-Whether the model asked for at least one call. This is the loop condition in an agent loop, and it is more reliable than checking `status`, since providers differ in whether they report `requires_action`.
+Whether the model asked for at least one call. This is the loop condition in an agent loop. Freyja reports a tool call as `RequiresAction` on every dialect, but a compatible endpoint can still end a turn holding a call with a plain stop, and `has_tool_calls` reads the content itself.
 
 ### `Reasoning`, and what it is not
 

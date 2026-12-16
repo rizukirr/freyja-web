@@ -215,11 +215,9 @@ Every **top-level** field Freyja does not model, and that is most of the above, 
 | `function_call` | `OutputContent::ToolCall` |
 | anything else, including `reasoning` | `OutputContent::Reasoning` |
 
-### Status is not a tool-call signal
+### A pending call reports `completed`
 
-The response above has a pending tool call and still reports `"status": "completed"`. OpenAI does not use `requires_action` here the way Gemini does.
-
-This is why `response.has_tool_calls()` is the correct loop condition and `response.status` is not. See [Responses](../../reference/responses.md).
+The response above has a pending tool call and still reports `"status": "completed"`. OpenAI does not use `requires_action` here the way Gemini does. Freyja reports a completed response with a `function_call` in its output as `ResponseStatus::RequiresAction`, streamed or not, so the status means what it means on every other dialect. `response.has_tool_calls()` remains the loop condition, since it reads the content itself. See [Responses](../../reference/responses.md).
 
 ### Usage
 
