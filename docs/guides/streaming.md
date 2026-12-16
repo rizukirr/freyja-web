@@ -1,3 +1,7 @@
+---
+description: Show an answer as the model writes it. Add .stream(on_event) to an ask, a send or a resume, and the call still returns the same Run.
+---
+
 # Streaming answers
 
 A long answer can take many seconds to finish. Streaming shows it as the model writes it, so the reader sees the first words at once. Add `.stream(on_event)` to an `ask`, a `send` or a `resume`, and the closure is called with each event as it happens. The call still returns the same `Run` at the end.

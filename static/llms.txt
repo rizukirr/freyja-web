@@ -1,0 +1,44 @@
+# Freyja
+
+> Freyja is an open-source (MIT) Rust library for LLM calls and AI agents, with one request type for OpenAI, Anthropic, Gemini and any compatible endpoint. Pre-1.0, so the API can change. Requires Rust 1.88 or later. The crate is freyja on crates.io.
+
+## Start here
+
+- [Introduction](https://rizukirr.github.io/freyja-web/docs/introduction/): what Freyja is and is not
+- [Getting started](https://rizukirr.github.io/freyja-web/docs/getting-started/): install, set a key, make a first call, add a tool
+- [Building an agent](https://rizukirr.github.io/freyja-web/docs/building-an-agent/): turn Rust functions into tools for an agent
+- [Concepts](https://rizukirr.github.io/freyja-web/docs/concepts/): the five ideas behind the library
+- [Features](https://rizukirr.github.io/freyja-web/docs/features/): what Freyja does today, and what it does not
+
+## Guides
+
+- [Agents](https://rizukirr.github.io/freyja-web/docs/guides/agents/): the tool-calling loop, what a run reports, sharing an agent
+- [Conversations](https://rizukirr.github.io/freyja-web/docs/guides/conversations/): a transcript that persists between messages
+- [Memory](https://rizukirr.github.io/freyja-web/docs/guides/memory/): keep a long conversation inside the context window
+- [Streaming](https://rizukirr.github.io/freyja-web/docs/guides/streaming/): show an answer as the model writes it
+- [Structured output](https://rizukirr.github.io/freyja-web/docs/guides/structured-output/): get a typed Rust value back
+- [Retrieval](https://rizukirr.github.io/freyja-web/docs/guides/retrieval/): search texts by meaning, by words, or both
+- [MCP servers](https://rizukirr.github.io/freyja-web/docs/guides/mcp/): use an MCP server's tools from an agent
+- [Human approval](https://rizukirr.github.io/freyja-web/docs/guides/human-approval/): pause before a tool runs
+- [Multi-agent](https://rizukirr.github.io/freyja-web/docs/guides/multi-agent/): agents as tools, and teams of agents
+- [Workflows](https://rizukirr.github.io/freyja-web/docs/guides/workflows/): compose agent calls in plain async Rust
+- [Cost](https://rizukirr.github.io/freyja-web/docs/guides/cost/): token limits, pricing, prompt caching and batches
+- [Outages](https://rizukirr.github.io/freyja-web/docs/guides/outages/): Retry and Fallback
+- [Testing](https://rizukirr.github.io/freyja-web/docs/guides/testing/): test agents without a key or the network
+
+## Providers
+
+- [Providers](https://rizukirr.github.io/freyja-web/docs/providers/): presets and custom endpoints
+- [OpenAI](https://rizukirr.github.io/freyja-web/docs/providers/openai/), [Anthropic](https://rizukirr.github.io/freyja-web/docs/providers/anthropic/), [Gemini](https://rizukirr.github.io/freyja-web/docs/providers/gemini/), [OpenAI Chat Completions](https://rizukirr.github.io/freyja-web/docs/providers/openai-chat/), [Custom endpoints](https://rizukirr.github.io/freyja-web/docs/providers/custom/)
+
+## Reference
+
+- [Client](https://rizukirr.github.io/freyja-web/docs/reference/client/), [Requests](https://rizukirr.github.io/freyja-web/docs/reference/requests/), [Responses](https://rizukirr.github.io/freyja-web/docs/reference/responses/), [Messages](https://rizukirr.github.io/freyja-web/docs/reference/messages/), [Tool calling](https://rizukirr.github.io/freyja-web/docs/reference/tools/), [Streaming](https://rizukirr.github.io/freyja-web/docs/reference/streaming/), [Storage](https://rizukirr.github.io/freyja-web/docs/reference/storage/), [Errors](https://rizukirr.github.io/freyja-web/docs/reference/errors/)
+- [Extending Freyja](https://rizukirr.github.io/freyja-web/docs/extending/): implement its traits in your own crate
+
+## Optional
+
+- [Capability model](https://rizukirr.github.io/freyja-web/docs/internals/capability-model/)
+- [Architecture](https://rizukirr.github.io/freyja-web/docs/internals/architecture/)
+- [API docs on docs.rs](https://docs.rs/freyja)
+- [Source on GitHub](https://github.com/rizukirr/Freyja)

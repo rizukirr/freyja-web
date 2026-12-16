@@ -1,3 +1,9 @@
+---
+title: Write a Storage backend
+sidebar_label: Storage
+description: Implement the Storage trait to keep Freyja conversations in another database, in a schema you already have, or anywhere else.
+---
+
 # Storage
 
 A `Storage` holds one conversation between sends: every message, oldest first, and a small key-value slot that a memory uses to keep things such as a summary. Freyja ships `Vec<Message>`, `InMemoryStorage` and `JsonlStorage`, and the `freyja-sqlx` crate keeps conversations in Postgres, MySQL or SQLite. Write your own to keep them in another database, in a schema you already have, or anywhere else.

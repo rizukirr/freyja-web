@@ -1,3 +1,7 @@
+---
+description: "Pause an agent before a tool runs with Decision::Ask, then resume after a person decides, from another request or after a restart."
+---
+
 # Human approval
 
 Some tool calls should not run until a person says so: sending an email, spending money, deleting a record. Freyja lets the guard answer `Decision::Ask`, which pauses the run with the calls stored, so the decision can come later, from another request, or after the process restarts.

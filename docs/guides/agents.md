@@ -1,3 +1,9 @@
+---
+title: Build an AI agent in Rust
+sidebar_label: Agents
+description: "Build an AI agent in Rust with Freyja: a model, tools, a system instruction and limits, and a loop that runs the tools the model asks for."
+---
+
 # Agents
 
 An agent is the part of Freyja that runs the tool-calling loop for you. You describe it once with a model, tools, a system instruction and limits, and it sends requests, runs the tools the model asks for, feeds the results back and stops when the model answers. This guide covers building one, what a run reports, and how to share one across requests.

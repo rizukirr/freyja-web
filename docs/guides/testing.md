@@ -1,3 +1,7 @@
+---
+description: "Test Freyja agents without a key, the network or money: a scripted model, a record and replay cassette, a test embedder and conformance checks."
+---
+
 # Testing
 
 Testing an agent should not need a key, the network or money. `freyja::testing` holds a scripted model that answers from a list you write, a cassette that records one real run and replays it from then on, an embedder for testing retrieval, and conformance checks for storage backends and vector stores. Each runs under any async runtime, and the examples below use `tokio`.

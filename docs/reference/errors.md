@@ -1,3 +1,7 @@
+---
+description: Freyja has one error type. Its variants fall into refusals before a request is sent, transport failures, and answers the endpoint sent.
+---
+
 # Errors
 
 Every fallible call returns `Result<_, Error>`. There is one error type, and its variants fall into three groups: refusals raised before anything left the process, transport failures where no answer came back, and answers the endpoint actually sent.

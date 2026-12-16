@@ -1,3 +1,7 @@
+---
+description: Embeddings turn text into vectors that capture meaning, which is how search by meaning, deduplication and retrieval work in Freyja.
+---
+
 # Embeddings
 
 An embedding is a list of numbers that captures what a text means. Texts with similar meanings get vectors that point the same way, even when they share no words, so "forgot my login" lands close to "reset my password" and far from "what's the weather". Comparing vectors is how search by meaning, deduplication and retrieval work.

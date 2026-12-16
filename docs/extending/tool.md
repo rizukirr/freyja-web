@@ -1,3 +1,9 @@
+---
+title: Write a Tool by hand
+sidebar_label: Tool
+description: Implement the Tool trait by hand when a tool needs a connection pool, its own rate limit, a schema known only at run time, or another tool to wrap.
+---
+
 # Tool
 
 A `Tool` is one function the model can call. It tells the model its name and what arguments it takes, and runs when the model asks for it. `#[tool]` writes the implementation for a plain Rust function, so write one by hand when the tool needs something a function cannot hold: a connection pool, a client with its own rate limit, a name or schema only known at run time, or another tool to wrap.

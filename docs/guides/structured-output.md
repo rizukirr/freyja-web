@@ -1,3 +1,9 @@
+---
+title: Structured output in Rust
+sidebar_label: Structured output
+description: Ask the model for JSON in a shape you declare and get the answer back as a Rust value, on one Client request or every Agent turn.
+---
+
 # Structured output
 
 Structured output asks the model for JSON in a shape you declare and hands the answer back as a Rust value, so the rest of your program never parses free text. It works on one `Client` request or on every turn of an `Agent`. Tool arguments are typed another way, covered at the end.

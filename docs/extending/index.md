@@ -1,3 +1,7 @@
+---
+description: Storage, memory, models, embedders, tools, token counting and hooks are traits. Implement any of them in your own crate without forking Freyja.
+---
+
 # Building on Freyja
 
 Freyja keeps its core small and publishes the contracts around it. Storage, memory, models, embedders, tools, token counting and hooks are each a trait, and a crate of your own can implement any of them without forking Freyja or asking for a change upstream. A Redis backend, a Faiss search, a llama.cpp model or an OpenTelemetry exporter is an ordinary crate that depends on `freyja`, and an agent takes it exactly as it takes the built-in pieces.

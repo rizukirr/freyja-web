@@ -1,3 +1,7 @@
+---
+description: A chat that lasts days, across restarts, with one conversation per user, kept in storage that outlives the process.
+---
+
 # Long conversations
 
 A chat that lasts days, across restarts, with one conversation per user. Freyja keeps a conversation in whatever storage you give it, and a storage that outlives the process is all it takes.

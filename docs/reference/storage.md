@@ -1,3 +1,9 @@
+---
+title: Storage reference
+sidebar_label: Storage
+description: "Reference for Freyja storage: one backend holds one transcript, so an application with several conversations builds one Storage for each."
+---
+
 # Storage
 
 `Storage` is where a conversation lives between calls to `Conversation::send`. One value is one conversation: a backend holds a single transcript, not a table of them, so an application juggling several conversations builds one `Storage` per conversation rather than asking a shared one to keep them apart.

@@ -1,3 +1,7 @@
+---
+description: "Keep facts across conversations: store them in an index, let the model save new ones with a tool, and let Recall add matching facts to each request."
+---
+
 # Long-term memory
 
 An agent forgets everything when a conversation ends. To keep facts across conversations, store them in an index, let the model save new ones with a tool, and let `Recall` put the facts that match each question into the request. The facts can be about anything that outlives one conversation: a user's preferences, a customer account, a project's decisions, or what an agent learned on earlier runs.

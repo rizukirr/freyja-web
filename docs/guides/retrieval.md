@@ -1,3 +1,9 @@
+---
+title: Retrieval and RAG in Rust
+sidebar_label: Retrieval
+description: "Give an agent facts it was never trained on: add texts to an Index, then search by meaning, by words, or both together with hybrid search."
+---
+
 # Retrieval
 
 Retrieval gives an agent facts it was never trained on, such as your help docs or a customer's order history. You add the texts to an `Index` once. When a question comes in, the index finds the texts closest to it in meaning, and the agent answers from those. It is built on [embeddings](embeddings.md).

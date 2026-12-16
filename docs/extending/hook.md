@@ -1,3 +1,9 @@
+---
+title: Write a Hook
+sidebar_label: Hook
+description: "Implement the Hook trait to run code around every model call and tool call an agent makes: log, trace, meter, audit or stop a run."
+---
+
 # Hook
 
 A `Hook` runs your code around every model call and tool call an agent makes, in every conversation. It sees each request, response and tool call, and can end the run. Use one to log, trace, meter, audit, or stop a run that has spent enough. `Tracing`, behind the `tracing` feature, is the built-in hook.

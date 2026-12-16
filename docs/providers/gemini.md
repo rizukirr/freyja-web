@@ -1,3 +1,9 @@
+---
+title: Gemini in Rust
+sidebar_label: Gemini
+description: "Use Google Gemini models from Rust with Freyja, implemented against the Interactions API: capability support, field mapping and quirks."
+---
+
 # Gemini
 
 Implemented against the Interactions API.

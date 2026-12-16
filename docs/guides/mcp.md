@@ -1,3 +1,9 @@
+---
+title: MCP servers in Rust agents
+sidebar_label: MCP servers
+description: Connect a Freyja agent to an MCP server with the freyja-mcp crate, so it uses the server's tools with no tool code of your own.
+---
+
 # MCP servers
 
 [MCP](https://modelcontextprotocol.io) is an open protocol for offering tools to a model. Servers exist for files, GitHub, browsers, databases and much more. The `freyja-mcp` crate connects to one and hands its tools to an agent, so the agent uses them with no tool code of your own.

@@ -1,3 +1,7 @@
+---
+description: See what a Freyja agent does through the tracing crate and the numbers on each Run, and turn token counts into cost.
+---
+
 # Observability
 
 Freyja reports what an agent does through the `tracing` crate and through numbers on the `Run` it returns. This guide covers the events and span it emits, how to see them, and how to count tokens and turn them into cost.

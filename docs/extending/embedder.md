@@ -1,3 +1,9 @@
+---
+title: Write an Embedder
+sidebar_label: Embedder
+description: Implement the Embedder trait to embed text in your own process, with fastembed, candle or ONNX Runtime, or through a service Freyja does not speak.
+---
+
 # Embedder
 
 An `Embedder` turns text into vectors. `Index` uses one to embed the texts it stores and the queries it searches with, and a search tool of your own can use one to embed a query before asking a vector database. `Client` is an embedder for every provider with an embeddings endpoint. Write your own to embed in your process, with fastembed, candle or ONNX Runtime, or to reach an embedding service Freyja does not speak.

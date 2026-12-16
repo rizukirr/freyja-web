@@ -1,3 +1,7 @@
+---
+description: GenerateRequest describes what you want from a model without naming a vendor. Its fields, and the Agent builders that set them.
+---
+
 # Requests
 
 `GenerateRequest` describes what you want from a model, without naming a vendor. An agent builds one for each turn, and the `Agent` builders set its fields, so most code never constructs one by hand:

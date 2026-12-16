@@ -1,3 +1,7 @@
+---
+description: "How to add a dialect to Freyja for a new wire format: the module, dispatch, conversion, streaming and contract tests."
+---
+
 # Adding a dialect
 
 Most new services do not need a new dialect. If a service speaks an existing

@@ -1,3 +1,7 @@
+---
+description: Put an image, a PDF or a recording in a prompt next to the text. Each provider receives it in the shape its API expects.
+---
+
 # Media
 
 Media is how you put an image, a file such as a PDF, or a recording in a prompt. Each is one more part of a user turn, next to the text, and each provider rearranges it into the shape its API expects. Media goes in only. The model returns text.

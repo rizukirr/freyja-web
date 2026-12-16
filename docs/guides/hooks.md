@@ -1,3 +1,7 @@
+---
+description: Run code around every model call and tool call an agent makes, to log, time, audit, count tokens, or end a run that has gone on too long.
+---
+
 # Hooks
 
 A hook is code that runs around every model call and tool call an agent makes, in every conversation. Use one to log, time, audit, count tokens, or end a run that has gone on long enough. A hook watches the loop and can stop it. It cannot change a request, a response or a tool result.

@@ -1,3 +1,7 @@
+---
+description: Reach any hosted inference API that copies an existing wire format, such as OpenAI's or Anthropic's, without waiting for a preset.
+---
+
 # Custom endpoints
 
 Most hosted inference APIs do not invent a wire format. They copy one, usually OpenAI's or Anthropic's, so that existing client libraries work unchanged. Freyja separates the format from the endpoint so you can take advantage of that without waiting for a preset.
