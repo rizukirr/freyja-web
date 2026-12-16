@@ -93,6 +93,30 @@ let hits = index
 
 `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore` can filter, and a store of your own returns an error until it implements `search_filtered`. In Postgres the HNSW index keeps scanning until it finds `k` matching texts, up to pgvector's `hnsw.max_scan_tuples` of 20,000 by default, so a filter that matches very few of many texts can come back short.
 
+## Searching by words too
+
+A search by meaning misses what it has no sense of, such as an error code, a product name or an id, and a search by words misses a paraphrase. `search_hybrid` runs both and merges them:
+
+```rust
+let hits = index.search_hybrid("what does E1042 mean?", 3).await?;
+```
+
+The keyword search runs while the query is embedded, so it adds no wait for the embedding request. Each search looks at the best `4 * k` texts, at least 20, and reciprocal rank fusion merges them by position: a text scores `1 / (61 + rank)` in each list it appears in, summed. A text high in both comes first, and a text only one of them finds can still make the `k`. So a hit's score ranks the hits of one search, and is not a cosine similarity. `search_hybrid_filtered` takes a filter, the way `search_filtered` does.
+
+A text matches the words when it holds any word of the query, in any case, as `freyja::keywords` splits them. There is no stemming, so `refunds` does not find `refund`, and a word as common as `the` still counts a little. The stores rank words their own way:
+
+| Store | Keyword search |
+|---|---|
+| `InMemoryVectors` | BM25, over a word index built by the first keyword search and kept up to date after, so a store never searched by words spends nothing on it |
+| `SqliteVectorStore` | FTS5's BM25, through a full-text index `migrate` creates and keeps in sync |
+| `PgVectorStore` | `ts_rank`, through a GIN index on a stored column of each text's words, in Postgres's `simple` configuration |
+
+`into_tool(...).hybrid()` gives an agent the same search:
+
+```rust
+let tool = index.clone().into_tool("search_docs", "Searches the help docs", 3).hybrid();
+```
+
 ## Giving the search to an agent
 
 `into_tool(name, description, k)` turns the index into a tool. The model calls it with a `query` and reads back the `k` closest texts, numbered, each followed by its metadata, so it can cite a source:
@@ -212,7 +236,7 @@ let index = Index::with_store(embedder, "gemini-embedding-001", InMemoryVectors:
 
 ## Scale
 
-In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `SqliteVectorStore` does the same over the rows of a collection, quick up to tens of thousands. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A keyword search mixed in, or a filter beyond equal values, such as a date range, is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
+In memory, `search` compares the query with every text. That is quick for thousands of texts and slow for millions. `SqliteVectorStore` does the same over the rows of a collection, quick up to tens of thousands. A keyword search goes through each store's word index, so it stays quick in all three. `PgVectorStore` searches through an HNSW index instead, which stays quick at millions. A filter beyond equal values, such as a date range, is a tool of your own, and `Hit::new(text, score)` turns its results into the same `Hit`s an `Index` returns. See [Tool calling](../reference/tools.md).
 
 ## Testing
 
