@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-freyja-mcp = "0.7"
+freyja-mcp = "0.8"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
