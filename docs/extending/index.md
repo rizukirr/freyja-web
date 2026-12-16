@@ -25,7 +25,7 @@ One crate can implement several traits. A crate for a local runtime might ship a
 
 ## Each page
 
-Every trait has a page with the same parts: when to implement it, the trait itself, what each method must and must not do, one or two complete examples, and how to test an implementation with no network and no key. Every complete example on these pages is compiled and tested against Freyja 0.7. The few that use a crate Freyja does not depend on, such as a tokenizer, say so.
+Every trait has a page with the same parts: when to implement it, the trait itself, what each method must and must not do, one or two complete examples, and how to test an implementation with no network and no key. Every complete example on these pages is compiled and tested against Freyja 0.8. The few that use a crate Freyja does not depend on, such as a tokenizer, say so.
 
 ## Publishing a crate
 
