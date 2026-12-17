@@ -66,7 +66,7 @@ let report = Eval::new()
 println!("{report}");
 ```
 
-The report gives the score, each question's score, and the answers that failed. `repeat(3)` asks each question three times, because a model can pass once and fail the next time. See [Scoring answers](../guides/testing.md#scoring-answers) for every option.
+The report gives the score, each question's score, and the answers that failed. `repeat(3)` asks each question three times, because a model can pass once and fail the next time. See [Scoring answers](../guides/testing.md#scoring-answers) for every option, and the [customer support agent](../recipes/support-agent.md#score-its-answers) for two problems an eval found and how they were fixed.
 
 Checking for a phrase works when the system prompt fixes one, such as "not stated". Checking for a tool call works when the right step matters more than the wording. For anything else, write the check as a function.
 
