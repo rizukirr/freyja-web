@@ -70,7 +70,7 @@ All four dialects stream, through the same `.stream` call and the same `StreamEv
 | `OpenAiChat` | Sends `stream_options: {"include_usage": true}`, without which the stream reports no tokens |
 | `OpenAiChat` | Has no end-of-call frame, so `StreamEvent::ToolCall` arrives only when the body closes |
 
-All four have been run against a live endpoint for a text turn. Streamed tool calls have not, and remain covered by recorded fixtures taken from vendor documentation. Full detail in [Streaming](../reference/streaming.md).
+All four have been run against a live endpoint, for a text turn and for a streamed tool call. Full detail in [Streaming](../reference/streaming.md).
 
 ## Choosing between them
 

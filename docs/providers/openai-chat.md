@@ -216,12 +216,13 @@ What it does not cover:
 |---|---|
 | Text generation and tool calling | verified live, on DeepSeek only |
 | Streaming, text | verified live against DeepSeek |
-| Streaming, tool calls | **not** exercised live, on this or any dialect |
+| Streaming, tool calls | verified live against DeepSeek |
 | Images | an `image_url` part accepted on a user, system, assistant, and tool turn |
-| `response_format`, `reasoning_effort` | not exercised, on any endpoint |
+| `reasoning_effort` | verified live against OpenAI, every level |
+| `response_format` | not exercised, on any endpoint |
 
 What one endpoint cannot tell you is how the others behave. "Compatible" is a spectrum, and Groq, Together, OpenRouter, and Ollama are each unverified here.
 
 A text turn has been streamed live through this dialect against DeepSeek: 191 deltas, usage on `Done` via `stream_options.include_usage`, and `into_response` rebuilding the same text. That is one compatible endpoint out of many, and the risk stays highest here, because "compatible" endpoints diverge most in their streaming frames.
 
-Streamed tool calls have not been run anywhere. The frame shapes and the `[DONE]` sentinel come from vendor documentation and are tested against recorded fixtures, with `streamed_response_matches_generate` asserting that a drained stream matches what `generate` builds from the same turn, an offline parity test.
+A streamed tool call has been run against DeepSeek too, with its arguments joined. The frame shapes and the `[DONE]` sentinel are also tested offline against recorded fixtures, with `streamed_response_matches_generate` asserting that a drained stream matches what `generate` builds from the same turn.
