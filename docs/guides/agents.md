@@ -21,7 +21,7 @@ use freyja::{Agent, Client, EndpointPreset};
 let client = Client::from_env(EndpointPreset::OpenAi)?;
 
 let agent = Agent::new(client)
-    .model("gpt-5-mini")
+    .model("gpt-5.4-mini")
     .system("You answer in one sentence.")
     .max_turns(5);
 
@@ -70,7 +70,7 @@ fn add(a: i64, b: i64) -> i64 {
 }
 
 let agent = Agent::new(client)
-    .model("gpt-5-mini")
+    .model("gpt-5.4-mini")
     .system("Use the add tool for arithmetic.")
     .tool(add)
     .max_tokens(500)
