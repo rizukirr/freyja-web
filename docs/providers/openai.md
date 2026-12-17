@@ -173,11 +173,11 @@ What it does not cover, and what is therefore still only as good as the offline 
 |---|---|
 | Text generation and tool calling | verified live |
 | Streaming, text | verified live |
-| Streaming, tool calls | **not** exercised live, on this or any dialect |
+| Streaming, tool calls | verified live |
 | Images, both URL and data URI | not exercised |
-| `response_format`, `reasoning_effort`, `tool_choice` | not exercised |
+| `response_format`, `reasoning_effort`, a forced `tool_choice` | verified live |
 | `previous_response_id` and reasoning item replay | not exercised |
 
-Streaming is verified live for text: a turn against this endpoint produced deltas, carried usage on `Done`, and rebuilt the same text through `into_response`. Streamed tool calls are not. The semantic SSE event names and their payloads come from OpenAI's documentation and are tested against recorded fixtures, with `streamed_response_matches_generate` asserting that a drained stream matches what `generate` builds from the same turn, a parity test, and the only cover the tool-call path has. See [Streaming](../reference/streaming.md).
+Streaming is verified live for text and tool calls: a text turn produced deltas, carried usage on `Done`, and rebuilt the same text through `into_response`, and a streamed tool call arrived with its arguments joined. The event shapes are also tested offline against recorded fixtures, with `streamed_response_matches_generate` asserting that a drained stream matches what `generate` builds from the same turn. See [Streaming](../reference/streaming.md).
 
 To re-check after changes, run an agent with a tool against the endpoint, as [Building an agent](../building-an-agent.md) shows.
