@@ -63,8 +63,11 @@ Starting points, not guarantees. These were correct when written and are **not**
 | Groq | `OpenAiChat` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
 | Together | `OpenAiChat` | `https://api.together.xyz/v1` | `TOGETHER_API_KEY` |
 | OpenRouter | `OpenAiChat` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| Amazon Bedrock | `OpenAiChat` | `https://bedrock-mantle.{region}.api.aws/v1` | `AWS_BEARER_TOKEN_BEDROCK` |
+| Google Vertex AI | `OpenAiChat` | `https://aiplatform.googleapis.com/v1/projects/{project}/locations/{location}/endpoints/openapi` | none, see below |
+| Cohere | `OpenAiChat` | `https://api.cohere.ai/compatibility/v1` | `COHERE_API_KEY` |
 
-Fireworks, xAI, Mistral, and Gemini's own OpenAI-compatible endpoint speak `OpenAiChat` too. Several vendors offer drop-in Claude endpoints that speak `Anthropic`.
+Fireworks, xAI, Mistral, and Gemini's own OpenAI-compatible endpoint speak `OpenAiChat` too. Bedrock takes a Bedrock API key, and reaches Claude, Llama, Mistral and the other models it hosts through this one format. Vertex AI takes a Google Cloud access token, such as the output of `gcloud auth print-access-token`, and names its models with a `google/` prefix, such as `google/gemini-3.5-flash`. That token expires after about an hour, so build a new `Client` with a fresh one before then. Cohere takes its usual API key. Several vendors offer drop-in Claude endpoints that speak `Anthropic`.
 
 Model names are omitted on purpose. They change most often of all, and a wrong one is the single most likely reason a first request fails. Runtimes on your own machine are listed below.
 
