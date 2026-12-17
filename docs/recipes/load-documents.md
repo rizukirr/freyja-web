@@ -1,4 +1,9 @@
-# Load documents into an index
+---
+title: "RAG in Rust: index your documents"
+sidebar_label: Index your documents
+---
+
+# Index your documents
 
 Every Markdown and text file in a folder, split into chunks and added to an index, each chunk carrying the file it came from.
 
@@ -48,13 +53,13 @@ println!("{} (from {})", hits[0].text, hits[0].metadata["source"]);
 
 Files of other types are skipped. The splitter keeps Markdown sections whole up to 1,000 characters, so a heading stays with its paragraph. Plain text splits on paragraphs and sentences the same way.
 
-The `source` in the metadata is how a hit names its file, and how [Update and delete documents](update-documents.md) finds a file's chunks again. The `chunk` number keeps them in order.
+The `source` in the metadata is how a hit names its file, and how [Keep the index up to date](update-documents.md) finds a file's chunks again. The `chunk` number keeps them in order.
 
 `read_dir` reads one folder. The `walkdir` crate walks a tree, and the loop stays the same.
 
 ## PDFs and other formats
 
-An index holds text, so a PDF has to become text first. A crate such as `pdf-extract` does that, and its output goes through the same splitter. When a question is about one PDF, sending the file to the model is simpler. See [Ask about a PDF](ask-a-pdf.md).
+An index holds text, so a PDF has to become text first. A crate such as `pdf-extract` does that, and its output goes through the same splitter. When a question is about one PDF, sending the file to the model is simpler. See [Chat with a PDF](ask-a-pdf.md).
 
 ## Testing it for free
 

@@ -29,7 +29,7 @@ One OpenAI key covers both the chat model and the embeddings. Any provider works
 
 ## Help articles in an index
 
-An [`Index`](../guides/retrieval.md) holds the articles and finds the ones closest to a question. Here they are four sentences, and in practice they are your help center, split into chunks as in [Load documents into an index](load-documents.md).
+An [`Index`](../guides/retrieval.md) holds the articles and finds the ones closest to a question. Here they are four sentences, and in practice they are your help center, split into chunks as in [Index your documents](load-documents.md).
 
 ```rust
 use freyja::{Client, EndpointPreset, Index};
