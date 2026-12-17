@@ -10,6 +10,9 @@ export default {
     ]},
     {type: 'category', label: 'Build with Freyja', collapsed: false, items: [
       'building-an-agent', 'calling-the-model-directly',
+      {type: 'category', label: 'Designing agents', items: [
+        'design/system-prompt', 'design/tools', 'design/grounding', 'design/safety', 'design/testing'
+      ]},
       {type: 'category', label: 'Recipes', items: [
         {type: 'category', label: 'Build an agent', collapsed: false, items: ['recipes/support-agent', 'recipes/long-term-memory', 'recipes/load-documents', 'recipes/update-documents']},
         {type: 'category', label: 'Chat', collapsed: false, items: ['recipes/ask-a-pdf', 'recipes/long-conversations']}

@@ -161,6 +161,16 @@ agent> Refund issued for A1002.
 
 The first answer came from the help articles. For the second, the agent looked up the order, asked to refund it, and waited until the approval came in.
 
+## Why it's written this way
+
+Each part of this agent follows a practice from [Designing agents](../design/system-prompt.md):
+
+- The system prompt names when to use each tool, "search the help articles before answering" and "look up an order before talking about it". See [Writing the system prompt](../design/system-prompt.md).
+- Each tool does one job, has a verb-and-noun name, and a description that says what comes back. See [Designing tools](../design/tools.md).
+- Policy answers come only from the help articles, found with hybrid search. See [Grounding answers](../design/grounding.md).
+- The refund is guarded in code, so it waits for a person whatever the model or the customer says. See [Keeping agents safe](../design/safety.md).
+- `max_turns` caps how many model calls one message can take. See [Keeping agents safe](../design/safety.md#limit-how-much-a-run-can-do).
+
 ## Before it talks to real customers
 
 - **Scope tools to the customer.** As written, anyone can ask about any order id. Pass the signed-in customer in a [`Context`](../reference/tools.md) and check it inside `lookup_order` and `refund_order`.
