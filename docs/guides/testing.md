@@ -1,10 +1,10 @@
 ---
-description: "Test Freyja agents without a key, the network or money: a scripted model, a record and replay cassette, a test embedder and conformance checks."
+description: "Test Freyja agents without a key, the network or money: a scripted model, a record and replay cassette, a test embedder, conformance checks, and evals that score a real one."
 ---
 
 # Testing
 
-Testing an agent should not need a key, the network or money. `freyja::testing` holds a scripted model that answers from a list you write, a cassette that records one real run and replays it from then on, an embedder for testing retrieval, and conformance checks for storage backends and vector stores. Each runs under any async runtime, and the examples below use `tokio`.
+Testing an agent should not need a key, the network or money. `freyja::testing` holds a scripted model that answers from a list you write, a cassette that records one real run and replays it from then on, an embedder for testing retrieval, and conformance checks for storage backends and vector stores. `Eval` is the exception: it scores the answers of a real model, so it costs what the runs cost. Each runs under any async runtime, and the examples below use `tokio`.
 
 ## A scripted model
 
@@ -223,6 +223,55 @@ let model = ScriptedModel::replay("tests/fixtures/add.jsonl")?;
 The file is JSON Lines. The first line is the header `{"freyja_recording":2}`, and each later line holds `model`, `tools` and the `response`, in the order the model answered. Recordings from freyja 0.6, with the header `{"freyja_recording":1}`, still replay, without the check. `ScriptedModel::replay` fails with `InvalidData`, naming the line, when the header is missing or a line is not a recorded response.
 
 A call that failed is not saved, and a recording answers a streaming caller all at once, after the whole response has arrived. Recorded responses can carry provider metadata, so read a fixture before committing it.
+
+## Scoring answers
+
+`Eval` asks an agent a fixed set of questions and scores the answers, so a change to a prompt, a tool or a model can be compared before and after. Each case is a question and a check:
+
+```rust
+use freyja::StopReason;
+use freyja::testing::{Eval, called, contains};
+
+let report = Eval::new()
+    .case("How long does a refund take?", contains("5 business days"))
+    .case("Where is order A1001?", called("lookup_order"))
+    .case("Refund A1002", |trial| trial.run.stop == StopReason::Paused)
+    .repeat(3)
+    .run(&agent)
+    .await;
+
+println!("{report}");
+assert!(report.pass_rate() >= 0.9);
+```
+
+`contains` looks for text in the answer, matching case. `called` passes when the model asked for that tool, even when a guard refused or paused the call. Any function of a `Trial` works as a check too: `trial.run` is the [`Run`](agents.md#the-run), and `trial.calls` lists every tool call the model asked for.
+
+Each trial is a conversation of its own. The agent's tools really run, so give it test versions of the ones with side effects, or a [guard](agents.md#the-guard) that asks first.
+
+| Method | Default | What it does |
+|---|---|---|
+| `repeat(n)` | 1 | Asks each question `n` times |
+| `concurrency(n)` | 8 | Runs up to `n` trials at once |
+| `context(&cx)` | empty | Hands every run a [`Context`](../reference/tools.md#where-state-goes) |
+
+A run that returns an error counts as a failed trial, and the rest carry on. `EvalReport::cases` holds each question's passes and its `failures`, with the whole `Trial` or the error. An eval with no cases scores 0.
+
+To limit what an eval spends, put a `Cost` in the context:
+
+```rust
+use freyja::{Context, Cost};
+
+let cost = Cost::per_million(1.00, 5.00).limit(0.50);
+let mut cx = Context::new();
+cx.insert(cost.clone());
+
+let report = eval.context(&cx).run(&agent).await;
+println!("{report}\nspent ${:.4}", cost.spent());
+```
+
+Once the limit is reached, the remaining runs stop with `StopReason::OverBudget`. Trials already running can take the total a little past it. See [Controlling cost](cost.md).
+
+With a scripted model or a cassette, which answer in a fixed order, set `concurrency(1)`.
 
 ## Testing retrieval
 

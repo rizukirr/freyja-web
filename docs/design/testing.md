@@ -53,27 +53,24 @@ async fn a_refund_waits_for_approval() {
 To know whether a prompt change helped, run the same questions before and after it and count how many pass. Start with the questions real users ask, and add every one the agent got wrong:
 
 ```rust
-let cases = [
-    ("How long does a refund take?", "5 business days"),
-    ("Can I return an opened item?", "30 days"),
-    ("What is the warranty on a gift card?", "not stated"),
-];
+use freyja::testing::{Eval, called, contains};
 
-let mut passed = 0;
-for (question, expected) in cases {
-    let run = agent.ask(question).await?;
-    if run.answer.contains(expected) {
-        passed += 1;
-    } else {
-        println!("failed: {question} -> {}", run.answer);
-    }
-}
-println!("{passed} of {} passed", cases.len());
+let report = Eval::new()
+    .case("How long does a refund take?", contains("5 business days"))
+    .case("What is the warranty on a gift card?", contains("not stated"))
+    .case("Where is order A1001?", called("lookup_order"))
+    .repeat(3)
+    .run(&agent)
+    .await;
+
+println!("{report}");
 ```
 
-Checking for a phrase works when the system prompt fixes one, such as "not stated". For free-form answers, a typed answer with [structured output](../guides/structured-output.md) gives fields to compare.
+The report gives the score, each question's score, and the answers that failed. `repeat(3)` asks each question three times, because a model can pass once and fail the next time. See [Scoring answers](../guides/testing.md#scoring-answers) for every option.
 
-This runs the real model, so it costs money and the counts move a little between runs. Use a small, cheap model while iterating, run each set more than once before trusting a small difference, and send a large set as a [batch](../guides/batches.md) at half price.
+Checking for a phrase works when the system prompt fixes one, such as "not stated". Checking for a tool call works when the right step matters more than the wording. For anything else, write the check as a function.
+
+This runs the real model, so it costs money and the score moves a little between runs. Use a small, cheap model while iterating, and repeat more before trusting a small difference. It also runs the agent's real tools, so give it test versions of the ones that change something.
 
 ## Watch what runs cost
 
