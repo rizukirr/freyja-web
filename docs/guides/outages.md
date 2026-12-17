@@ -35,7 +35,7 @@ A stream is retried only until it starts. A failure after events arrived is retu
 use freyja::{Agent, Client, EndpointPreset, Fallback, Retry};
 
 let primary = Client::from_env(EndpointPreset::Anthropic.config().default_model("claude-sonnet-5-5"))?;
-let backup = Client::from_env(EndpointPreset::OpenAi.config().default_model("gpt-5-mini"))?;
+let backup = Client::from_env(EndpointPreset::OpenAi.config().default_model("gpt-5.4-mini"))?;
 let model = Fallback::new(
     Retry::new(primary, |wait| tokio::time::sleep(wait)),
     Retry::new(backup, |wait| tokio::time::sleep(wait)),
