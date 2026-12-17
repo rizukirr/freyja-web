@@ -43,7 +43,7 @@ let client = Client::custom(
 let agent = Agent::new(client);
 ```
 
-That covers DeepSeek, Groq, Together, Fireworks, OpenRouter, Ollama, vLLM, LM Studio, xAI, Mistral, and Gemini's own OpenAI-compatible endpoint, among others. [Custom providers](custom.md) has base URLs to start from and the full builder.
+That covers DeepSeek, Groq, Together, Fireworks, OpenRouter, Ollama, vLLM, LM Studio, xAI, Mistral, Amazon Bedrock, Google Vertex AI, Cohere, and Gemini's own OpenAI-compatible endpoint, among others. [Custom providers](custom.md) has base URLs to start from and the full builder.
 
 **Why these are not built in.** A preset is a standing promise that a URL and a default model are still current, and third-party endpoints change both faster than this library could verify. A stale preset fails at the vendor with a confusing 404; a missing one fails locally with a clear message, or does not fail at all because you supplied the current URL. Keeping the list short is what keeps it trustworthy.
 
