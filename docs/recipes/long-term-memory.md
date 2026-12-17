@@ -1,4 +1,6 @@
 ---
+title: Give an AI agent long-term memory
+sidebar_label: Long-term memory
 description: "Keep facts across conversations: store them in an index, let the model save new ones with a tool, and let Recall add matching facts to each request."
 ---
 

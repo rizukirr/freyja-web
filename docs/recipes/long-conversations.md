@@ -1,8 +1,10 @@
 ---
+title: Keep chat history across restarts
+sidebar_label: Chat history across restarts
 description: A chat that lasts days, across restarts, with one conversation per user, kept in storage that outlives the process.
 ---
 
-# Long conversations
+# Chat history across restarts
 
 A chat that lasts days, across restarts, with one conversation per user. Freyja keeps a conversation in whatever storage you give it, and a storage that outlives the process is all it takes.
 

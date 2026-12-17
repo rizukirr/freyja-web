@@ -83,7 +83,7 @@ let deleted = index.delete(&json!({"source": "handbook.md"})).await?;
 println!("deleted {deleted} chunks");
 ```
 
-A filter that is not an object with at least one key is an error and deletes nothing. `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore` can delete, and a store of your own returns an error until it implements `delete`. To replace a changed file, see [Update and delete documents](../recipes/update-documents.md).
+A filter that is not an object with at least one key is an error and deletes nothing. `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore` can delete, and a store of your own returns an error until it implements `delete`. To replace a changed file, see [Keep the index up to date](../recipes/update-documents.md).
 
 ## Searching some of the texts
 

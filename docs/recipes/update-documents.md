@@ -1,14 +1,16 @@
 ---
+title: "RAG in Rust: update and delete documents"
+sidebar_label: Keep the index up to date
 description: "Replace a changed file in an index by deleting its chunks with Index::delete and adding the new ones, on any of the bundled vector stores."
 ---
 
-# Update and delete documents
+# Keep the index up to date
 
 `Index::delete` deletes every chunk whose metadata matches a filter, so a changed file is replaced by deleting its chunks and adding the new ones. It works on `InMemoryVectors`, `SqliteVectorStore` and `PgVectorStore`.
 
 ## Replacing a file
 
-Give every chunk a `source`, as [Load documents into an index](load-documents.md) does, and a file's chunks are one `delete` away.
+Give every chunk a `source`, as [Index your documents](load-documents.md) does, and a file's chunks are one `delete` away.
 
 ```rust
 use freyja::{Document, Index};

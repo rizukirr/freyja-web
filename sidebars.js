@@ -11,7 +11,9 @@ export default {
     {type: 'category', label: 'Build with Freyja', collapsed: false, items: [
       'building-an-agent', 'calling-the-model-directly',
       {type: 'category', label: 'Recipes', items: [
-        'recipes/support-agent', 'recipes/ask-a-pdf', 'recipes/load-documents', 'recipes/update-documents', 'recipes/long-term-memory', 'recipes/long-conversations'
+        {type: 'category', label: 'Build an agent', collapsed: false, items: ['recipes/support-agent', 'recipes/long-term-memory']},
+        {type: 'category', label: 'RAG', collapsed: false, items: ['recipes/load-documents', 'recipes/update-documents']},
+        {type: 'category', label: 'Chat', collapsed: false, items: ['recipes/ask-a-pdf', 'recipes/long-conversations']}
       ]},
       {type: 'category', label: 'Extending Freyja', link: {type: 'doc', id: 'extending/index'}, items: [
         'extending/storage', 'extending/tool', 'extending/model', 'extending/embedder',
