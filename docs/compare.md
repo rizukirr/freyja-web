@@ -15,7 +15,7 @@ The comparison was checked against each project's own README and docs.rs pages i
 | | Freyja | Rig | genai | async-openai |
 |---|---|---|---|---|
 | What it is | LLM client and agent library | Agent framework and coding-agent harness | Multi-provider chat client | Client for the OpenAI API |
-| Providers | OpenAI, Anthropic, Gemini built in, and any endpoint that speaks one of four wire formats | About 27 provider modules | Many adapters, including OpenAI, Anthropic, Gemini, Ollama, Groq and DeepSeek, plus custom OpenAI-compatible endpoints | OpenAI, Azure, and OpenAI-compatible endpoints |
+| Providers | OpenAI, Anthropic, Gemini built in, and any endpoint that speaks one of four wire formats | About 27 built-in providers, such as OpenAI, Anthropic, Gemini, Ollama, Groq and DeepSeek | Many adapters, including OpenAI, Anthropic, Gemini, Ollama, Groq and DeepSeek, plus custom OpenAI-compatible endpoints | OpenAI, Azure, and OpenAI-compatible endpoints |
 | One request type for every provider | Yes | Shared agent API, a client per provider | Yes | OpenAI types only |
 | Runs the tool-calling loop | Yes | Yes | Not documented | Not documented |
 | Tools | `#[tool]` turns a Rust function into one | Yes | Function-calling types | Not documented |
