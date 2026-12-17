@@ -2,7 +2,7 @@ export default {
   guide: [
     {type: 'doc', id: 'index', label: 'Documentation'},
     {type: 'category', label: 'Start here', collapsed: false, items: [
-      'introduction', 'getting-started', 'concepts', 'features'
+      'introduction', 'getting-started', 'concepts', 'features', 'compare'
     ]},
     {type: 'category', label: 'Core concepts', collapsed: false, items: [
       'guides/agents', 'guides/conversations', 'guides/memory', 'guides/hooks', 'guides/human-approval',
