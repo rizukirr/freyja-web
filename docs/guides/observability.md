@@ -4,7 +4,7 @@ description: See what a Freyja agent does through the tracing crate and the numb
 
 # Observability
 
-Freyja reports what an agent does through the `tracing` crate and through numbers on the `Run` it returns. This guide covers the events and span it emits, how to see them, and how to count tokens and turn them into cost.
+Freyja reports what an agent does through the `tracing` crate and through numbers on the `Run` it returns. This guide covers the events and spans it emits, how to send them to OpenTelemetry, how to see them, and how to count tokens and turn them into cost.
 
 ## Turn it on
 
@@ -66,6 +66,8 @@ The span starts empty and records its fields when the run ends:
 | `input_tokens`, `output_tokens`, `total_tokens` | The run returned |
 | `error` | The run failed with an `Error` instead |
 
+Under the run span, each model call runs in a `chat` span and each tool call in an `execute_tool` span, as the next section describes.
+
 ## Seeing the events
 
 `tracing-subscriber` is a separate crate you add yourself. It is not part of Freyja. Its `fmt` subscriber prints events to the terminal:
@@ -81,7 +83,66 @@ let agent = Agent::new(client).tool(add).hook(freyja::Tracing::new());
 let run = agent.ask("What is 20 + 22?").await?;
 ```
 
-This example calls a real model, so it needs a key and network. With the crate's `env-filter` feature, `fmt::init()` reads `RUST_LOG`, so `RUST_LOG=freyja=info` shows only Freyja's events. For a metrics pipeline or an OpenTelemetry exporter, install the matching subscriber layer instead. The events and the span are the same either way.
+This example calls a real model, so it needs a key and network. With the crate's `env-filter` feature, `fmt::init()` reads `RUST_LOG`, so `RUST_LOG=freyja=info` shows only Freyja's events. For a metrics pipeline, install the matching subscriber layer instead. For OpenTelemetry, see the next section.
+
+## OpenTelemetry
+
+The spans follow OpenTelemetry's [semantic conventions for generative AI](https://github.com/open-telemetry/semantic-conventions-genai), so a trace backend shows a run as a tree: the agent at the top, and every model call and tool call under it with its own duration.
+
+```
+invoke_agent                      gen_ai.usage.input_tokens=22
+├── chat gpt-5.4-mini             gen_ai.usage.input_tokens=10
+├── execute_tool lookup_order
+└── chat gpt-5.4-mini             gen_ai.usage.input_tokens=12
+```
+
+| Span | Name in OpenTelemetry | Attributes |
+|---|---|---|
+| `run` | `invoke_agent` | `gen_ai.operation.name`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, and the fields in the table above |
+| `chat` | `chat {model}`, or `chat` when the agent does not set `Agent::model` | `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.response.id`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens` |
+| `execute_tool` | `execute_tool {tool}` | `gen_ai.operation.name`, `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.type` |
+
+A `chat` span is of kind client and the others are internal. `gen_ai.provider.name` is the endpoint's name in lower case, and `gcp.gemini` for Gemini. A failed model call marks its span and the run span as errors and sets `error.type` to the HTTP status, or to the kind of failure when there is none. A tool that fails or does not exist marks its span the same way. Message text, tool arguments and tool output are never put on a span.
+
+The conventions are still marked as in development, so attribute names may change in a later release.
+
+### Send spans to a collector
+
+`tracing-opentelemetry` turns the spans into OpenTelemetry spans, and `opentelemetry-otlp` sends them to anything that accepts OTLP over HTTP, such as an OpenTelemetry Collector or Jaeger. Keep the `opentelemetry` crates on the version `tracing-opentelemetry` depends on.
+
+```bash
+cargo add freyja --features tracing
+cargo add tracing-subscriber tracing-opentelemetry@0.34
+cargo add opentelemetry@0.33
+cargo add opentelemetry_sdk@0.33 --features trace
+cargo add opentelemetry-otlp@0.33 --features http-proto,reqwest-blocking-client,trace
+```
+
+```rust
+use opentelemetry::trace::TracerProvider as _;
+use opentelemetry_sdk::trace::SdkTracerProvider;
+use tracing_subscriber::layer::SubscriberExt;
+use tracing_subscriber::util::SubscriberInitExt;
+
+let provider = SdkTracerProvider::builder()
+    .with_batch_exporter(
+        opentelemetry_otlp::SpanExporter::builder()
+            .with_http()
+            .build()?,
+    )
+    .build();
+tracing_subscriber::registry()
+    .with(tracing_opentelemetry::layer().with_tracer(provider.tracer("my-agent")))
+    .init();
+
+// Build and run agents as usual. Every run is now a trace.
+
+provider.shutdown()?;
+```
+
+The exporter sends to `http://localhost:4318` unless `OTEL_EXPORTER_OTLP_ENDPOINT` says otherwise. Call `shutdown` before the program exits, so the last batch is sent.
+
+The `Tracing` hook is optional here. Without it the spans carry everything above. With it, each span also gets the hook's events.
 
 ## Tokens and cost
 

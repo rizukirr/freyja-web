@@ -28,6 +28,7 @@ The comparison was checked against each project's own README and docs.rs pages i
 | Token budget that stops a run | `Agent::token_budget` | An example built with hooks | Not documented | Not documented |
 | Provider batch APIs | OpenAI and Anthropic | Not documented | Not documented | OpenAI |
 | A setting the provider cannot honour | Refused with an error before anything is sent | Not documented | Not documented | Not documented |
+| OpenTelemetry spans | With the `tracing` feature, following the GenAI semantic conventions | Yes | Not documented | Not documented |
 | Test helpers | Scripted model, record and replay, conformance checks | Record and replay | Not documented | Not documented |
 
 ## What Freyja does differently
@@ -44,7 +45,7 @@ The comparison was checked against each project's own README and docs.rs pages i
 
 ## When to choose something else
 
-Choose **Rig** if you need a provider or vector database Freyja does not reach. It supports far more of both, and it has OpenTelemetry tracing built in.
+Choose **Rig** if you need a provider or vector database Freyja does not reach. It supports far more of both.
 
 Choose **genai** if you only need chat across several providers, with streaming and embeddings, and no agent loop.
 
