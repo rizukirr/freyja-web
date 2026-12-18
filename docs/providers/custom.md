@@ -90,6 +90,8 @@ let client = Client::without_key(config);
 
 Freyja needs a model name on every request, so set `default_model` or `Agent::model`. A runtime serving one model ignores the name, and any value works. A runtime serving several picks the model by it.
 
+[`examples/local.rs`](https://github.com/rizukirr/Freyja/blob/main/examples/local.rs) runs an agent with a tool this way on Ollama. Run `ollama pull qwen3`, then `cargo run --example local`. Set `LOCAL_BASE_URL` and `LOCAL_MODEL` to point it at another runtime from the table above.
+
 | Runtime | Usual base URL | Needed for tool calls |
 |---|---|---|
 | llama.cpp (`llama serve`, `llama-server`) | `http://localhost:8080/v1` | `--jinja` |

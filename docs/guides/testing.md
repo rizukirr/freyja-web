@@ -244,7 +244,7 @@ println!("{report}");
 assert!(report.pass_rate() >= 0.9);
 ```
 
-`contains` looks for text in the answer, matching case. `called` passes when the model asked for that tool, even when a guard refused or paused the call. Any function of a `Trial` works as a check too: `trial.run` is the [`Run`](agents.md#the-run), and `trial.calls` lists every tool call the model asked for.
+`contains` looks for text in the answer, matching case, and `contains_ignore_case` ignores case, so "Declined" passes a check for "declined". `called` passes when the model asked for that tool, even when a guard refused or paused the call. Any function of a `Trial` works as a check too: `trial.run` is the [`Run`](agents.md#the-run), and `trial.calls` lists every tool call the model asked for.
 
 Each trial is a conversation of its own. The agent's tools really run, so give it test versions of the ones with side effects, or a [guard](agents.md#the-guard) that asks first.
 

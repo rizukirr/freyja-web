@@ -32,6 +32,8 @@ println!("{}", second.answer);
 println!("{} of {} input tokens read from cache", second.usage.cached_input_tokens, second.usage.input_tokens);
 ```
 
+[`examples/ask_pdf.rs`](https://github.com/rizukirr/Freyja/blob/main/examples/ask_pdf.rs) is this code as a program you can run: `cargo run --example ask_pdf -- contract.pdf`.
+
 The PDF goes in once, on the first turn, and the conversation keeps it in the transcript. Every later question is sent with it, so the model can answer from the whole document each time.
 
 That resend is what prompt caching pays for. Anthropic caches the transcript on every turn, so the follow-up reads the PDF back at a tenth of the input price. On a one-page PDF the second question read 1,657 of its 1,677 input tokens from cache. OpenAI and Gemini cache on their own. See [Prompt caching](../providers/anthropic.md#prompt-caching).
