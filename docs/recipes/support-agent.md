@@ -28,9 +28,23 @@ export OPENAI_API_KEY=sk-...
 
 One OpenAI key covers both the chat model and the embeddings. Any provider works for the chat, see [Providers](../providers/README.md).
 
+Everything goes in `src/main.rs`. Freyja is async, so the program runs inside an `async fn main` on Tokio:
+
+```rust
+// The `use` lines from each section go here, and the two tools from "Tools for orders".
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // The index, the agent and the chat loop go here, in that order.
+    Ok(())
+}
+```
+
+Each section below says where its code goes, and [`examples/support.rs`](https://github.com/rizukirr/Freyja/blob/main/examples/support.rs) is the finished file.
+
 ## Help articles in an index
 
-An [`Index`](../guides/retrieval.md) holds the articles and finds the ones closest to a question. Here they are four sentences, and in practice they are your help center, split into chunks as in [Index your documents](load-documents.md).
+An [`Index`](../guides/retrieval.md) holds the articles and finds the ones closest to a question. Here they are four sentences, and in practice they are your help center, split into chunks as in [Index your documents](load-documents.md). This code goes at the top of `main`:
 
 ```rust
 use freyja::{Client, EndpointPreset, Index};
@@ -51,7 +65,7 @@ The agent will search them with [hybrid search](../guides/retrieval.md#searching
 
 ## Tools for orders
 
-A tool is a Rust function with `#[tool]`. Freyja writes the JSON schema the model sees from the function's arguments, and runs the function when the model asks.
+A tool is a Rust function with `#[tool]`. Freyja writes the JSON schema the model sees from the function's arguments, and runs the function when the model asks. These two functions go above `main`:
 
 ```rust
 use freyja::tool;
@@ -75,7 +89,7 @@ In a real shop these call your order system. A tool can be `async fn`, and see [
 
 ## The agent
 
-The agent gets a system prompt, the three tools, and a guard. The guard runs before every tool call and answers `Allow`, `Deny` or `Ask`. `Ask` pauses the run before the refund happens.
+The agent gets a system prompt, the three tools, and a guard. The guard runs before every tool call and answers `Allow`, `Deny` or `Ask`. `Ask` pauses the run before the refund happens. This goes in `main`, after the index:
 
 ```rust
 use freyja::{Agent, Decision};
@@ -104,7 +118,7 @@ let agent = Agent::new(client)
 
 A conversation keeps the transcript in storage. `JsonlStorage` writes it to a file, so a paused refund is still waiting after the program restarts.
 
-When a run stops with `StopReason::Paused`, `pending` lists the calls waiting for a person, and `resume` carries on with their decision.
+When a run stops with `StopReason::Paused`, `pending` lists the calls waiting for a person, and `resume` carries on with their decision. This loop is the last thing in `main`, just before `Ok(())`:
 
 ```rust
 use freyja::{JsonlStorage, StopReason};
