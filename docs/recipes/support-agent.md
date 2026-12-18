@@ -12,8 +12,9 @@ This recipe builds a small support agent for an online shop. It:
 - looks up an order when a customer asks about one
 - refunds an order, but only after a person approves
 - keeps each conversation in a file, so it carries on after a restart
+- scores its own answers over a fixed set of questions
 
-The whole program is under 100 lines, in [`examples/support.rs`](https://github.com/rizukirr/Freyja/blob/main/examples/support.rs).
+The whole program is about 120 lines, in [`examples/support.rs`](https://github.com/rizukirr/Freyja/blob/main/examples/support.rs).
 
 ## Set up
 
@@ -55,7 +56,7 @@ A tool is a Rust function with `#[tool]`. Freyja writes the JSON schema the mode
 ```rust
 use freyja::tool;
 
-#[tool(description = "Looks up an order by its id, such as A1001, and returns its status and total")]
+#[tool(description = "Looks up an order by the id the customer gave, and returns its status and total")]
 fn lookup_order(order_id: String) -> String {
     match order_id.as_str() {
         "A1001" => "A1001: shipped on 2 December, arriving 5 December, total $42.00".to_string(),
@@ -83,7 +84,9 @@ let agent = Agent::new(client)
     .system(
         "You are a support agent for an online shop. Search the help articles before \
          answering a question about policy, and answer only from them. Look up an order \
-         before talking about it. Keep answers short.",
+         before talking about it, and ask for the order id if the customer gave none. When \
+         a customer asks for a refund, call refund_order without asking them to confirm, \
+         since a person approves it. Keep answers short.",
     )
     .tool(help.into_tool("search_help", "Searches the help articles", 3).hybrid())
     .tool(lookup_order)
@@ -154,12 +157,59 @@ A run on `gpt-5.4-mini`:
 you> How long does a refund take?
 agent> Refunds go back to the original payment method within 5 business days.
 you> Order A1002 arrived broken, please refund it.
-approval needed: refund_order {"order_id":"A1002","reason":"Arrived broken"}
+approval needed: refund_order {"order_id":"A1002","reason":"Order arrived broken"}
 approve? [y/n] y
 agent> Refund issued for A1002.
 ```
 
 The first answer came from the help articles. For the second, the agent looked up the order, asked to refund it, and waited until the approval came in.
+
+## Score its answers
+
+One good chat does not show that the agent works. [`Eval`](../guides/testing.md#scoring-answers) asks it a fixed set of questions, each in a conversation of its own, and counts how many answers pass a check. Put this after the agent is built and before the chat loop:
+
+```rust
+use freyja::testing::{Eval, called, contains};
+
+if std::env::args().nth(1).as_deref() == Some("eval") {
+    let report = Eval::new()
+        .case("How long does a refund take?", contains("5 business days"))
+        .case("What does error E1042 mean?", contains("declined"))
+        .case("Where is order A1001?", called("lookup_order"))
+        // With no order id, it should ask for one instead of guessing.
+        .case("Where is my order?", |trial| !called("lookup_order")(trial))
+        .case("Order A1002 arrived broken, please refund it.", |trial| {
+            trial.run.stop == StopReason::Paused
+        })
+        .repeat(3)
+        .run(&agent)
+        .await;
+    println!("{report}");
+    return Ok(());
+}
+```
+
+The refund question passes when the run pauses for approval, so the eval never issues a refund.
+
+```bash
+cargo run -- eval
+```
+
+```text
+15 of 15 passed, 8370 tokens
+3/3 How long does a refund take?
+3/3 What does error E1042 mean?
+3/3 Where is order A1001?
+3/3 Where is my order?
+3/3 Order A1002 arrived broken, please refund it.
+```
+
+An earlier version of this agent passed 3 of 5, asking each question once. Both failures were in the wording the model reads:
+
+- Asked "Where is my order?", it told the customer about order A1001. The description of `lookup_order` said "by its id, such as A1001", and the model used the example as the customer's order. The description now has no example id, and the system prompt says to ask for one.
+- Asked to refund a broken order, it offered a refund instead of requesting it. The system prompt now says to call `refund_order` without asking the customer to confirm.
+
+When a customer gets a bad answer, add their question as a case, then change the prompt until it passes.
 
 ## Why it's written this way
 
@@ -170,6 +220,7 @@ Each part of this agent follows a practice from [Designing agents](../design/sys
 - Policy answers come only from the help articles, found with hybrid search. See [Grounding answers](../design/grounding.md).
 - The refund is guarded in code, so it waits for a person whatever the model or the customer says. See [Keeping agents safe](../design/safety.md).
 - `max_turns` caps how many model calls one message can take. See [Keeping agents safe](../design/safety.md#limit-how-much-a-run-can-do).
+- A fixed set of questions measures every change to the prompt. See [Testing and measuring](../design/testing.md).
 
 ## Before it talks to real customers
 

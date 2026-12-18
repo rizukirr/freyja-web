@@ -21,13 +21,13 @@ Each tool's definition is sent with every request, so an agent with forty tools 
 The description is where the model learns when to call the tool and what comes back. Write it for someone who has never seen your code:
 
 ```rust
-#[tool(description = "Looks up an order by its id, such as A1001, and returns its status and total")]
+#[tool(description = "Looks up an order by the id the customer gave, and returns its status and total")]
 fn lookup_order(order_id: String) -> String {
     // ...
 }
 ```
 
-The example id shows the format. "Returns its status and total" tells the model it does not need a second tool for the total.
+"The id the customer gave" tells the model where the argument comes from. Be careful with an example value such as "A1001" here, because the model can use it as a real one. The [customer support agent](../recipes/support-agent.md#score-its-answers) did exactly that when a customer gave no id. "Returns its status and total" tells the model it does not need a second tool for the total.
 
 ## Few arguments, typed
 

@@ -29,11 +29,13 @@ The model decides on its own whether to call a tool. Left alone it often answers
 .system(
     "You are a support agent for an online shop. Search the help articles before \
      answering a question about policy, and answer only from them. Look up an order \
-     before talking about it. Keep answers short.",
+     before talking about it, and ask for the order id if the customer gave none. When \
+     a customer asks for a refund, call refund_order without asking them to confirm, \
+     since a person approves it. Keep answers short.",
 )
 ```
 
-That is the prompt of the [customer support agent](../recipes/support-agent.md). Each rule points at one tool: "search the help articles" at `search_help`, "look up an order" at `lookup_order`.
+That is the prompt of the [customer support agent](../recipes/support-agent.md). Each rule points at one tool: "search the help articles" at `search_help`, "look up an order" at `lookup_order`, "asks for a refund" at `refund_order`.
 
 What a tool does and what its arguments mean belongs in the tool's own description, which the model reads next to the tool. The system prompt says when, the description says what. See [Designing tools](tools.md).
 
