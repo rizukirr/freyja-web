@@ -12,7 +12,7 @@ The model never runs anything. It asks, the agent executes your tool in your pro
 
 ## Step 1: declare the tool
 
-`#[tool]` turns a typed function into a value implementing `Tool`. The function name becomes the model-visible name, its parameters become a JSON Schema, and its return value is sent back as text when it is a string and as JSON otherwise.
+`#[tool]` turns a typed function into a value implementing `Tool`. The function name becomes the model-visible name, its parameters become a JSON Schema, and its return value is sent back as text when it is a string and as JSON otherwise. To keep tools in another module, declare them `pub fn` and pass `tools::add`.
 
 ```rust
 use freyja::{Agent, tool};

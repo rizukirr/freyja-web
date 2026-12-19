@@ -8,7 +8,7 @@ description: "How Freyja compares with Rig, genai and async-openai, the other Ru
 
 Rust has several good crates for working with language models. This page compares Freyja with the three that come up most often: [Rig](https://github.com/0xPlaygrounds/rig), [genai](https://github.com/jeremychone/rust-genai) and [async-openai](https://github.com/64bit/async-openai). Each one is a sound choice for some projects, and the last section says which.
 
-The comparison was checked against each project's own README and docs.rs pages in December 2026, for Rig 0.47, genai 0.7, async-openai 0.43 and Freyja 0.9. All four are pre-1.0 and change quickly, so check the current docs before deciding. "Not documented" means the pages we read do not mention it, not that it is impossible.
+The comparison was checked against each project's own README and docs.rs pages in December 2026, for Rig 0.47, genai 0.7, async-openai 0.43 and Freyja 0.10. All four are pre-1.0 and change quickly, so check the current docs before deciding. "Not documented" means the pages we read do not mention it, not that it is impossible.
 
 ## At a glance
 
