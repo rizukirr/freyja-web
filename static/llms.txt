@@ -20,6 +20,7 @@
 - [Retrieval](https://rizukirr.github.io/freyja-web/docs/guides/retrieval/): search texts by meaning, by words, or both
 - [MCP servers](https://rizukirr.github.io/freyja-web/docs/guides/mcp/): use an MCP server's tools from an agent
 - [Human approval](https://rizukirr.github.io/freyja-web/docs/guides/human-approval/): pause before a tool runs
+- [Long-running agents](https://rizukirr.github.io/freyja-web/docs/guides/long-running-agents/): continue a failed run, stay inside the context limit, message a running agent
 - [Multi-agent](https://rizukirr.github.io/freyja-web/docs/guides/multi-agent/): agents as tools, and teams of agents
 - [Workflows](https://rizukirr.github.io/freyja-web/docs/guides/workflows/): compose agent calls in plain async Rust
 - [Cost](https://rizukirr.github.io/freyja-web/docs/guides/cost/): token limits, pricing, prompt caching and batches

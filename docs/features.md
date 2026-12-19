@@ -44,6 +44,9 @@ Streaming delivers the same answer incrementally, and a drained stream converts 
 | Token budgets | `Agent::token_budget` ends a run with `StopReason::OverBudget`, see [Observability](guides/cost.md#token-budget) |
 | Record and replay | `ScriptedModel` scripts answers, usage and failures, `Cassette` records a real run once and replays it after, and `HashEmbedder` tests retrieval, all with no key, see [Testing](guides/testing.md) |
 | Pause and resume | A guard answers `Decision::Ask`, and `Conversation::resume` carries on, even after a restart, see [Human approval](guides/human-approval.md) |
+| Continuing a failed run | Each step is saved as it finishes, and `Conversation::resume` continues from the last one after an error, a crash or a turn limit, see [Long-running agents](guides/long-running-agents.md) |
+| Keeping a long run inside the context | `Agent::tool_output_limit` and `Agent::old_tool_output_limit` shorten tool output, and `Agent::summarize_at` summarizes older steps during the run |
+| Messages to a running agent | `Conversation::inbox` sends a message to a run in progress, or queues a follow-up |
 | Agents as tools and teams | `Agent::into_tool` lends work to another agent, and `Team` hands a conversation over, see [Multi-agent](guides/multi-agent.md) |
 | Refusing a tool call | `Agent::guard` vets every requested call, and a refusal reaches the model as text it can act on |
 | Tools that hold state | Implement `Tool` on a struct; its fields are per-agent state |

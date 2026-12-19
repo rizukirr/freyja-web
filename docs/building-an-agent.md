@@ -83,7 +83,7 @@ Sent on every round it forces a tool call each time, so the model can never prod
 
 ### Growing transcripts
 
-Every tool result becomes part of the prompt on the next round, and is billed as input tokens on every round after that. Return what the model needs and nothing more. A conversation grows until the provider rejects it, and a window set with `Agent::memory` bounds what is sent while the backend keeps every turn. See [Memory](guides/memory.md#turn-groups).
+Every tool result becomes part of the prompt on the next round, and is billed as input tokens on every round after that. Return what the model needs and nothing more. A conversation grows until the provider rejects it, and a window set with `Agent::memory` bounds what is sent while the backend keeps every turn. See [Memory](guides/memory.md#turn-groups). When one run is long enough to fill the context on its own, see [Long-running agents](guides/long-running-agents.md).
 
 ### A timeout only bounds a tool that awaits
 

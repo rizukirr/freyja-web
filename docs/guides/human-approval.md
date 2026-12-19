@@ -53,7 +53,7 @@ println!("{}", run.answer);
 
 `resume` takes `.context(&cx)` and `.stream(on_event)` as `send` does.
 
-Each resume is a new run, with its own turn limit and its own token budget. It fails when no call is waiting.
+Each resume is a new run, with its own turn limit and its own token budget. It fails when there is nothing to continue. `resume` also continues a run that has no calls waiting, such as one that failed or ran out of turns, see [Long-running agents](long-running-agents.md#continue-after-a-failure).
 
 ### The guard still applies
 

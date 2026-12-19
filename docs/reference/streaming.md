@@ -18,6 +18,7 @@ let run = chat
     .send("What is 20 + 22?")
     .stream(|event| match event {
         AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
+        AgentEvent::ToolStart { name, .. } => println!("[{name} started]"),
         AgentEvent::ToolResult { name, output, .. } => println!("[{name}: {output}]"),
         _ => {}
     })
@@ -34,11 +35,17 @@ println!("\n{} turns", run.turns);
 #[non_exhaustive]
 pub enum AgentEvent {
     Model(StreamEvent),
+    ToolStart { id: String, name: String, arguments: String },
     ToolResult { id: String, name: String, output: String },
+    Handoff { from: String, to: String },
 }
 ```
 
-`Model` is something the model streamed, exactly as the model yields it, and a tool call arrives there as `StreamEvent::ToolCall` before the tool runs. `ToolResult` fires once the turn's tool calls have all finished, in the order the model requested them, and it carries the text the model is about to read. A call that was denied or failed is reported too.
+`Model` is something the model streamed, exactly as the model yields it, and a tool call arrives there as `StreamEvent::ToolCall` before the tool runs. `ToolStart` fires when a call is about to run. A call that runs no tool, because it was denied, stopped or names no tool, does not get one.
+
+`ToolResult` fires as soon as its own tool finishes, while other calls of the turn may still run. Events of one turn therefore come in the order the tools finish, so match them by `id`. The model and the stored transcript get the results in the order requested. A call that was denied or failed is reported too. `output` is whole even when [`tool_output_limit`](../guides/long-running-agents.md#shorten-tool-output) sends the model less of it.
+
+`Handoff` fires when a [team](../guides/multi-agent.md#a-team) member hands the conversation to another.
 
 The enum is `#[non_exhaustive]`, so a `match` needs a trailing `_ => {}` arm.
 
@@ -140,9 +147,9 @@ Non-streaming responses have the same protection at 64 MiB, reported as `Error::
 
 ## Errors
 
-Everything that can fail before the first byte surfaces from `stream`, classified by cause: `RateLimit`, `Unauthorized`, `ServerError`, and the rest of the status-bearing variants. After that, failures surface from `next`: `Error::Stream` for the provider's own mid-stream error frame, `Error::Http` with a `Body` kind for the connection dropping underneath.
+Everything that can fail before the first byte surfaces from `stream`, classified by cause: `RateLimit`, `Unauthorized`, `ServerError`, and the rest of the status-bearing variants. After that, failures surface from `next`: `Error::Stream` for the provider's own mid-stream error frame, or for a successful reply that held no events at all, `Error::Http` with a `Body` kind for the connection dropping underneath.
 
-A stream that simply stops early, with no error frame, is not an error. The `Done` event carries `ResponseStatus::Incomplete`, because nothing set a terminal status, so check `status` rather than assuming a stream that ended is a stream that finished. See [Errors](errors.md#stream).
+A stream that starts and then stops early, with no error frame, is not an error. The `Done` event carries `ResponseStatus::Incomplete`, because nothing set a terminal status, so check `status` rather than assuming a stream that ended is a stream that finished. See [Errors](errors.md#stream).
 
 ## Provider differences
 

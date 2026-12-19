@@ -267,11 +267,17 @@ OpenAI stream failed: rate limit exceeded
 
 Only streaming produces it, and it surfaces from `EventStream::next` rather than from `Client::stream`, which returns before the first frame is read. Calling `EventStream::into_response` on a stream you have not drained raises it too, rather than handing back a response that looks complete and is not.
 
-It is distinct from the status-bearing variants, which report an answer that never began, and from `InvalidResponse`, which reports a body that could not be parsed at all. Whatever text arrived before the failure is already yours to keep; the response as a whole is not. Retrying means re-sending the request from the start, and paying for the prompt and the discarded output again. See [Handling outages](../guides/outages.md).
+It is distinct from the status-bearing variants, which report an answer that never began, and from `InvalidResponse`, which reports a body that could not be parsed at all. `Error::Stream` also covers a successful reply with no events in it, on every dialect. Some endpoints answer 200 with a plain error body, and the message quotes the start of it:
+
+```
+local stream failed: the reply held no events: "{\"error\":{\"message\":\"high demand\"}}"
+```
+
+Whatever text arrived before the failure is already yours to keep; the response as a whole is not. Retrying means re-sending the request from the start, and paying for the prompt and the discarded output again. See [Handling outages](../guides/outages.md).
 
 `is_retryable()` reports `false` for it, which is a deliberate understatement: the provider's error frame is not parsed, so Freyja cannot tell a transient overload from the `into_response` misuse, and the safe default is not to encourage a retry it cannot justify. Overload and rate limit conditions genuinely do arrive this way once the connection is open, so read the message and decide.
 
-A stream that simply stops, with no error frame, is not this variant. It ends normally, and the `Done` event carries `ResponseStatus::Incomplete` because no terminal frame set anything else. Check `status` on `Done`, or on the response from `into_response()`, before treating a short answer as a complete one. See [Streaming](../reference/streaming.md).
+A stream that starts and then stops, with no error frame, is not this variant. It ends normally, and the `Done` event carries `ResponseStatus::Incomplete` because no terminal frame set anything else. Check `status` on `Done`, or on the response from `into_response()`, before treating a short answer as a complete one. See [Streaming](../reference/streaming.md).
 
 ## Printing an error
 

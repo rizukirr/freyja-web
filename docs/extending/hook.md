@@ -46,7 +46,7 @@ The `Context` is the one the caller passed with `.context(&cx)` to an `ask`, a `
 | `before_model` | Before each request to the model | The full request, with system instruction, transcript and tool definitions |
 | `after_model` | After each response | The response, with its usage, and how long the call took |
 | `before_tool` | Before each tool call the guard allowed | The `ToolCall`, with `id`, `name` and raw JSON `arguments` |
-| `after_tool` | After each tool call, and for each call the guard denied | The call, the text the model will read, and how long it took |
+| `after_tool` | After each tool call, and for each call the guard denied | The call, its whole output, and how long it took |
 
 A denied call reaches `after_tool` with the output `denied: <reason>` and a zero duration, and never reaches `before_tool`. An audit that implements only `after_tool` therefore sees every call the model asked for.
 
