@@ -31,7 +31,7 @@ Text arrives in pieces that end mid-word, so print each piece as it is and flush
 
 ## Showing what the agent is doing
 
-An agent that calls tools streams those too. A tool call arrives as `StreamEvent::ToolCall` before the tool runs, and `AgentEvent::ToolResult` once it has run, with the text the model is about to read:
+An agent that calls tools streams those too. A tool call arrives as `StreamEvent::ToolCall` when the model asks for it, `AgentEvent::ToolStart` comes just before the tool runs, and `AgentEvent::ToolResult` as soon as it finishes, with its whole output:
 
 ```rust
 use freyja::{Agent, AgentEvent, StreamEvent, tool};
@@ -47,12 +47,14 @@ let run = agent
     .ask("What is 20 + 22?")
     .stream(|event| match event {
         AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
-        AgentEvent::Model(StreamEvent::ToolCall { name, arguments, .. }) => println!("[calling {name} with {arguments}]"),
+        AgentEvent::ToolStart { name, arguments, .. } => println!("[{name} started with {arguments}]"),
         AgentEvent::ToolResult { name, output, .. } => println!("[{name} returned {output}]"),
         _ => {}
     })
     .await?;
 ```
+
+The tools of one turn run at once, so their events mix, and a fast tool is reported while a slow one still runs. The `id` on both events says which call each belongs to. A call the guard denied gets a `ToolResult` and no `ToolStart`.
 
 `client` is the `Client` from the first example. Both enums are `#[non_exhaustive]`, so a `match` needs the trailing `_ => {}` arm.
 

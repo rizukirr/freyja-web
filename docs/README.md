@@ -47,6 +47,7 @@ One guide for each part of Freyja you build with.
 | [Memory](guides/memory.md) | Windows, token budgets, summaries, and writing your own `Memory` |
 | [Hooks](guides/hooks.md) | Code that watches every model call and tool call, and can end a run |
 | [Human approval](guides/human-approval.md) | Pausing on `Decision::Ask` and resuming, even after a restart |
+| [Long-running agents](guides/long-running-agents.md) | Continuing a failed run, staying inside the context limit, and messaging a running agent |
 | [Multi-agent](guides/multi-agent.md) | An agent as a tool, and a `Team` that hands a conversation over |
 | [Structured output](guides/structured-output.md) | Typed answers from a schema |
 | [Media](guides/media.md) | Images in a prompt |

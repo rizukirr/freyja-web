@@ -219,6 +219,7 @@ An error from `recall` fails the send, so return `Err` only when the send should
 ## See also
 
 - [Conversations](conversations.md) for `summary`, `compact` and `clear`
+- [Long-running agents](long-running-agents.md) for summarizing during a run
 - [Agents](agents.md) for `Agent::memory` among the builder methods
 - [Storage](../reference/storage.md) for backends and the state slot
 - [Testing](testing.md) for running a memory against a scripted model

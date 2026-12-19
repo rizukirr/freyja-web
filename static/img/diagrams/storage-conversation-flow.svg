@@ -43,7 +43,7 @@
   <text x="674" y="67" text-anchor="middle" font-family="'IBM Plex Mono', monospace" font-size="12" font-weight="600" fill="var(--color-ink, #202722)">Storage::append</text>
   <line x1="618" y1="77" x2="730" y2="77" stroke="var(--color-rule, #cdd3c7)" stroke-width="1" />
   <text x="674" y="101" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">new turns only,</text>
-  <text x="674" y="119" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">written last</text>
+  <text x="674" y="119" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="11" fill="var(--color-muted, #59645d)">after each step</text>
 
   <line x1="233" y1="149" x2="233" y2="173" stroke="var(--color-accent, #245b45)" stroke-width="1.5" stroke-dasharray="4 3" />
   <polygon points="229,150 233,142 237,150" fill="var(--color-accent, #245b45)" />

@@ -46,7 +46,7 @@ let mut chat = agent.conversation(InMemoryStorage::new());
 let run = chat.send("what's the weather?").await?;
 ```
 
-`Conversation::send` loads from storage, passes the whole transcript through the agent's [memory](../guides/memory.md) if one is set, repairs what the memory returns, appends the new turn, runs the tool-calling loop, then writes the turns the run produced back to storage, storage last, so a run that fails partway records nothing. With `.context(&cx)` the run gets a per-run `Context`, and with `.stream(on_event)` every request is streamed to a callback. Both load, repair and store exactly as a plain `send` does.
+`Conversation::send` loads from storage, passes the whole transcript through the agent's [memory](../guides/memory.md) if one is set, repairs what the memory returns, appends the new turn and runs the tool-calling loop. Each step is written with `append` as it finishes, so one run calls `append` several times: your message with the model's first reply, then every later reply, and each turn's tool results. A run whose first model call fails records nothing, and one that fails later keeps its finished steps for [`resume`](../guides/long-running-agents.md#continue-after-a-failure). With `.context(&cx)` the run gets a per-run `Context`, and with `.stream(on_event)` every request is streamed to a callback. Both load, repair and store exactly as a plain `send` does.
 
 ![Conversation::send pipeline across Storage::load, Memory::recall with the State slot, Repair pass, Agent loop, and Storage::append](/img/diagrams/storage-conversation-flow.svg)
 
@@ -77,7 +77,7 @@ The whole transcript is read at `open` and held in an `InMemoryStorage`, and eve
 
 The file is JSON Lines. The first line carries a format version, and a file written by a version this build does not know is refused at `open` instead of being misread. Each turn is one line. A state value is a `state` line of its own, written by `set_state`, and the last line for a key is the one a later `open` restores, so a process that reopens the conversation does not pay for a summary that was already made. `clear` empties the file along with the transcript and the state.
 
-One `append` is one write, followed by a sync. A process killed inside that write leaves a final line with no newline after it, and `open` cuts that fragment off, so a crash loses at most the tail of the last run. If the cut separates a tool call from its result, the repair pass drops the half that is left. A line that does not parse anywhere else in the file is corruption, and `open` returns an error for it. A state value that fails to write is ignored by `Summarize`, since the next process makes the summary again at the cost of one model call.
+One `append` is one write, followed by a sync. A process killed inside that write leaves a final line with no newline after it, and `open` cuts that fragment off, so a crash loses at most the step being written. If the cut separates a tool call from its result, the repair pass drops the half that is left. A line that does not parse anywhere else in the file is corruption, and `open` returns an error for it. A state value that fails to write is ignored by `Summarize`, since the next process makes the summary again at the cost of one model call.
 
 `open` returns a `StorageError`, not a `freyja::Error`, because no endpoint is involved. A `main` returning `Box<dyn std::error::Error + Send + Sync>` takes `?` on both.
 
@@ -87,7 +87,7 @@ Two limits are specific to a file. It is read and written with blocking `std::fs
 
 ```toml
 [dependencies]
-freyja-sqlx = { version = "0.9", features = ["postgres"] }   # or "mysql", "sqlite"
+freyja-sqlx = { version = "0.10", features = ["postgres"] }   # or "mysql", "sqlite"
 sqlx = { version = "0.9", features = ["runtime-tokio"] }
 ```
 
@@ -194,7 +194,7 @@ impl Storage for MyStorage {
 
 A caller who deliberately shares one backend between two conversations still races: `Storage`'s `&mut self` methods only stop two `send` calls, or a `send` and a `clear`, on the same `Conversation` from overlapping, they do nothing about two different `Conversation` values pointed at the same underlying rows, and a backend built to allow that has to serialize it itself.
 
-`Conversation::send` always appends a turn before running the loop, there is no way to replay a stored transcript with nothing new added. A run that stopped at `StopReason::MaxTurns` therefore cannot be resumed by calling `send` again with nothing to say, the next `send` both continues the run and adds a turn to it, so resuming a cut-off run means sending something, even if that something is a short nudge like "continue".
+`Conversation::send` always appends a turn before running the loop, so it cannot replay a stored transcript with nothing new added. To continue a run that stopped at `StopReason::MaxTurns` with nothing added, call `Conversation::resume`.
 
 ## `StorageError`
 

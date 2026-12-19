@@ -5,7 +5,7 @@ export default {
       'introduction', 'getting-started', 'concepts', 'features', 'compare'
     ]},
     {type: 'category', label: 'Core concepts', collapsed: false, items: [
-      'guides/agents', 'guides/conversations', 'guides/memory', 'guides/hooks', 'guides/human-approval',
+      'guides/agents', 'guides/conversations', 'guides/memory', 'guides/hooks', 'guides/human-approval', 'guides/long-running-agents',
       'guides/multi-agent', 'guides/workflows', 'guides/streaming', 'guides/structured-output', 'guides/media', 'guides/embeddings', 'guides/retrieval', 'guides/mcp', 'guides/batches', 'guides/outages', 'guides/cost', 'guides/observability', 'guides/testing'
     ]},
     {type: 'category', label: 'Build with Freyja', collapsed: false, items: [

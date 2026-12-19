@@ -15,7 +15,7 @@ A hook is code that runs around every model call and tool call an agent makes, i
 | `before_model` | Before each request to the model | `&GenerateRequest`, `&Context` |
 | `after_model` | After each response | `&GenerateResponse`, the `Duration` the call took, `&Context` |
 | `before_tool` | Before each tool call the guard allowed | `&ToolCall`, `&Context` |
-| `after_tool` | After each tool call | `&ToolCall`, the output text the model will read, the `Duration`, `&Context` |
+| `after_tool` | After each tool call | `&ToolCall`, the tool's whole output, the `Duration`, `&Context` |
 
 `ToolCall` carries the call's `id`, `name` and raw JSON `arguments`, the same value the guard sees. `Context` is the per-run context you passed with `.context(&cx)`, so a hook can read a user id or a tenant the same way a tool does.
 

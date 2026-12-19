@@ -4,7 +4,7 @@ description: A conversation is an agent plus a transcript that persists between 
 
 # Conversations
 
-A conversation is an agent plus a transcript that persists between messages. You send a message, the agent runs its loop, and the turns it produced are written to a storage backend, so the next message continues where the last one stopped. This guide covers sending, streaming, what gets stored, and the operations that manage a transcript.
+A conversation is an agent plus a transcript that persists between messages. You send a message, the agent runs its loop, and each step is written to a storage backend as it finishes, so the next message continues where the last one stopped. This guide covers sending, streaming, what gets stored, and the operations that manage a transcript.
 
 ## Starting one
 
@@ -30,7 +30,8 @@ The examples on this page call a real provider, so they need a key and network a
 2. Passes it through the agent's [memory](memory.md), if one is set.
 3. Repairs tool calls and results that were cut apart.
 4. Appends your message and runs the tool-calling loop.
-5. Writes the turns the run produced back to storage.
+
+Each step is written to storage as it finishes. See [What is stored and when](#what-is-stored-and-when).
 
 ### Per-run context
 
@@ -60,6 +61,7 @@ let run = chat
     .send("Count to three")
     .stream(|event| match event {
         AgentEvent::Model(StreamEvent::TextDelta(text)) => print!("{text}"),
+        AgentEvent::ToolStart { name, .. } => println!("[{name} started]"),
         AgentEvent::ToolResult { name, output, .. } => println!("[{name}: {output}]"),
         AgentEvent::Handoff { from, to } => println!("[{from} -> {to}]"),
         _ => {}
@@ -67,13 +69,17 @@ let run = chat
     .await?;
 ```
 
-`AgentEvent` is `#[non_exhaustive]`, so keep the trailing `_` arm. `Model` wraps what the model streamed, including a tool call before it runs. `ToolResult` arrives once every call of a turn has finished. `Handoff` appears only inside a team.
+`AgentEvent` is `#[non_exhaustive]`, so keep the trailing `_` arm. `Model` wraps what the model streamed, including a tool call before it runs. `ToolStart` arrives when a tool is about to run, and `ToolResult` as soon as that tool finishes. `Handoff` appears only inside a team.
 
 ## What is stored and when
 
 The backend holds your message and every turn the run produced after it: the assistant's replies, its tool calls and the tool results. It does not hold the agent's system instruction, which is added to each request and never saved.
 
-Storage is written last, after the run ends. A run that fails with an `Err`, for example because a request returned an error, stores nothing, and the conversation is exactly as it was before the send. A run that ends with an `Ok` stores its turns whatever its `StopReason`. That includes `MaxTurns` and `Refused`, and also a run a hook stopped before the first request, which stores your message with no reply.
+Each step is stored as it finishes. Your message goes in with the model's first reply, every reply is stored before its tools run, and a turn's tool results are stored before the next model call.
+
+A run whose first model call fails stores nothing, and the conversation is exactly as it was before the send, so send the message again. A run that fails later, or whose process dies, keeps its finished steps. Continue it with `resume`, because sending the message again would repeat it. See [Continue after a failure](long-running-agents.md#continue-after-a-failure).
+
+A run that ends with an `Ok` stores its turns whatever its `StopReason`. That includes `MaxTurns` and `Refused`, and also a run a hook stopped before the first request, which stores your message with no reply.
 
 A window set with `Agent::memory` shapes what is sent and never what is stored. The backend keeps every turn.
 
@@ -120,13 +126,15 @@ if run.stop == StopReason::Paused {
 
 The full flow, including what survives a restart, is in [Human approval](human-approval.md).
 
+`resume` also continues a run with no calls waiting: one that failed, whose process died, or that stopped at its turn limit or budget. The closure is not called then. `unfinished().await?` says whether there is a run to continue, and `resume` returns an error when there is not.
+
 ## Repair of broken tool call pairs
 
 Every provider rejects a tool call with no result, and a result with no call. A backend that trims on the wrong boundary, or a process killed mid-write, can produce either. So `send` runs a repair pass over what storage and memory return, before building the request. It drops a tool result whose call is absent or comes later, and a call whose result is absent, and removes any message left empty. Only the broken pair is lost, and storage itself is not changed. The repair is unconditional, so a backend or a memory that knows nothing about tool pairing cannot produce a request that fails this way.
 
 ## Limits
 
-`send` always adds a turn before running the loop, so a run that stopped at `MaxTurns` cannot be continued with an empty send. Send a short nudge such as "continue" instead.
+`send` always adds a turn before running the loop. To continue a run that stopped at `MaxTurns` without adding one, call `resume`.
 
 Two `Conversation` values over one shared backend can still interleave their sends, because `&mut self` only guards one handle. A backend built to allow that has to serialize writes itself.
 
@@ -135,6 +143,7 @@ Two `Conversation` values over one shared backend can still interleave their sen
 - [Agents](agents.md) for building the agent a conversation runs
 - [Memory](memory.md) for windows and summaries
 - [Storage](../reference/storage.md) for backends and writing your own
+- [Long-running agents](long-running-agents.md) for continuing a failed run and messaging a running one
 - [Human approval](human-approval.md) for pausing and resuming in full
 - [Hooks](hooks.md) for code that runs around every call
 - [Multi-agent](multi-agent.md) for teams, whose conversations carry on across a handoff

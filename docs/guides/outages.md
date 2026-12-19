@@ -21,7 +21,7 @@ let agent = Agent::new(model);
 
 `Retry` repeats a call when `is_retryable()` is true. It waits what the endpoint asked in `Retry-After`, or else one, two, then four seconds, over three tries in all. `attempts`, `backoff` and `max_wait` change those, and an endpoint asking for more than `max_wait`, one minute by default, gets its error returned rather than waited out. Freyja picks no async runtime, so you pass the sleep of yours.
 
-Retry the call, not the run. An agent that fails on its fifth model call and is asked again starts over and runs every tool again, so an email tool sends twice. Behind `Retry` only the failed call is repeated and the run goes on from where it was.
+Retry the call, not the run. An agent that fails on its fifth model call and is sent the same message again starts over and may run every tool again, so an email tool sends twice. Behind `Retry` only the failed call is repeated and the run goes on from where it was. When the retries run out too, the conversation keeps its finished steps, and `resume` continues from there once the provider is back. See [Continue after a failure](long-running-agents.md#continue-after-a-failure).
 
 A stream is retried only until it starts. A failure after events arrived is returned, because a retry would show the same output again and pay for the whole prompt a second time.
 

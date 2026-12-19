@@ -12,7 +12,7 @@ The model never runs anything. It asks, the agent executes your tool in your pro
 
 ## Step 1: declare the tool
 
-`#[tool]` turns a typed function into a value implementing `Tool`. The function name becomes the model-visible name, its parameters become a JSON Schema, and its return value is sent back as text when it is a string and as JSON otherwise.
+`#[tool]` turns a typed function into a value implementing `Tool`. The function name becomes the model-visible name, its parameters become a JSON Schema, and its return value is sent back as text when it is a string and as JSON otherwise. To keep tools in another module, declare them `pub fn` and pass `tools::add`.
 
 ```rust
 use freyja::{Agent, tool};
@@ -83,7 +83,7 @@ Sent on every round it forces a tool call each time, so the model can never prod
 
 ### Growing transcripts
 
-Every tool result becomes part of the prompt on the next round, and is billed as input tokens on every round after that. Return what the model needs and nothing more. A conversation grows until the provider rejects it, and a window set with `Agent::memory` bounds what is sent while the backend keeps every turn. See [Memory](guides/memory.md#turn-groups).
+Every tool result becomes part of the prompt on the next round, and is billed as input tokens on every round after that. Return what the model needs and nothing more. A conversation grows until the provider rejects it, and a window set with `Agent::memory` bounds what is sent while the backend keeps every turn. See [Memory](guides/memory.md#turn-groups). When one run is long enough to fill the context on its own, see [Long-running agents](guides/long-running-agents.md).
 
 ### A timeout only bounds a tool that awaits
 

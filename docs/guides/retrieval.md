@@ -170,7 +170,7 @@ The `freyja-sqlx` crate's `SqliteVectorStore` keeps them in a SQLite file, with 
 
 ```toml
 [dependencies]
-freyja-sqlx = { version = "0.9", features = ["sqlite"] }
+freyja-sqlx = { version = "0.10", features = ["sqlite"] }
 sqlx = { version = "0.9", features = ["runtime-tokio"] }
 ```
 
@@ -197,7 +197,7 @@ The `freyja-sqlx` crate's `PgVectorStore` keeps them in Postgres with the pgvect
 
 ```toml
 [dependencies]
-freyja-sqlx = { version = "0.9", features = ["pgvector"] }
+freyja-sqlx = { version = "0.10", features = ["pgvector"] }
 sqlx = { version = "0.9", features = ["runtime-tokio"] }
 ```
 

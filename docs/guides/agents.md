@@ -121,7 +121,7 @@ The outer agent's guard and hooks see only the one call. To vet the inner agent'
 
 ## Running an agent
 
-`ask(message)` runs one message with no history. `conversation(storage)` starts a `Conversation` that keeps the transcript in the backend you pass, and every call to `send` on it continues the same chat. Both return a `Run` once the loop stops, as an `Ok` even when the model refused or ran out of turns, because the call itself succeeded. An `Err` is a `freyja::Error` from a request that failed.
+`ask(message)` runs one message with no history. `conversation(storage)` starts a `Conversation` that keeps the transcript in the backend you pass, and every call to `send` on it continues the same chat. Both return a `Run` once the loop stops, as an `Ok` even when the model refused or ran out of turns, because the call itself succeeded. An `Err` is a `freyja::Error` from a request that failed, and a conversation can [continue after it](long-running-agents.md#continue-after-a-failure).
 
 `ask` is `conversation(Vec::new()).send(message)`, so a run through `ask` follows the same rules as one through a conversation. `ask(message).context(&cx)` adds a `Context`, which carries a shared `Budget`, a `Cancel` or request state to the run.
 
@@ -146,7 +146,7 @@ Check `run.stop` before trusting `run.answer`. `StopReason` is `#[non_exhaustive
 | Variant | Cause |
 | --- | --- |
 | `Answered` | The model answered without requesting more tools. This is the normal end. |
-| `MaxTurns` | The run made `max_turns` requests and the model was still working. `answer` is empty. |
+| `MaxTurns` | The run made `max_turns` requests and the model was still working. `answer` is empty. In a conversation, `resume` continues it. |
 | `Refused` | The model refused, and `answer` holds the refusal text. |
 | `Incomplete` | The provider cut the generation short, for example at the token cap. `answer` holds what arrived. |
 | `Failed` | The provider reported a failed or unrecognised status. `answer` is empty. |
