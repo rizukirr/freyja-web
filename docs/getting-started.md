@@ -120,6 +120,20 @@ println!("{}", run.answer);
 
 The model does not run anything. It asks, and `Agent` finds the requested tool, runs it, sends the result back and repeats until the model answers or `max_turns` stops it. For several turns, `agent.conversation(InMemoryStorage::new())` and `send` keep the history. The loop in full is [Building an agent](building-an-agent.md), and writing it by hand is [Calling the model directly](calling-the-model-directly.md#your-own-tool-loop).
 
+## Use it with a coding agent
+
+If a coding agent writes your Rust, give it the Freyja skill. It teaches the agent the current API, how to lay out a project, and how to keep tools safe. Run this in your project and pick your agents:
+
+```bash
+npx skills add rizukirr/Freyja
+```
+
+The skill is one `SKILL.md` in the open [Agent Skills](https://agentskills.io) format, so the same files work in OpenCode, Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Hermes Agent and others. Then ask as usual, such as "build a support agent in Rust with Freyja". If the agent does not pick the skill up by itself, tell it to use the freyja skill.
+
+Hermes Agent loads a project's skills only after you run `hermes skills trust` there. Without Node, copy [`skills/freyja`](https://github.com/rizukirr/Freyja/tree/main/skills/freyja) to `.agents/skills/freyja`, or to `.claude/skills/freyja` for Claude Code.
+
+The skill follows the latest Freyja release. Run the same command again after you upgrade.
+
 ## Next
 
 | | |
