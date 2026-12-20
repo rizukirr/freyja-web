@@ -137,6 +137,7 @@ With `.stream(on_event)`, `AgentEvent::ToolStart` arrives as each tool starts an
 
 ## See also
 
+- [Agent harness](../recipes/agent-harness.md) for a small program that puts these parts together
 - [Conversations](conversations.md) for what is stored and when
 - [Handling outages](outages.md) for `Retry` and `Fallback`, which repeat one failed call without ending the run
 - [Controlling cost](cost.md) for budgets

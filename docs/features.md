@@ -63,7 +63,7 @@ Streaming delivers the same answer incrementally, and a drained stream converts 
 | Embeddings and search by meaning | `Client::embed` turns text into vectors on OpenAI-compatible endpoints and Gemini, and Anthropic refuses it with `UnsupportedCapability`. An `Index` searches texts by meaning, in memory or in any `VectorStore`, such as the `freyja-sqlx` crate's `SqliteVectorStore` for SQLite or `PgVectorStore` for Postgres with pgvector, `Index::search_hybrid` mixes in a search by words, for codes and names meaning misses, and `Index::into_tool` hands that search to an agent. See [Embeddings](guides/embeddings.md) and [Retrieval](guides/retrieval.md) |
 | Tools from MCP servers | The `freyja-mcp` crate connects to a server over stdio or Streamable HTTP and hands its tools to an agent, with guards and hooks applying as they do to any tool. See [MCP servers](guides/mcp.md) |
 
-The round trip is the load-bearing feature. A model asks for a function, you run it, you feed the result back, and it continues. [Building an agent](building-an-agent.md) is the tutorial and [Agents](guides/agents.md) the guide.
+The round trip is the load-bearing feature. A model asks for a function, you run it, you feed the result back, and it continues. [Building an agent](building-an-agent.md) is the tutorial and [Agents](guides/agents.md) the guide. [Agent harness](recipes/agent-harness.md) combines approval, limits and continuing after a crash in one program.
 
 ### Reaching providers
 
