@@ -14,7 +14,7 @@ export default {
         'design/system-prompt', 'design/tools', 'design/grounding', 'design/safety', 'design/testing'
       ]},
       {type: 'category', label: 'Recipes', items: [
-        {type: 'category', label: 'Build an agent', collapsed: false, items: ['recipes/support-agent', 'recipes/long-term-memory', 'recipes/load-documents', 'recipes/update-documents']},
+        {type: 'category', label: 'Build an agent', collapsed: false, items: ['recipes/support-agent', 'recipes/long-term-memory', 'recipes/load-documents', 'recipes/update-documents', 'recipes/agent-skills']},
         {type: 'category', label: 'Chat', collapsed: false, items: ['recipes/ask-a-pdf', 'recipes/long-conversations']}
       ]},
       {type: 'category', label: 'Extending Freyja', link: {type: 'doc', id: 'extending/index'}, items: [
