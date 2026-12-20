@@ -9,6 +9,7 @@
 - [Building an agent](https://rizukirr.github.io/freyja-web/docs/building-an-agent/): turn Rust functions into tools for an agent
 - [Concepts](https://rizukirr.github.io/freyja-web/docs/concepts/): the five ideas behind the library
 - [Features](https://rizukirr.github.io/freyja-web/docs/features/): what Freyja does today, and what it does not
+- [Skill for coding agents](https://raw.githubusercontent.com/rizukirr/Freyja/main/skills/freyja/SKILL.md): how to write Freyja code, with best practices. Install it with `npx skills add rizukirr/Freyja`
 
 ## Guides
 
