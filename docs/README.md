@@ -71,7 +71,7 @@ Look these up rather than reading them through. Generated rustdoc is on [docs.rs
 
 | | |
 |---|---|
-| [Client](reference/client.md) | `Client`, `EndpointPreset`, `EndpointConfig`, credentials, HTTP |
+| [Client](reference/client.md) | `Client`, `Preset`, `EndpointConfig`, credentials, HTTP |
 | [Requests](reference/requests.md) | `GenerateRequest` and every builder method |
 | [Messages](reference/messages.md) | `Message`, `Role`, `InputContent` |
 | [Tools](reference/tools.md) | `#[tool]`, `Tool`, `ToolDefinition`, dispatch, and the full round trip |
@@ -97,7 +97,7 @@ For working on Freyja itself rather than with it.
 Samples assume these imports unless stated otherwise:
 
 ```rust
-use freyja::{Client, GenerateRequest, Message, EndpointPreset, Role};
+use freyja::{Client, GenerateRequest, Message, Preset, Role};
 ```
 
 Samples that make a network call are written as if inside an `async fn` returning `Result<(), freyja::Error>`.

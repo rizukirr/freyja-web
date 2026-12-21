@@ -37,7 +37,7 @@ There is no version header. The base URL is whatever the vendor documents, `http
 
 Only `model` and `messages` are required. Freyja omits every unset field rather than sending null.
 
-`max_tokens` is the default spelling and what the compatible ecosystem implements. OpenAI's own newer models reject it and require `max_completion_tokens` instead; `EndpointConfig::token_limit_field` chooses which one is sent, and exactly one ever is. See [Chat Completions](../../providers/openai-chat.md#the-token-cap-has-two-spellings).
+`max_tokens` is the default spelling and what the compatible ecosystem implements. OpenAI's own newer models reject it and require `max_completion_tokens` instead; `Client::token_limit_field` chooses which one is sent, and exactly one ever is. See [Chat Completions](../../providers/openai-chat.md#the-token-cap-has-two-spellings).
 
 The request also carries `stream` and `stream_options`, both of which `generate()` leaves unset and therefore off the wire. Every body on this page is byte-accurate for a `generate()` call. See [Streaming](#streaming).
 

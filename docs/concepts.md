@@ -38,15 +38,15 @@ Most hosted inference APIs do not invent a format. They copy OpenAI's Chat Compl
 Which is why reaching a new vendor is usually not a code change:
 
 ```rust
-let client = Client::custom(
-    Dialect::OpenAiChat,      // which format
-    "DeepSeek",                        // name, for error messages
+let client = Client::new(
+    Dialect::OpenAiChat,               // which format
     "https://api.deepseek.com/v1",     // where
-    api_key,
-);
+)
+.api_key(api_key)
+.label("DeepSeek");                    // name, for error messages
 ```
 
-Freyja ships **presets** for OpenAI, Gemini, and Anthropic only. That is deliberate: a preset is a promise that a URL and default model are current, and third-party endpoints change faster than this library could verify. A preset is nothing but a `EndpointConfig` with the fields filled in, so nothing is gated behind having one. See [Custom providers](providers/custom.md).
+Freyja ships **presets** for OpenAI, Gemini, and Anthropic only. That is deliberate: a preset is a promise that a URL and default model are current, and third-party endpoints change faster than this library could verify. A preset is nothing but a `Client` with the URL, dialect and default model filled in, so nothing is gated behind having one. See [Custom providers](providers/custom.md).
 
 ## 3. Unset means "the vendor decides"
 
@@ -101,8 +101,8 @@ That is the whole rule. You do not need to know what is inside.
 
 ```rust
 // 1. Pick an endpoint. A preset, or your own.
-//    `from_env` returns an error naming the key variable when it is unset.
-let client = Client::from_env(EndpointPreset::Anthropic)?;
+//    The first request fails with an error naming the key variable when it is unset.
+let client = Client::from_preset(Preset::Anthropic);
 
 // 2. Hand it to an agent, with the tools it may use.
 let agent = Agent::new(client).tool(add).max_turns(5);

@@ -18,7 +18,7 @@ Implemented against the Messages API.
 | Source | `src/dialect/anthropic/` |
 
 ```rust
-let client = Client::from_env(EndpointPreset::Anthropic)?;
+let client = Client::from_preset(Preset::Anthropic);
 let agent = Agent::new(client);
 ```
 
@@ -128,7 +128,7 @@ Anthropic caches a prompt only when asked, so Freyja asks on every request with 
 A cache write costs a quarter more than plain input, and a cache lasts five minutes unused. A single request never repeated pays that quarter for nothing, and so does an endpoint that speaks this dialect without caching. Turn it off for either:
 
 ```rust
-let config = EndpointPreset::Anthropic.config().prompt_cache(false);
+let client = Client::from_preset(Preset::Anthropic).prompt_cache(false);
 ```
 
 A prompt shorter than the model's minimum, about a thousand tokens, is not cached and costs nothing extra. OpenAI and Gemini cache on their own, with no field to send, and Freyja reads their cache counts the same way.

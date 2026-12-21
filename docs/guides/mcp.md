@@ -21,12 +21,12 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 `Mcp::spawn` starts a server as a child process and talks to it over its standard input and output. `tools()` asks the server what it offers and returns each tool ready for `Agent::tools`:
 
 ```rust
-use freyja::{Agent, Client, EndpointPreset};
+use freyja::{Agent, Client, Preset};
 use freyja_mcp::Mcp;
 
 let files = Mcp::spawn("npx", ["-y", "@modelcontextprotocol/server-filesystem", "/srv/docs"]).await?;
 
-let agent = Agent::new(Client::from_env(EndpointPreset::OpenAi)?)
+let agent = Agent::new(Client::from_preset(Preset::OpenAi))
     .tools(files.tools().await?);
 
 let run = agent.ask("What does the onboarding doc say about laptops?").await?;

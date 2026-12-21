@@ -53,10 +53,10 @@ const providers = [
 function ProviderExample() {
   const [selected, setSelected] = useState(0)
   const tabs = useRef([])
-  const code = `use freyja::{Agent, Client, EndpointPreset};
+  const code = `use freyja::{Agent, Client, Preset};
 
-let client = Client::from_env(
-    EndpointPreset::${providers[selected].preset}
+let client = Client::from_preset(
+    Preset::${providers[selected].preset}
 )?;
 
 let agent = Agent::new(client)

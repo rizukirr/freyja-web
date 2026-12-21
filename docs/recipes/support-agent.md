@@ -47,9 +47,9 @@ Each section below says where its code goes, and [`examples/support.rs`](https:/
 An [`Index`](../guides/retrieval.md) holds the articles and finds the ones closest to a question. Here they are four sentences, and in practice they are your help center, split into chunks as in [Index your documents](load-documents.md). This code goes at the top of `main`:
 
 ```rust
-use freyja::{Client, EndpointPreset, Index};
+use freyja::{Client, Preset, Index};
 
-let client = Client::from_env(EndpointPreset::OpenAi.config().default_model("gpt-5.4-mini"))?;
+let client = Client::from_preset(Preset::OpenAi).default_model("gpt-5.4-mini");
 
 let help = Index::new(client.clone(), "text-embedding-3-small");
 help.add([

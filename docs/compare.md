@@ -35,7 +35,7 @@ The comparison was checked against each project's own README and docs.rs pages i
 
 **It never quietly changes your request.** If you ask for something the chosen provider cannot do, Freyja returns an error before anything leaves your process. It does not drop the setting and send the rest. [Concepts](concepts.md) explains why, and [Errors](reference/errors.md) lists the refusals.
 
-**Providers are wire formats, not a fixed list.** Freyja implements four wire formats: OpenAI Responses, Anthropic Messages, Gemini Interactions and OpenAI Chat Completions. Any endpoint that speaks one of them works through `Client::custom`, without waiting for a preset. See [Custom endpoints](providers/custom.md).
+**Providers are wire formats, not a fixed list.** Freyja implements four wire formats: OpenAI Responses, Anthropic Messages, Gemini Interactions and OpenAI Chat Completions. Any endpoint that speaks one of them works through `Client::new`, without waiting for a preset. See [Custom endpoints](providers/custom.md).
 
 **Cost control is part of the library.** `Agent::token_budget` ends a run at a limit you set, spend is priced in dollars from your price list, and batches run at half price on OpenAI and Anthropic. See [Controlling cost](guides/cost.md) and [Batches](guides/batches.md).
 

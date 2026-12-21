@@ -13,9 +13,9 @@ Retrieval gives an agent facts it was never trained on, such as your help docs o
 `Index::new` takes an embedder and an embedding model. `add` embeds the texts and keeps them, and `search` returns the `k` closest to a query, closest first.
 
 ```rust
-use freyja::{Client, EndpointPreset, Index};
+use freyja::{Client, Preset, Index};
 
-let embedder = Client::from_env(EndpointPreset::OpenAi)?;
+let embedder = Client::from_preset(Preset::OpenAi);
 let index = Index::new(embedder, "text-embedding-3-small");
 
 index.add([
@@ -138,7 +138,7 @@ Keys come in alphabetical order, the same from every store. The model sees every
 ```rust
 use freyja::Agent;
 
-let agent = Agent::new(Client::from_env(EndpointPreset::Anthropic)?)
+let agent = Agent::new(Client::from_preset(Preset::Anthropic))
     .system("Answer from the help docs. Search them before answering.")
     .tool(index.clone().into_tool("search_docs", "Searches the help docs", 3));
 

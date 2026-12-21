@@ -129,7 +129,7 @@ The model picks a name from the list and never sends a path, so it cannot read a
 ## Give them to an agent
 
 ```rust
-use freyja::{Agent, Client, EndpointPreset, Model};
+use freyja::{Agent, Client, Preset, Model};
 
 fn build_agent(model: impl Model + 'static, skills: Vec<Skill>) -> Agent {
     Agent::new(model)
@@ -140,7 +140,7 @@ fn build_agent(model: impl Model + 'static, skills: Vec<Skill>) -> Agent {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Connects to OpenAI with the key in OPENAI_API_KEY.
-    let client = Client::from_env(EndpointPreset::OpenAi)?;
+    let client = Client::from_preset(Preset::OpenAi);
     let agent = build_agent(client, vec![Skill::read("skills/refunds")?]);
 
     let run = agent

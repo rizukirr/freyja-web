@@ -136,11 +136,11 @@ A run that needs approval ends with `StopReason::Paused`. `resume` asks `decide`
 ## The chat
 
 ```rust
-use freyja::{Client, EndpointPreset};
+use freyja::{Client, Preset};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let client = Client::from_env(EndpointPreset::Anthropic)?;
+    let client = Client::from_preset(Preset::Anthropic);
     let mut chat = build_agent(client).conversation(JsonlStorage::open("session.jsonl")?);
 
     if chat.unfinished().await? {

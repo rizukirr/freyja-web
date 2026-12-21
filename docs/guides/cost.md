@@ -11,10 +11,10 @@ Every model call is billed by the token. Freyja reports what each run spent, sto
 Every `Run` has `usage`, the sum across every model call the run made, and `turns`, the number of requests. A provider that reports no usage counts as zero. Tokens that tools spend on models of their own are included, as covered below.
 
 ```rust
-use freyja::{Agent, Client, EndpointPreset};
+use freyja::{Agent, Client, Preset};
 
 // Connects to Anthropic with the key in ANTHROPIC_API_KEY.
-let agent = Agent::new(Client::from_env(EndpointPreset::Anthropic)?);
+let agent = Agent::new(Client::from_preset(Preset::Anthropic));
 
 let run = agent.ask("What is 20 + 22?").await?;
 println!("{} in, {} out", run.usage.input_tokens, run.usage.output_tokens);

@@ -9,11 +9,11 @@ A long answer can take many seconds to finish. Streaming shows it as the model w
 ## Printing as it is written
 
 ```rust
-use freyja::{Agent, AgentEvent, Client, EndpointPreset, StreamEvent};
+use freyja::{Agent, AgentEvent, Client, Preset, StreamEvent};
 use std::io::Write;
 
 // Connects to Anthropic with the key in ANTHROPIC_API_KEY.
-let agent = Agent::new(Client::from_env(EndpointPreset::Anthropic)?);
+let agent = Agent::new(Client::from_preset(Preset::Anthropic));
 
 let run = agent
     .ask("Write a haiku about rust.")

@@ -5,8 +5,8 @@ Freyja is a Rust library for talking to large language models, and for building 
 You write one request. Freyja translates it into whatever wire format the model you picked actually speaks, sends it, and translates the answer back into one response type. Changing model vendor is changing one line.
 
 ```rust
-let client = Client::from_env(EndpointPreset::OpenAi)?;
-// or EndpointPreset::Anthropic, or EndpointPreset::Gemini, or your own endpoint.
+let client = Client::from_preset(Preset::OpenAi);
+// or Preset::Anthropic, or Preset::Gemini, or your own endpoint.
 // Nothing else in your program changes.
 let run = Agent::new(client).ask("Name three Rust crates.").await?;
 println!("{}", run.answer);

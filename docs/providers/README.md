@@ -9,8 +9,8 @@ Freyja reaches a provider in one of two ways. Both use the same code paths, and 
 
 | | Use when | How |
 |---|---|---|
-| **Built-in** | OpenAI, Gemini, Anthropic | `EndpointPreset::OpenAi` |
-| **Custom** | Everything else | `Client::custom(dialect, name, url, key)` |
+| **Built-in** | OpenAI, Gemini, Anthropic | `Preset::OpenAi` |
+| **Custom** | Everything else | `Client::new(dialect, url).api_key(key)` |
 
 ## Built-in providers
 
@@ -23,7 +23,7 @@ Three presets, for the three first-party vendors whose endpoints Freyja is willi
 | [Anthropic](anthropic.md) | `ANTHROPIC_API_KEY` | `claude-opus-5` | Requires `max_tokens`, defaulted for you |
 
 ```rust
-let client = Client::from_env(EndpointPreset::Anthropic)?;
+let client = Client::from_preset(Preset::Anthropic);
 let agent = Agent::new(client);
 ```
 
@@ -34,12 +34,9 @@ All three complete a live tool round trip. Read the provider page before relying
 Most hosted inference APIs copy a format Freyja already speaks, so they need no code at all:
 
 ```rust
-let client = Client::custom(
-    Dialect::OpenAiChat,
-    "DeepSeek",
-    "https://api.deepseek.com/v1",
-    api_key,
-);
+let client = Client::new(Dialect::OpenAiChat, "https://api.deepseek.com/v1")
+    .api_key(api_key)
+    .label("DeepSeek");
 let agent = Agent::new(client);
 ```
 

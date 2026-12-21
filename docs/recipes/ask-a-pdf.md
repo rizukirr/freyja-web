@@ -8,9 +8,9 @@ sidebar_label: Chat with a PDF
 A conversation that reads a PDF once and answers follow-up questions about it. The model reads the file itself, so there is no text extraction and no index.
 
 ```rust
-use freyja::{Agent, Client, EndpointPreset, InputContent, Message, Retry, Role};
+use freyja::{Agent, Client, Preset, InputContent, Message, Retry, Role};
 
-let client = Client::from_env(EndpointPreset::Anthropic)?;
+let client = Client::from_preset(Preset::Anthropic);
 let agent = Agent::new(Retry::new(client, |wait| tokio::time::sleep(wait)))
     .system("Answer only from the attached document. When it does not say, answer: not stated.");
 let mut chat = agent.conversation(Vec::new());

@@ -27,7 +27,7 @@ pub enum ResponseFormat {
 `ResponseFormat::of::<T>()` derives a strict schema from your type, and `Client::generate_as` sends the request and deserializes the answer into it. The type derives `JsonSchema` from the `schemars` crate, 1.x, next to `Deserialize`, so add `schemars = "1"` to your own `Cargo.toml`.
 
 ```rust
-use freyja::{Client, EndpointPreset, GenerateRequest, Message, ResponseFormat, Role};
+use freyja::{Client, Preset, GenerateRequest, Message, ResponseFormat, Role};
 use schemars::JsonSchema;
 use serde::Deserialize;
 
@@ -39,7 +39,7 @@ struct Recommendation {
     purpose: String,
 }
 
-let client = Client::from_env(EndpointPreset::OpenAi)?;
+let client = Client::from_preset(Preset::OpenAi);
 
 let request = GenerateRequest::new()
     .message(Message::text(Role::User, "Recommend one Rust crate for parsing JSON."))

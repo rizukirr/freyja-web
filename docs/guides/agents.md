@@ -15,10 +15,10 @@ An agent is the part of Freyja that runs the tool-calling loop for you. You desc
 `Agent::new(model)` takes anything that implements `Model`. A `Client` is one, and so is anything else that can answer a `GenerateRequest`, such as a scripted model in a test. A new agent has no tools, no system instruction and a bound of ten turns.
 
 ```rust
-use freyja::{Agent, Client, EndpointPreset};
+use freyja::{Agent, Client, Preset};
 
 // Connects to OpenAI with the key in OPENAI_API_KEY.
-let client = Client::from_env(EndpointPreset::OpenAi)?;
+let client = Client::from_preset(Preset::OpenAi);
 
 let agent = Agent::new(client)
     .model("gpt-5.4-mini")
@@ -29,7 +29,7 @@ let run = agent.ask("What is 20 + 22?").await?;
 println!("{}", run.answer);
 ```
 
-This example calls a real provider, so it needs a key and network access. `Client::from_env` picks the provider and reads its API key from the environment, and the examples further down this page reuse the same `client`. [Providers](../providers/README.md) lists the others. `ask` answers one message with no history and keeps nothing, so a second call knows nothing of the first. For a chat, start a [conversation](conversations.md).
+This example calls a real provider, so it needs a key and network access. `Client::from_preset` picks the provider and reads its API key from the environment, and the examples further down this page reuse the same `client`. [Providers](../providers/README.md) lists the others. `ask` answers one message with no history and keeps nothing, so a second call knows nothing of the first. For a chat, start a [conversation](conversations.md).
 
 ## The builder
 

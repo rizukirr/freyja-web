@@ -205,7 +205,7 @@ A field earns a place in `GenerateRequest` by meaning the same thing on more tha
 Gemini rejected the request: {"error":{"message":"Unknown parameter 'not_a_real_parameter'."}}
 ```
 
-Calls accumulate, and a later one wins a collision. For fields an endpoint always wants rather than one call, use [`EndpointConfig::body`](../providers/custom.md#extra-body-fields) instead; a request's own extras override it.
+Calls accumulate, and a later one wins a collision. For fields an endpoint always wants rather than one call, use [`Client::body`](../providers/custom.md#extra-body-fields) instead; a request's own extras override it.
 
 ## `strict_schema`
 
