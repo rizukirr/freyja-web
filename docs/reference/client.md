@@ -77,14 +77,11 @@ Use the config builder directly when you also need a default model, a key variab
 pub fn without_key(config: impl Into<EndpointConfig>) -> Self
 ```
 
-For endpoints that need no credentials, such as a local Ollama or vLLM server.
+Sends no credentials, whatever the config says. For a plain local server, `Client::custom` with `None` for the key is shorter. Use `without_key` when you already have a config with more settings, such as a default model:
 
 ```rust
-let config = EndpointConfig::new(
-    Dialect::OpenAiChat,
-    "ollama",
-    "http://localhost:11434/v1",
-);
+let config = EndpointConfig::new(Dialect::OpenAiChat, "ollama", "http://localhost:11434/v1")
+    .default_model("qwen3");
 
 let client = Client::without_key(config);
 ```

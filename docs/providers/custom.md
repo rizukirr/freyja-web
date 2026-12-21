@@ -196,7 +196,7 @@ let config = EndpointConfig::new(Dialect::Gemini, "legacy", base_url)
 
 The key still comes from wherever you told Freyja to look, and only the presentation changes. It is added when the request is sent rather than when the URL is built, so `config.url()` stays free of credentials and safe to print. That means the URL `url()` reports and the URL a request reaches differ by this one parameter. A `query` entry of the same name is replaced by the credential.
 
-For a local runtime with no credentials at all, use `Auth::None` and `Client::without_key`:
+For a local runtime with no credentials at all, `Client::custom` with `None` for the key is enough. With a config, use `Auth::None` and `Client::without_key`:
 
 ```rust
 let config = EndpointConfig::new(Dialect::Anthropic, "local", "http://localhost:8080/v1")
