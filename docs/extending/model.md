@@ -10,7 +10,7 @@ A `Model` answers a `GenerateRequest` with a `GenerateResponse`. `Client` is one
 
 ## When you need one
 
-A server that speaks one of Freyja's four wire formats needs no `Model`. Ollama, vLLM, LM Studio and most gateways speak the OpenAI format, and a `Client` reaches them with an `EndpointConfig`. See [Custom endpoints](../providers/custom.md).
+A server that speaks one of Freyja's four wire formats needs no `Model`. Ollama, vLLM, LM Studio and most gateways speak the OpenAI format, and a `Client` reaches them with `Client::new`. See [Custom endpoints](../providers/custom.md).
 
 Implement `Model` for:
 
@@ -122,8 +122,8 @@ impl<A: Model, B: Model> Model for Fallback<A, B> {
 ```
 
 ```rust
-let primary = Client::from_env(EndpointPreset::Anthropic)?;
-let secondary = Client::from_env(EndpointPreset::OpenAi)?;
+let primary = Client::from_preset(Preset::Anthropic);
+let secondary = Client::from_preset(Preset::OpenAI);
 let agent = Agent::new(Fallback { primary, secondary });
 ```
 

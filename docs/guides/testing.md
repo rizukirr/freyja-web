@@ -172,11 +172,11 @@ async fn the_pdf_reaches_the_model() {
 Whether a provider takes the part is a separate question, and `Client::check` answers it with no request sent, so any key will do. It runs the same checks a real call runs first.
 
 ```rust
-use freyja::{Client, EndpointPreset, Error, GenerateRequest};
+use freyja::{Client, Preset, Error, GenerateRequest};
 
 #[test]
 fn anthropic_refuses_audio_before_sending() {
-    let client = Client::new(EndpointPreset::Anthropic, "not-a-real-key");
+    let client = Client::from_preset(Preset::Anthropic).api_key("not-a-real-key");
     let request = GenerateRequest::new().message(Message::new(
         Role::User,
         [InputContent::audio(b"RIFF", "audio/wav")],
@@ -195,11 +195,9 @@ A scripted model checks your code against answers you wrote. A recording checks 
 
 ```rust
 use freyja::testing::Cassette;
-use freyja::{Client, EndpointPreset};
+use freyja::{Client, Preset};
 
-let model = Cassette::new("tests/fixtures/add.jsonl", || {
-    Client::from_env(EndpointPreset::OpenAi)
-})?;
+let model = Cassette::new("tests/fixtures/add.jsonl", || Ok(Client::from_preset(Preset::OpenAI)))?;
 let run = Agent::new(model).tool(add).ask("add 1 and 2").await?;
 ```
 
@@ -213,7 +211,7 @@ Each line of the file keeps the model and the tool names the call asked for. Whe
 use freyja::testing::{Recorder, ScriptedModel};
 use std::sync::Arc;
 
-let model = Arc::new(Recorder::new(Client::from_env(EndpointPreset::OpenAi)?));
+let model = Arc::new(Recorder::new(Client::from_preset(Preset::OpenAI)));
 Agent::new(model.clone()).tool(add).ask("add 1 and 2").await?;
 model.save("tests/fixtures/add.jsonl")?;
 

@@ -18,88 +18,83 @@ Client { config: EndpointConfig { .. }, api_key: "<redacted>", http: "<reqwest::
 
 A derived `Debug` would print the key verbatim, so one `tracing::debug!(?client)` would put a live credential in your logs. The redaction still distinguishes `"<redacted>"` from `"<none>"`, since which one you have is the usual explanation for a 401.
 
-The HTTP client is named rather than printed, for the same reason one field over. `reqwest::Client` prints its `default_headers` in full, so a client you built with an auth header and passed to [`Client::with_http_client`](#clientwith_http_client) used to leak that header here, past every other redaction in the struct. Note that this covers what Freyja prints. A `tracing::debug!(?http)` on your own `reqwest::Client` still prints its `default_headers`, so mark a credential header sensitive with `HeaderValue::set_sensitive` if you build one yourself. Headers Freyja attaches are already marked: the API key under every `auth` style, and anything classified with `secret_header`.
+The HTTP client is named rather than printed, for the same reason one field over. `reqwest::Client` prints its `default_headers` in full, so a client you built with an auth header and passed to [`Client::http_client`](#http_client) used to leak that header here, past every other redaction in the struct. Note that this covers what Freyja prints. A `tracing::debug!(?http)` on your own `reqwest::Client` still prints its `default_headers`, so mark a credential header sensitive with `HeaderValue::set_sensitive` if you build one yourself. Headers Freyja attaches are already marked: the API key under every `auth` style, and anything classified with `secret_header`.
 
-Credentials belong in `api_key` or in [`EndpointConfig::auth`](../providers/custom.md#auth), which are redacted unconditionally. For a second credential a gateway wants beside the key, say so with [`secret_header` or `secret_query`](../providers/custom.md#credentials-beside-the-key): a value left in plain `extra_headers` or `query` is redacted only when its name gives it away.
+Credentials belong in `api_key` or in [`Client::auth`](../providers/custom.md#auth), which are redacted unconditionally. For a second credential a gateway wants beside the key, say so with [`secret_header` or `secret_query`](../providers/custom.md#credentials-beside-the-key): a value left in plain `extra_headers` or `query` is redacted only when its name gives it away.
 
 ## Constructors
 
 ### `Client::new`
 
 ```rust
-pub fn new(config: impl Into<EndpointConfig>, api_key: impl Into<String>) -> Self
+pub fn new(dialect: Dialect, base_url: impl Into<String>) -> Self
 ```
 
-Builds a client with a pooled `reqwest::Client` and a 120 second read timeout. That bounds the gap between bytes rather than the total duration of a request, so a long generation is not cut short and a stalled connection still fails.
+Creates a client for any endpoint, with no key. Builds a pooled `reqwest::Client` with a 120 second read timeout. That bounds the gap between bytes rather than the total duration of a request, so a long generation is not cut short and a stalled connection still fails. The endpoint is labelled with the URL's host and port, such as `localhost:8080`, until `label` names it.
 
 ```rust
-let client = Client::new(EndpointPreset::OpenAi, "sk-...");
+let client = Client::new(Dialect::OpenAIChat, "https://api.deepseek.com/v1")
+    .api_key(std::env::var("DEEPSEEK_API_KEY")?)
+    .label("DeepSeek")
+    .default_model("deepseek-chat");
 ```
 
-If the HTTP client fails to build, Freyja falls back to `reqwest::Client::default()` rather than panicking. The fallback has no timeout.
-
-### `Client::custom`
+A local server such as llama.cpp or Ollama needs no key, so leave `api_key` out. Set the model with `Agent::model`:
 
 ```rust
-pub fn custom(
-    dialect: Dialect,
-    name: impl Into<Arc<str>>,
-    base_url: impl Into<String>,
-    api_key: impl Into<String>,
-) -> Self
+let client = Client::new(Dialect::OpenAIChat, "http://localhost:8080/v1");
+let agent = Agent::new(client).model("qwen3");
 ```
 
-Reaches an endpoint Freyja does not ship, in one call. Shorthand for `EndpointConfig::new` followed by `Client::new`.
+If the HTTP client fails to build, Freyja falls back to `reqwest::Client::default()` rather than panicking. The fallback has no timeout. See [Custom endpoints](../providers/custom.md).
+
+### `Client::from_preset`
 
 ```rust
-let client = Client::custom(
-    Dialect::OpenAiChat,
-    "my-gateway",
-    "https://gateway.internal/v1",
-    std::env::var("GATEWAY_API_KEY")?,
-);
+pub fn from_preset(preset: Preset) -> Self
 ```
 
-Use the config builder directly when you also need a default model, a key variable, extra headers, or a non-conventional auth style. See [Custom endpoints](../providers/custom.md).
-
-### `Client::without_key`
+Creates a client for a provider Freyja ships, with its URL, dialect, name and default model. The key is read once, here, from the preset's usual variable, such as `ANTHROPIC_API_KEY`, when it is set and not empty. A client still without a key fails its first request with `Error::MissingApiKey` naming the variable, which lets you report a missing key rather than sending an unauthenticated request. An endpoint whose auth is `Auth::None` needs no key.
 
 ```rust
-pub fn without_key(config: impl Into<EndpointConfig>) -> Self
+let client = Client::from_preset(Preset::OpenAI);
 ```
 
-For endpoints that need no credentials, such as a local Ollama or vLLM server.
+### `api_key`
 
 ```rust
-let config = EndpointConfig::new(
-    Dialect::OpenAiChat,
-    "ollama",
-    "http://localhost:11434/v1",
-);
-
-let client = Client::without_key(config);
+pub fn api_key(self, key: impl Into<String>) -> Self
 ```
 
-### `Client::from_env`
+Sets the key, loaded from any source. On a preset client it overrides the key read from the environment.
 
 ```rust
-pub fn from_env(config: impl Into<EndpointConfig>) -> Result<Self, Error>
+let client = Client::from_preset(Preset::Anthropic).api_key(key);
 ```
 
-Reads the key from the variable named by the endpoint's `api_key_env`. Returns `Error::MissingApiKey` when the variable is unset or set to an empty string, or when the endpoint names none, which lets you report a missing key rather than sending an unauthenticated request. An endpoint whose auth is `Auth::None` needs no key and always succeeds.
+## Configuration methods
+
+Each method takes `self` and returns it, so calls chain after `Client::new` or `Client::from_preset`. See [Custom endpoints](../providers/custom.md) for the details of each.
+
+| Method | Sets |
+|---|---|
+| `label(name)` | The name used for the endpoint in error messages and in the error's `endpoint` field. Defaults to the URL's host and port |
+| `default_model(model)` | The model used when a request does not name one |
+| `auth(auth)` | How credentials are presented, such as `Auth::Query("key")` |
+| `header(name, value)` | An extra header sent with every request |
+| `secret_header(name, value)` | An extra header whose value is a credential, withheld from `Debug` and error messages |
+| `path(path)` | Replaces the path the dialect would append |
+| `query(name, value)` | A query parameter sent with every request |
+| `secret_query(name, value)` | A query parameter whose value is a credential |
+| `body(json)` | Body fields sent with every request, deep-merged into the wire body. Panics if it is not a JSON object |
+| `prompt_cache(on)` | Whether to ask the endpoint to cache the prompt. On by default, and only `Dialect::Anthropic` sends anything |
+| `token_limit_field(field)` | Which field carries the output cap on an `OpenAIChat` endpoint |
+| `http_client(http)` | Your own `reqwest::Client`, for timeouts, proxies, custom TLS, or a shared connection pool |
+
+### `http_client`
 
 ```rust
-let client = Client::from_env(EndpointPreset::OpenAi)?;
-```
-
-### `Client::with_http_client`
-
-```rust
-pub fn with_http_client(
-    config: impl Into<EndpointConfig>,
-    api_key: impl Into<String>,
-    http: reqwest::Client,
-) -> Self
+pub fn http_client(self, http: reqwest::Client) -> Self
 ```
 
 Use this when you need control over the transport: a different timeout, a proxy, custom TLS, or sharing one connection pool with the rest of your application.
@@ -112,7 +107,7 @@ let http = reqwest::Client::builder()
     .connect_timeout(Duration::from_secs(5))
     .build()?;
 
-let client = Client::with_http_client(EndpointPreset::OpenAi, api_key, http);
+let client = Client::from_preset(Preset::OpenAI).http_client(http);
 ```
 
 The client you supply is used as it is, which means it also carries `reqwest`'s default redirect policy rather than Freyja's. Freyja's own client follows a redirect only when it stays on the same origin, because `reqwest` strips `Authorization` across an origin boundary and cannot strip an `x-api-key` it has no way to recognize, so an endpoint answering `307` with a `Location` elsewhere was handed the credential. If your endpoint takes its key through `Auth::Header`, set a policy of your own:
@@ -245,9 +240,10 @@ The converse is solid: an `Err` from `check` is an error `generate` would have r
 Because the answer depends on the request rather than on a fixed table, comparing endpoints means checking the same request against each:
 
 ```rust
-let usable: Vec<_> = [EndpointPreset::OpenAi, EndpointPreset::Gemini]
+let usable: Vec<_> = [Preset::OpenAI, Preset::Gemini]
     .into_iter()
-    .filter_map(|kind| Client::from_env(kind).ok())
+    .filter(|kind| std::env::var(kind.api_key_env()).is_ok())
+    .map(Client::from_preset)
     .filter(|client| client.check(&request).is_ok())
     .collect();
 ```
@@ -270,20 +266,20 @@ Freyja splits *how* a request is serialized from *where* it is sent, because mos
 
 | Type | Answers |
 |---|---|
-| `Dialect` | Which wire format. `OpenAiResponses`, `OpenAiChat`, `Gemini`, `Anthropic` |
-| `EndpointConfig` | Which endpoint. Base URL, path, query, auth style, key variable, default model, extra headers |
-| `EndpointPreset` | A preset that builds a `EndpointConfig` for an endpoint Freyja ships |
+| `Dialect` | Which wire format. `OpenAI`, `OpenAIChat`, `Gemini`, `Anthropic` |
+| `Client` | Which endpoint. Base URL, path, query, auth style, default model, extra headers |
+| `Preset` | A shipped endpoint that `Client::from_preset` turns into a client |
 
-Anywhere a config is accepted a `EndpointPreset` is too, so the short form keeps working and nothing below changes for callers who only use the shipped endpoints.
+`EndpointConfig` is the read-only description of an endpoint, reached through `client.config()`.
 
 For pointing Freyja at an endpoint it does not ship, see [Custom endpoints](../providers/custom.md).
 
-## EndpointPreset
+## Preset
 
 ```rust
 #[non_exhaustive]
-pub enum EndpointPreset {
-    OpenAi,     // OpenAiResponses
+pub enum Preset {
+    OpenAI,     // OpenAI Responses API
     Gemini,
     Anthropic,
 }
@@ -291,7 +287,7 @@ pub enum EndpointPreset {
 
 Derives `Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`.
 
-Only first-party vendors appear here. Freyja implements a fourth dialect, `OpenAiChat`, with no preset at all, because every endpoint speaking it is third party. Reach those with `Client::custom`, see [Custom endpoints](../providers/custom.md).
+Only first-party vendors appear here. Freyja implements a fourth dialect, `OpenAIChat`, with no preset at all, because every endpoint speaking it is third party. Reach those with `Client::new`, see [Custom endpoints](../providers/custom.md).
 
 ### `api_key_env`
 
@@ -299,21 +295,15 @@ Only first-party vendors appear here. Freyja implements a fourth dialect, `OpenA
 pub fn api_key_env(self) -> &'static str
 ```
 
-The conventional environment variable for this endpoint, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `ANTHROPIC_API_KEY`. Used by `Client::from_env`, and useful on its own for error messages and startup checks.
+The conventional environment variable for this endpoint, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `ANTHROPIC_API_KEY`. Read by `Client::from_preset`, and useful on its own for error messages and startup checks.
 
-### `dialect` and `config`
+### `dialect`
 
 ```rust
 pub fn dialect(self) -> Dialect
-pub fn config(self) -> EndpointConfig
 ```
 
-`config()` is the full endpoint description, and is what `Client` actually consumes. Call it when you want to start from a preset and change one thing:
-
-```rust
-let config = EndpointPreset::Anthropic.config().default_model("claude-sonnet-5");
-let client = Client::new(config, key);
-```
+The wire format this preset speaks.
 
 ## Connection pooling
 
@@ -322,7 +312,7 @@ One `reqwest::Client` is built per `Client` and reused for every request, so TLS
 ```rust
 use std::sync::Arc;
 
-let client = Arc::new(Client::from_env(EndpointPreset::OpenAi)?);
+let client = Arc::new(Client::from_preset(Preset::OpenAI));
 
 for question in questions {
     let client = Arc::clone(&client);

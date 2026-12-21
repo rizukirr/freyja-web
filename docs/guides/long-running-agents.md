@@ -7,9 +7,9 @@ description: "Run an agent for hundreds of steps: continue after a failure, keep
 An agent that fixes a bug or works through a folder of files can make hundreds of model calls for one message. Over a run that long, a request will fail sooner or later, the context fills up, and you will think of something you forgot to say. This guide covers what Freyja has for each, and they all work together.
 
 ```rust
-use freyja::{Agent, Client, Decision, EndpointPreset, JsonlStorage, Summarizer};
+use freyja::{Agent, Client, Decision, Preset, JsonlStorage, Summarizer};
 
-let client = Client::from_env(EndpointPreset::Anthropic)?;
+let client = Client::from_preset(Preset::Anthropic);
 let summarizer = Summarizer::new(client.clone());
 
 let agent = Agent::new(client)

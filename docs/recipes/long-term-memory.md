@@ -15,12 +15,12 @@ This page keeps facts per user. For facts per customer or per project, key the c
 Keep each owner's facts in their own collection in Postgres, so one user's facts never reach another user's requests. `PgVectorStore` is in the `freyja-sqlx` crate with its `pgvector` feature, and `Index::with_store` searches whatever the collection already holds, as [Keeping an index across restarts](../guides/retrieval.md#keeping-an-index-across-restarts) shows.
 
 ```rust
-use freyja::{Client, EndpointPreset, Index};
+use freyja::{Client, Preset, Index};
 use freyja_sqlx::PgVectorStore;
 use sqlx::PgPool;
 
 // Connects to OpenAI with the key in OPENAI_API_KEY, for the embeddings.
-let embedder = Client::from_env(EndpointPreset::OpenAi)?;
+let embedder = Client::from_preset(Preset::OpenAI);
 
 let pool = PgPool::connect(&database_url).await?;
 PgVectorStore::migrate(&pool, 1536).await?;
@@ -63,7 +63,7 @@ The model sees a tool that takes one `fact`. The context is left out of the sche
 use freyja::{Agent, Recall};
 
 // Connects to Anthropic with the key in ANTHROPIC_API_KEY.
-let client = Client::from_env(EndpointPreset::Anthropic)?;
+let client = Client::from_preset(Preset::Anthropic);
 
 let agent = Agent::new(Recall::new(client, facts.clone()).top(5))
     .system("When the user tells you something about themselves worth keeping, save it with remember.")

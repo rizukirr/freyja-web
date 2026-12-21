@@ -76,9 +76,9 @@ Each exists to answer a question that would otherwise be answered by taste.
 | **Neutral model** | one name per capability | what does the caller write? |
 | **Dialect** | a wire format with an ecosystem | should this be a new dialect? |
 | **Endpoint** | a deployment of a dialect | where does non-capability variance go? |
-| **Escape hatch** | `extra_for`, `EndpointConfig::body` | how do I send what is not a capability? |
+| **Escape hatch** | `extra_for`, `Client::body` | how do I send what is not a capability? |
 
-A wire format earns a dialect slot when **at least two independent vendors speak it**. Under that test only `OpenAiChat` really earns one, Groq, DeepSeek, Together, OpenRouter, Ollama, vLLM. The other three exist because their vendors matter, not because their formats spread. Worth knowing before proposing a fifth.
+A wire format earns a dialect slot when **at least two independent vendors speak it**. Under that test only `OpenAIChat` really earns one, Groq, DeepSeek, Together, OpenRouter, Ollama, vLLM. The other three exist because their vendors matter, not because their formats spread. Worth knowing before proposing a fifth.
 
 `Endpoint` is the part most often collapsed into `Dialect`, and the collapse is where bugs come from. `max_tokens` versus `max_completion_tokens` is not a capability difference; neither is `labels` working on Gemini Enterprise and not on the public API. Both are endpoint facts, and both were briefly modelled as dialect facts.
 

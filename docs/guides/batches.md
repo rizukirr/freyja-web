@@ -7,7 +7,7 @@ description: Run OpenAI and Anthropic requests offline at half price with answer
 OpenAI and Anthropic run requests offline at half price and answer within 24 hours. A batch suits work nobody waits on: evals, bulk classification, summaries of a backlog.
 
 ```rust
-use freyja::{BatchOutcome, BatchRequest, BatchStatus, Client, EndpointPreset, GenerateRequest, Message, Role};
+use freyja::{BatchOutcome, BatchRequest, BatchStatus, Client, Preset, GenerateRequest, Message, Role};
 use std::time::Duration;
 
 /// A support ticket from your own system, such as a database row.
@@ -21,7 +21,7 @@ let tickets = vec![
     Ticket { id: "t-2".into(), text: "The export button does nothing".into() },
 ];
 
-let client = Client::from_env(EndpointPreset::Anthropic)?;
+let client = Client::from_preset(Preset::Anthropic);
 let requests: Vec<BatchRequest> = tickets
     .iter()
     .map(|ticket| {

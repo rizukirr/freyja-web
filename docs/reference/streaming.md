@@ -118,7 +118,7 @@ Calling `into_response` before `next` has returned `None` fails with `Error::Str
 
 The default HTTP client bounds *inactivity*, not total duration. It sets `read_timeout`, so a stream is cut off after 120 seconds of silence and not after 120 seconds of streaming. A long generation is safe as long as bytes keep arriving.
 
-A client you supply through `Client::with_http_client` keeps whatever you built it with. Set `read_timeout` there rather than `timeout`, or a healthy long stream is killed part-way:
+A client you supply through `Client::http_client` keeps whatever you built it with. Set `read_timeout` there rather than `timeout`, or a healthy long stream is killed part-way:
 
 ```rust
 use std::time::Duration;
@@ -128,7 +128,7 @@ let http = reqwest::Client::builder()
     .connect_timeout(Duration::from_secs(5))
     .build()?;
 
-let client = Client::with_http_client(EndpointPreset::OpenAi, api_key, http);
+let client = Client::from_preset(Preset::OpenAI).api_key(api_key).http_client(http);
 ```
 
 `timeout` on a streaming request is a deadline for the whole response body, which for streaming is a deadline on how long the model is allowed to talk.

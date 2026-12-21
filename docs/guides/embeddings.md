@@ -11,9 +11,9 @@ An embedding is a list of numbers that captures what a text means. Texts with si
 `Client::embed` takes an `EmbedRequest`, which names the embedding model and the texts. It returns one vector per text, in the same order.
 
 ```rust
-use freyja::{Client, EmbedRequest, EndpointPreset, cosine_similarity};
+use freyja::{Client, EmbedRequest, Preset, cosine_similarity};
 
-let client = Client::from_env(EndpointPreset::OpenAi)?;
+let client = Client::from_preset(Preset::OpenAI);
 let request = EmbedRequest::new(
     "text-embedding-3-small",
     ["reset my password", "forgot my login", "what's the weather"],
@@ -54,8 +54,8 @@ Ollama, vLLM and other servers that copy OpenAI's API answer at the same `/embed
 Anthropic has no embeddings API, and the model that embeds does not have to come from the provider that chats. Each `Client` is one endpoint, so keep two:
 
 ```rust
-let chat = Client::from_env(EndpointPreset::Anthropic)?;
-let embedder = Client::from_env(EndpointPreset::OpenAi)?;
+let chat = Client::from_preset(Preset::Anthropic);
+let embedder = Client::from_preset(Preset::OpenAI);
 
 let agent = Agent::new(chat);
 let vectors = embedder.embed(&EmbedRequest::new("text-embedding-3-small", texts)).await?;

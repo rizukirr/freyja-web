@@ -11,10 +11,10 @@ Providers fail in ordinary ways: a rate limit, an overloaded server, a dropped c
 A `429` or a `5xx` surfaces to you once, unless the model is wrapped in `Retry`, which tries the failed call again:
 
 ```rust
-use freyja::{Agent, Client, EndpointPreset, Retry};
+use freyja::{Agent, Client, Preset, Retry};
 
 // Connects to Anthropic with the key in ANTHROPIC_API_KEY.
-let client = Client::from_env(EndpointPreset::Anthropic)?;
+let client = Client::from_preset(Preset::Anthropic);
 let model = Retry::new(client, |wait| tokio::time::sleep(wait));
 let agent = Agent::new(model);
 ```
@@ -32,10 +32,10 @@ A stream is retried only until it starts. A failure after events arrived is retu
 `Fallback` sends a call to a second model when the first is down, such as Anthropic overloaded with OpenAI as the backup, or a large model with a lite one behind it:
 
 ```rust
-use freyja::{Agent, Client, EndpointPreset, Fallback, Retry};
+use freyja::{Agent, Client, Preset, Fallback, Retry};
 
-let primary = Client::from_env(EndpointPreset::Anthropic.config().default_model("claude-sonnet-5-5"))?;
-let backup = Client::from_env(EndpointPreset::OpenAi.config().default_model("gpt-5.4-mini"))?;
+let primary = Client::from_preset(Preset::Anthropic).default_model("claude-sonnet-5-5");
+let backup = Client::from_preset(Preset::OpenAI).default_model("gpt-5.4-mini");
 let model = Fallback::new(
     Retry::new(primary, |wait| tokio::time::sleep(wait)),
     Retry::new(backup, |wait| tokio::time::sleep(wait)),

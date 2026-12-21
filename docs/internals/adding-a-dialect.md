@@ -5,24 +5,19 @@ description: "How to add a dialect to Freyja for a new wire format: the module, 
 # Adding a dialect
 
 Most new services do not need a new dialect. If a service speaks an existing
-wire format, configure it with an `EndpointConfig`:
+wire format, configure it with a `Client`:
 
 ```rust
-use freyja::{Client, Dialect, EndpointConfig};
+use freyja::{Client, Dialect};
 
-let config = EndpointConfig::new(
-    Dialect::Anthropic,
-    "my-gateway",
-    "https://gw.test/v1",
-)
-.api_key_env("GATEWAY_API_KEY")
-.default_model("claude-opus-5");
-
-let client = Client::from_env(config)?;
+let client = Client::new(Dialect::Anthropic, "https://gw.test/v1")
+    .api_key(std::env::var("GATEWAY_API_KEY")?)
+    .label("my-gateway")
+    .default_model("claude-opus-5");
 ```
 
 See [Custom endpoints](../providers/custom.md) for the supported configuration
-options. Do not add a maintained `EndpointPreset` for a service Freyja cannot
+options. Do not add a maintained `Preset` for a service Freyja cannot
 regularly verify.
 
 A genuinely new wire format is a crate contribution. The public `Dialect` enum
@@ -45,7 +40,7 @@ easier.
 Add a public `Dialect` variant in `src/dialect/mod.rs`, then update its
 `path`, authentication defaults, required headers, and streaming query where
 the format requires them. Add the corresponding arm to the internal dispatch
-and decoder selection. A maintained service may also need an `EndpointPreset`
+and decoder selection. A maintained service may also need a `Preset`
 in `src/endpoint/presets.rs`; a compatible third-party endpoint does not.
 
 ## 3. Implement conversion

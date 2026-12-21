@@ -16,7 +16,7 @@ type. The categorized modules describe ownership; the flat re-exports keep
 ordinary applications compact.
 
 `EndpointConfig` owns deployment-specific details: its `Dialect`, base URL,
-credentials, default model, and endpoint name. `EndpointPreset` supplies those
+credentials, default model, and endpoint name. `Preset` supplies those
 details for maintained endpoints. A `Dialect` owns only the wire format, so one
 dialect can serve many compatible endpoints.
 

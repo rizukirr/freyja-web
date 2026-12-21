@@ -118,13 +118,13 @@ Distinct from [`BadRequest`](#badrequest), which is the endpoint rejecting a req
 
 ### MissingApiKey
 
-`Client::from_env` found no key. The variable the endpoint names is unset or empty, or the endpoint names none.
+A preset client has no key. Its first request fails with this error, since `Client::from_preset` found the preset's variable unset or empty and `api_key` was never called.
 
 ```
 OpenAI: OPENAI_API_KEY is unset or empty
 ```
 
-`variable` holds the name, or `None` when the endpoint has no `api_key_env`. Set the variable, or build the client with `Client::new` or `Client::without_key`. An endpoint whose auth is `Auth::None` never raises it.
+`variable` holds the name. Set the variable, or pass the key with `Client::api_key`. An endpoint whose auth is `Auth::None` never raises it.
 
 ### Http
 

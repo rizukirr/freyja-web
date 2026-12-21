@@ -71,7 +71,7 @@ The round trip is the load-bearing feature. A model asks for a function, you run
 |---|---|
 | Built-in | OpenAI, Google Gemini, Anthropic |
 | Wire dialects | Four, including the format most third-party vendors copy |
-| Any other endpoint | One `Client::custom` call, no code change |
+| Any other endpoint | One `Client::new` call, no code change |
 | Non-conventional URLs | `path` replaces the dialect's path, `query` pins parameters on every request |
 | Credentials in the URL | `Auth::Query` for an endpoint that takes its key as `?key=`, kept out of `url()`, as is any `secret_query` value |
 | Local runtimes | Yes, no credentials required |

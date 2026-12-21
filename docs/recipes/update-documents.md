@@ -33,11 +33,11 @@ Deleting a file is the first half: the `delete` alone. It returns how many chunk
 Between the delete and the add, a search does not find the file. For a whole rebuild with no such gap, build into a new collection, switch to it, then clear the old one:
 
 ```rust
-use freyja::{Client, EndpointPreset};
+use freyja::{Client, Preset};
 use freyja_sqlx::PgVectorStore;
 
 // Connects to OpenAI with the key in OPENAI_API_KEY, for the embeddings.
-let client = Client::from_env(EndpointPreset::OpenAi)?;
+let client = Client::from_preset(Preset::OpenAI);
 let next = Index::with_store(client.clone(), "text-embedding-3-small", PgVectorStore::new(pool.clone(), "handbook-v2"));
 load(&next, Path::new("docs")).await?;
 // Build agents from `next` from here on, then:

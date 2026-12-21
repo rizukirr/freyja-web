@@ -27,38 +27,31 @@ You supply the async runtime. Freyja exposes `async fn` and never spawns, so it 
 
 ## Set a key
 
-Freyja reads credentials from the environment.
+A preset reads its key from the environment.
 
 | Provider | Variable |
 |---|---|
-| `EndpointPreset::OpenAi` | `OPENAI_API_KEY` |
-| `EndpointPreset::Gemini` | `GEMINI_API_KEY` |
-| `EndpointPreset::Anthropic` | `ANTHROPIC_API_KEY` |
+| `Preset::OpenAI` | `OPENAI_API_KEY` |
+| `Preset::Gemini` | `GEMINI_API_KEY` |
+| `Preset::Anthropic` | `ANTHROPIC_API_KEY` |
 
 ```bash
 # .env
 OPENAI_API_KEY=sk-...
 ```
 
-Those three are the whole built-in list, on purpose. Every other endpoint, DeepSeek, Groq, OpenRouter, a local Ollama, or your own gateway, is reached with [`Client::custom`](providers/custom.md) and is no less supported for it.
+Those three are the whole built-in list, on purpose. Every other endpoint, DeepSeek, Groq, OpenRouter, a local Ollama, or your own gateway, is reached with [`Client::new`](providers/custom.md) and is no less supported for it.
 
 Add `dotenvy` as a dev-dependency if you want `.env` loaded automatically. Nothing in Freyja requires it.
 
 ## Your first call
 
 ```rust
-use freyja::{Agent, Client, EndpointPreset};
+use freyja::{Agent, Client, Preset};
 
 #[tokio::main]
 async fn main() {
-    let provider = EndpointPreset::OpenAi;
-    let client = match Client::from_env(provider) {
-        Ok(client) => client,
-        Err(error) => {
-            eprintln!("{error}");
-            return;
-        }
-    };
+    let client = Client::from_preset(Preset::OpenAI);
 
     match Agent::new(client).ask("Name three Rust crates.").await {
         Ok(run) => println!("{}", run.answer),
@@ -69,7 +62,7 @@ async fn main() {
 
 `Agent::new` takes the client, `ask` sends one question and returns a `Run`. `run.answer` is the text, and `run.usage` is the tokens the run spent. With no tools registered, the run is one request and one answer. To send a bare request with no agent around it, see [Calling the model directly](calling-the-model-directly.md).
 
-`from_env` returns an `Error::MissingApiKey` that names the variable rather than panicking when the variable is missing, so a misconfigured deployment tells you what is wrong instead of sending an unauthenticated request.
+`Client::from_preset` never panics. When the variable is missing, the first request fails with an `Error::MissingApiKey` that names it, so a misconfigured deployment tells you what is wrong instead of sending an unauthenticated request. To load the key from somewhere else, call `.api_key(key)` on the client.
 
 Note what the agent does *not* set: no model, no temperature, no token cap. Every unset field means "the provider decides", which is what makes this same call valid on all three providers. See [Concepts](concepts.md#3-unset-means-the-vendor-decides).
 
@@ -78,7 +71,7 @@ Note what the agent does *not* set: no model, no temperature, no token cap. Ever
 Change one line:
 
 ```rust
-let provider = EndpointPreset::Anthropic;
+let client = Client::from_preset(Preset::Anthropic);
 ```
 
 Nothing else moves. Freyja translates the same neutral request the agent builds into a completely different wire format.
@@ -90,15 +83,12 @@ Portable does not mean identical, though. Each provider refuses a different slic
 ```rust
 use freyja::{Client, Dialect};
 
-let client = Client::custom(
-    Dialect::OpenAiChat,
-    "DeepSeek",
-    "https://api.deepseek.com/v1",
-    std::env::var("DEEPSEEK_API_KEY").unwrap(),
-);
+let client = Client::new(Dialect::OpenAIChat, "https://api.deepseek.com/v1")
+    .api_key(std::env::var("DEEPSEEK_API_KEY").unwrap())
+    .label("DeepSeek");
 ```
 
-Four things: which wire format, a name for error messages, the root URL, and the key. That one call covers most of the hosted inference market, because most vendors copy a format Freyja already speaks. See [Custom providers](providers/custom.md).
+Four things: which wire format, the root URL, the key, and an optional name for error messages. That one call covers most of the hosted inference market, because most vendors copy a format Freyja already speaks. See [Custom providers](providers/custom.md).
 
 ## Add a tool
 
