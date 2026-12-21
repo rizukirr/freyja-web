@@ -76,15 +76,13 @@ Model names are omitted on purpose. They change most often of all, and a wrong o
 A model on your own machine costs nothing per call, which makes it the cheapest way to develop against a real model. Every common local runtime serves the OpenAI Chat Completions format, so it is reached through `OpenAiChat`:
 
 ```rust
-let client = Client::custom(Dialect::OpenAiChat, "llama.cpp", "http://localhost:8080/v1", "none");
+let client = Client::custom(Dialect::OpenAiChat, "llama.cpp", "http://localhost:8080/v1", None);
 let agent = Agent::new(client).model("qwen3");
 ```
 
-A local server started without a key ignores the one Freyja sends, so any text works. If you started it with a key, such as `llama-server --api-key`, pass that key.
+`None` sends no key. If you started the server with one, such as `llama-server --api-key`, pass that key instead. The name may be `None` too, and errors then show the host and port, `localhost:8080`.
 
 Freyja needs a model name on every request, so set it with `Agent::model`. A runtime serving one model ignores the name, and any value works. A runtime serving several picks the model by it.
-
-To send no key at all, build an `EndpointConfig` and pass it to `Client::without_key`, as shown in [the client reference](../reference/client.md).
 
 [`examples/local.rs`](https://github.com/rizukirr/Freyja/blob/main/examples/local.rs) runs an agent with a tool this way on Ollama. Run `ollama pull qwen3`, then `cargo run --example local`. Set `LOCAL_BASE_URL` and `LOCAL_MODEL` to point it at another runtime from the table above.
 

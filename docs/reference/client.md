@@ -43,13 +43,15 @@ If the HTTP client fails to build, Freyja falls back to `reqwest::Client::defaul
 ```rust
 pub fn custom(
     dialect: Dialect,
-    name: impl Into<Arc<str>>,
+    name: impl Optional,
     base_url: impl Into<String>,
-    api_key: impl Into<String>,
+    api_key: impl Optional,
 ) -> Self
 ```
 
-Reaches an endpoint Freyja does not ship, in one call. Shorthand for `EndpointConfig::new` followed by `Client::new`.
+Reaches an endpoint Freyja does not ship, in one call. `name` and `api_key` each take a `&str`, a `String`, or `None`.
+
+The name labels the endpoint in error messages and in the error's `endpoint` field, so logs show which server failed. Without one, Freyja uses the URL's host and port, such as `localhost:8080`. Without a key, nothing is sent.
 
 ```rust
 let client = Client::custom(
@@ -60,7 +62,12 @@ let client = Client::custom(
 );
 ```
 
-It also reaches a local server such as llama.cpp or Ollama. One started without a key ignores the key, so pass any text, such as `"none"`. Set the model with `Agent::model`.
+A local server such as llama.cpp or Ollama needs no key. Set the model with `Agent::model`:
+
+```rust
+let client = Client::custom(Dialect::OpenAiChat, "llama.cpp", "http://localhost:8080/v1", None);
+let agent = Agent::new(client).model("qwen3");
+```
 
 Use the config builder directly when you also need a default model, a key variable, extra headers, or a non-conventional auth style. See [Custom endpoints](../providers/custom.md).
 
