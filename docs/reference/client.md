@@ -60,6 +60,8 @@ let client = Client::custom(
 );
 ```
 
+It also reaches a local server such as llama.cpp or Ollama. One started without a key ignores the key, so pass any text, such as `"none"`. Set the model with `Agent::model`.
+
 Use the config builder directly when you also need a default model, a key variable, extra headers, or a non-conventional auth style. See [Custom endpoints](../providers/custom.md).
 
 ### `Client::without_key`
