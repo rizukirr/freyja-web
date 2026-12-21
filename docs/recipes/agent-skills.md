@@ -140,7 +140,7 @@ fn build_agent(model: impl Model + 'static, skills: Vec<Skill>) -> Agent {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Connects to OpenAI with the key in OPENAI_API_KEY.
-    let client = Client::from_preset(Preset::OpenAi);
+    let client = Client::from_preset(Preset::OpenAI);
     let agent = build_agent(client, vec![Skill::read("skills/refunds")?]);
 
     let run = agent

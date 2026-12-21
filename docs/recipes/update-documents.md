@@ -37,7 +37,7 @@ use freyja::{Client, Preset};
 use freyja_sqlx::PgVectorStore;
 
 // Connects to OpenAI with the key in OPENAI_API_KEY, for the embeddings.
-let client = Client::from_preset(Preset::OpenAi);
+let client = Client::from_preset(Preset::OpenAI);
 let next = Index::with_store(client.clone(), "text-embedding-3-small", PgVectorStore::new(pool.clone(), "handbook-v2"));
 load(&next, Path::new("docs")).await?;
 // Build agents from `next` from here on, then:

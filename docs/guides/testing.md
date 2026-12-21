@@ -197,7 +197,7 @@ A scripted model checks your code against answers you wrote. A recording checks 
 use freyja::testing::Cassette;
 use freyja::{Client, Preset};
 
-let model = Cassette::new("tests/fixtures/add.jsonl", || Ok(Client::from_preset(Preset::OpenAi)))?;
+let model = Cassette::new("tests/fixtures/add.jsonl", || Ok(Client::from_preset(Preset::OpenAI)))?;
 let run = Agent::new(model).tool(add).ask("add 1 and 2").await?;
 ```
 
@@ -211,7 +211,7 @@ Each line of the file keeps the model and the tool names the call asked for. Whe
 use freyja::testing::{Recorder, ScriptedModel};
 use std::sync::Arc;
 
-let model = Arc::new(Recorder::new(Client::from_preset(Preset::OpenAi)));
+let model = Arc::new(Recorder::new(Client::from_preset(Preset::OpenAI)));
 Agent::new(model.clone()).tool(add).ask("add 1 and 2").await?;
 model.save("tests/fixtures/add.jsonl")?;
 

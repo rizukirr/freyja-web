@@ -13,7 +13,7 @@ An embedding is a list of numbers that captures what a text means. Texts with si
 ```rust
 use freyja::{Client, EmbedRequest, Preset, cosine_similarity};
 
-let client = Client::from_preset(Preset::OpenAi);
+let client = Client::from_preset(Preset::OpenAI);
 let request = EmbedRequest::new(
     "text-embedding-3-small",
     ["reset my password", "forgot my login", "what's the weather"],
@@ -55,7 +55,7 @@ Anthropic has no embeddings API, and the model that embeds does not have to come
 
 ```rust
 let chat = Client::from_preset(Preset::Anthropic);
-let embedder = Client::from_preset(Preset::OpenAi);
+let embedder = Client::from_preset(Preset::OpenAI);
 
 let agent = Agent::new(chat);
 let vectors = embedder.embed(&EmbedRequest::new("text-embedding-3-small", texts)).await?;

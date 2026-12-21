@@ -18,7 +18,7 @@ An agent is the part of Freyja that runs the tool-calling loop for you. You desc
 use freyja::{Agent, Client, Preset};
 
 // Connects to OpenAI with the key in OPENAI_API_KEY.
-let client = Client::from_preset(Preset::OpenAi);
+let client = Client::from_preset(Preset::OpenAI);
 
 let agent = Agent::new(client)
     .model("gpt-5.4-mini")

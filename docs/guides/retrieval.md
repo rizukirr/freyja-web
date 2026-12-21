@@ -15,7 +15,7 @@ Retrieval gives an agent facts it was never trained on, such as your help docs o
 ```rust
 use freyja::{Client, Preset, Index};
 
-let embedder = Client::from_preset(Preset::OpenAi);
+let embedder = Client::from_preset(Preset::OpenAI);
 let index = Index::new(embedder, "text-embedding-3-small");
 
 index.add([

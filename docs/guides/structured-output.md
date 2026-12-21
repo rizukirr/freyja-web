@@ -39,7 +39,7 @@ struct Recommendation {
     purpose: String,
 }
 
-let client = Client::from_preset(Preset::OpenAi);
+let client = Client::from_preset(Preset::OpenAI);
 
 let request = GenerateRequest::new()
     .message(Message::text(Role::User, "Recommend one Rust crate for parsing JSON."))

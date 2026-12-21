@@ -26,7 +26,7 @@ use freyja_mcp::Mcp;
 
 let files = Mcp::spawn("npx", ["-y", "@modelcontextprotocol/server-filesystem", "/srv/docs"]).await?;
 
-let agent = Agent::new(Client::from_preset(Preset::OpenAi))
+let agent = Agent::new(Client::from_preset(Preset::OpenAI))
     .tools(files.tools().await?);
 
 let run = agent.ask("What does the onboarding doc say about laptops?").await?;

@@ -20,7 +20,7 @@ use freyja_sqlx::PgVectorStore;
 use sqlx::PgPool;
 
 // Connects to OpenAI with the key in OPENAI_API_KEY, for the embeddings.
-let embedder = Client::from_preset(Preset::OpenAi);
+let embedder = Client::from_preset(Preset::OpenAI);
 
 let pool = PgPool::connect(&database_url).await?;
 PgVectorStore::migrate(&pool, 1536).await?;

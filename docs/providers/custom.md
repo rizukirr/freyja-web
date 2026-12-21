@@ -22,7 +22,7 @@ When all you need is a dialect, a URL, and a key:
 ```rust
 use freyja::{Agent, Client, Dialect};
 
-let client = Client::new(Dialect::OpenAiChat, "https://gateway.internal/v1")
+let client = Client::new(Dialect::OpenAIChat, "https://gateway.internal/v1")
     .api_key(std::env::var("GATEWAY_API_KEY")?)
     .label("my-gateway");
 let agent = Agent::new(client);
@@ -51,24 +51,24 @@ Starting points, not guarantees. These were correct when written and are **not**
 
 | Endpoint | Dialect | Base URL | Key variable |
 |---|---|---|---|
-| DeepSeek | `OpenAiChat` | `https://api.deepseek.com/v1` | `DEEPSEEK_API_KEY` |
-| Groq | `OpenAiChat` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
-| Together | `OpenAiChat` | `https://api.together.xyz/v1` | `TOGETHER_API_KEY` |
-| OpenRouter | `OpenAiChat` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
-| Amazon Bedrock | `OpenAiChat` | `https://bedrock-mantle.{region}.api.aws/v1` | `AWS_BEARER_TOKEN_BEDROCK` |
-| Google Vertex AI | `OpenAiChat` | `https://aiplatform.googleapis.com/v1/projects/{project}/locations/{location}/endpoints/openapi` | none, see below |
-| Cohere | `OpenAiChat` | `https://api.cohere.ai/compatibility/v1` | `COHERE_API_KEY` |
+| DeepSeek | `OpenAIChat` | `https://api.deepseek.com/v1` | `DEEPSEEK_API_KEY` |
+| Groq | `OpenAIChat` | `https://api.groq.com/openai/v1` | `GROQ_API_KEY` |
+| Together | `OpenAIChat` | `https://api.together.xyz/v1` | `TOGETHER_API_KEY` |
+| OpenRouter | `OpenAIChat` | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| Amazon Bedrock | `OpenAIChat` | `https://bedrock-mantle.{region}.api.aws/v1` | `AWS_BEARER_TOKEN_BEDROCK` |
+| Google Vertex AI | `OpenAIChat` | `https://aiplatform.googleapis.com/v1/projects/{project}/locations/{location}/endpoints/openapi` | none, see below |
+| Cohere | `OpenAIChat` | `https://api.cohere.ai/compatibility/v1` | `COHERE_API_KEY` |
 
-Fireworks, xAI, Mistral, and Gemini's own OpenAI-compatible endpoint speak `OpenAiChat` too. Bedrock takes a Bedrock API key, and reaches Claude, Llama, Mistral and the other models it hosts through this one format. Vertex AI takes a Google Cloud access token, such as the output of `gcloud auth print-access-token`, and names its models with a `google/` prefix, such as `google/gemini-3.5-flash`. That token expires after about an hour, so build a new `Client` with a fresh one before then. Cohere takes its usual API key. Several vendors offer drop-in Claude endpoints that speak `Anthropic`.
+Fireworks, xAI, Mistral, and Gemini's own OpenAI-compatible endpoint speak `OpenAIChat` too. Bedrock takes a Bedrock API key, and reaches Claude, Llama, Mistral and the other models it hosts through this one format. Vertex AI takes a Google Cloud access token, such as the output of `gcloud auth print-access-token`, and names its models with a `google/` prefix, such as `google/gemini-3.5-flash`. That token expires after about an hour, so build a new `Client` with a fresh one before then. Cohere takes its usual API key. Several vendors offer drop-in Claude endpoints that speak `Anthropic`.
 
 Model names are omitted on purpose. They change most often of all, and a wrong one is the single most likely reason a first request fails. Runtimes on your own machine are listed below.
 
 ## Local runtimes need no key
 
-A model on your own machine costs nothing per call, which makes it the cheapest way to develop against a real model. Every common local runtime serves the OpenAI Chat Completions format, so it is reached through `OpenAiChat`:
+A model on your own machine costs nothing per call, which makes it the cheapest way to develop against a real model. Every common local runtime serves the OpenAI Chat Completions format, so it is reached through `OpenAIChat`:
 
 ```rust
-let client = Client::new(Dialect::OpenAiChat, "http://localhost:8080/v1");
+let client = Client::new(Dialect::OpenAIChat, "http://localhost:8080/v1");
 let agent = Agent::new(client).model("qwen3");
 ```
 
@@ -89,7 +89,7 @@ Freyja needs a model name on every request, so set it with `Agent::model`. A run
 
 Tool calls also need a model trained for them, such as Qwen 3, Llama 3.1 or later, or Mistral. A plain chat works with any model. Embeddings work wherever the runtime serves `/v1/embeddings` with an embedding model loaded, such as llama.cpp started with `--embeddings`, so an `Index` can run locally too.
 
-llama.cpp was checked with Qwen3 1.7B at Q4_K_M: a plain answer, a tool call and a streamed run with a tool call all worked through `OpenAiChat`. The other rows are starting points, as the table above is.
+llama.cpp was checked with Qwen3 1.7B at Q4_K_M: a plain answer, a tool call and a streamed run with a tool call all worked through `OpenAIChat`. The other rows are starting points, as the table above is.
 
 ## The settings
 
@@ -109,7 +109,7 @@ Each setting is a chainable method on `Client`:
 | `secret_query` | no | A query parameter whose value is a credential |
 | `body` | no | Body fields this endpoint wants on every request, see below |
 | `prompt_cache` | defaulted | `Anthropic` only: whether to ask the endpoint to cache the prompt |
-| `token_limit_field` | defaulted | `OpenAiChat` only: which field carries the output cap |
+| `token_limit_field` | defaulted | `OpenAIChat` only: which field carries the output cap |
 | `http_client` | no | Your own `reqwest::Client`, for timeouts, proxies or a shared connection pool |
 
 ## Paths and query parameters
@@ -119,7 +119,7 @@ Two escape hatches for endpoints that do not follow their dialect's URL conventi
 `path` replaces the path the dialect would append. Reach for it when the endpoint's URL looks like neither the dialect nor the vendor, which is common for deployment-scoped gateways:
 
 ```rust
-let client = Client::new(Dialect::OpenAiChat, "https://acme.openai.azure.com")
+let client = Client::new(Dialect::OpenAIChat, "https://acme.openai.azure.com")
     .api_key(key)
     .label("Azure")
     .path("/openai/deployments/gpt4/chat/completions")
@@ -143,7 +143,7 @@ Later wins, so a second `header` call with the same name supersedes the first, a
 A gateway may want a second credential: its own passport header, a signature parameter. `secret_header` and `secret_query` are `header` and `query` with one difference, and it is not on the wire:
 
 ```rust
-let client = Client::new(Dialect::OpenAiChat, base_url)
+let client = Client::new(Dialect::OpenAIChat, base_url)
     .api_key(std::env::var("OPENAI_API_KEY")?)
     .label("acme-gw")
     .header("x-acme-tenant", "engineering")

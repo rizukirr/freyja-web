@@ -11,7 +11,7 @@ description: "Use Client for one request and one response under Agent: typed out
 ```rust
 use freyja::{Client, Preset, GenerateRequest, Message, Role};
 
-let client = Client::from_preset(Preset::OpenAi);
+let client = Client::from_preset(Preset::OpenAI);
 let request = GenerateRequest::new().message(Message::text(Role::User, "Name three Rust crates."));
 
 let response = client.generate(&request).await?;

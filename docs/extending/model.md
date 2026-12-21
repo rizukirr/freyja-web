@@ -123,7 +123,7 @@ impl<A: Model, B: Model> Model for Fallback<A, B> {
 
 ```rust
 let primary = Client::from_preset(Preset::Anthropic);
-let secondary = Client::from_preset(Preset::OpenAi);
+let secondary = Client::from_preset(Preset::OpenAI);
 let agent = Agent::new(Fallback { primary, secondary });
 ```
 

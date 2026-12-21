@@ -49,7 +49,7 @@ An [`Index`](../guides/retrieval.md) holds the articles and finds the ones close
 ```rust
 use freyja::{Client, Preset, Index};
 
-let client = Client::from_preset(Preset::OpenAi).default_model("gpt-5.4-mini");
+let client = Client::from_preset(Preset::OpenAI).default_model("gpt-5.4-mini");
 
 let help = Index::new(client.clone(), "text-embedding-3-small");
 help.add([

@@ -31,7 +31,7 @@ A preset reads its key from the environment.
 
 | Provider | Variable |
 |---|---|
-| `Preset::OpenAi` | `OPENAI_API_KEY` |
+| `Preset::OpenAI` | `OPENAI_API_KEY` |
 | `Preset::Gemini` | `GEMINI_API_KEY` |
 | `Preset::Anthropic` | `ANTHROPIC_API_KEY` |
 
@@ -51,7 +51,7 @@ use freyja::{Agent, Client, Preset};
 
 #[tokio::main]
 async fn main() {
-    let client = Client::from_preset(Preset::OpenAi);
+    let client = Client::from_preset(Preset::OpenAI);
 
     match Agent::new(client).ask("Name three Rust crates.").await {
         Ok(run) => println!("{}", run.answer),
@@ -83,7 +83,7 @@ Portable does not mean identical, though. Each provider refuses a different slic
 ```rust
 use freyja::{Client, Dialect};
 
-let client = Client::new(Dialect::OpenAiChat, "https://api.deepseek.com/v1")
+let client = Client::new(Dialect::OpenAIChat, "https://api.deepseek.com/v1")
     .api_key(std::env::var("DEEPSEEK_API_KEY").unwrap())
     .label("DeepSeek");
 ```

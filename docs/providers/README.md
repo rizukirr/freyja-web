@@ -9,12 +9,12 @@ Freyja reaches a provider in one of two ways. Both use the same code paths, and 
 
 | | Use when | How |
 |---|---|---|
-| **Built-in** | OpenAI, Gemini, Anthropic | `Preset::OpenAi` |
+| **Built-in** | OpenAI, Gemini, Anthropic | `Preset::OpenAI` |
 | **Custom** | Everything else | `Client::new(dialect, url).api_key(key)` |
 
 ## Built-in providers
 
-Three presets, for the three first-party vendors whose endpoints Freyja is willing to promise stay current. That is not the same as the number of wire formats: Freyja implements four dialects, and `OpenAiChat` is implemented and tested but has no preset, because every endpoint speaking it is third party. See [the four wire dialects](#the-four-wire-dialects).
+Three presets, for the three first-party vendors whose endpoints Freyja is willing to promise stay current. That is not the same as the number of wire formats: Freyja implements four dialects, and `OpenAIChat` is implemented and tested but has no preset, because every endpoint speaking it is third party. See [the four wire dialects](#the-four-wire-dialects).
 
 | Provider | Key variable | Default model | Notes |
 |---|---|---|---|
@@ -34,7 +34,7 @@ All three complete a live tool round trip. Read the provider page before relying
 Most hosted inference APIs copy a format Freyja already speaks, so they need no code at all:
 
 ```rust
-let client = Client::new(Dialect::OpenAiChat, "https://api.deepseek.com/v1")
+let client = Client::new(Dialect::OpenAIChat, "https://api.deepseek.com/v1")
     .api_key(api_key)
     .label("DeepSeek");
 let agent = Agent::new(client);
@@ -50,12 +50,12 @@ You pick a dialect only when using a custom endpoint. With a built-in provider i
 
 | Dialect | Shape | Who speaks it |
 |---|---|---|
-| [`OpenAiChat`](openai-chat.md) | Nested, dedicated `tool` role | Most third-party vendors |
-| [`OpenAiResponses`](openai.md) | Flat item list | OpenAI only |
+| [`OpenAIChat`](openai-chat.md) | Nested, dedicated `tool` role | Most third-party vendors |
+| [`OpenAI`](openai.md) | Flat item list | OpenAI only, the Responses API |
 | [`Anthropic`](anthropic.md) | Nested content blocks | Anthropic and Claude gateways |
 | [`Gemini`](gemini.md) | Flat step list, no roles | Google only |
 
-If a vendor's docs show `messages` with `choices` in the response, it is `OpenAiChat`. That is the safe first guess for anything unfamiliar.
+If a vendor's docs show `messages` with `choices` in the response, it is `OpenAIChat`. That is the safe first guess for anything unfamiliar.
 
 ### Streaming
 
@@ -64,8 +64,8 @@ All four dialects stream, through the same `.stream` call and the same `StreamEv
 | Dialect | What differs |
 |---|---|
 | `Gemini` | Needs `?alt=sse` on the URL as well as `stream: true` in the body; `Client::stream` appends it |
-| `OpenAiChat` | Sends `stream_options: {"include_usage": true}`, without which the stream reports no tokens |
-| `OpenAiChat` | Has no end-of-call frame, so `StreamEvent::ToolCall` arrives only when the body closes |
+| `OpenAIChat` | Sends `stream_options: {"include_usage": true}`, without which the stream reports no tokens |
+| `OpenAIChat` | Has no end-of-call frame, so `StreamEvent::ToolCall` arrives only when the body closes |
 
 All four have been run against a live endpoint, for a text turn and for a streamed tool call. Full detail in [Streaming](../reference/streaming.md).
 
@@ -75,7 +75,7 @@ Portability has a price, and it is worth knowing which fields cost you.
 
 | If you use | You lose |
 |---|---|
-| `previous_response_id` | Anthropic, and every `OpenAiChat` endpoint |
+| `previous_response_id` | Anthropic, and every `OpenAIChat` endpoint |
 | `response_format` as free JSON | Anthropic |
 
 Set none of them and your request runs anywhere. Each is refused before the network, so you find out at once rather than getting an answer that ignored you.

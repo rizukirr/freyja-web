@@ -21,7 +21,7 @@ This is not the same as the [OpenAI](../providers/openai.md) page. That one cove
 Freyja ships presets only for the three first-party vendors it tests against. Every endpoint speaking this dialect is third party, so you point at it yourself:
 
 ```rust
-let client = Client::new(Dialect::OpenAiChat, "https://api.deepseek.com/v1")
+let client = Client::new(Dialect::OpenAIChat, "https://api.deepseek.com/v1")
     .api_key(std::env::var("DEEPSEEK_API_KEY")?)
     .label("DeepSeek");
 let agent = Agent::new(client);
@@ -113,13 +113,13 @@ That is a rejection of the field's *presence*, not its value, so sending both to
 ```rust
 use freyja::{Client, Dialect, TokenLimitField};
 
-let client = Client::new(Dialect::OpenAiChat, "https://api.openai.com/v1")
+let client = Client::new(Dialect::OpenAIChat, "https://api.openai.com/v1")
     .api_key(std::env::var("OPENAI_API_KEY")?)
     .label("OpenAI")
     .token_limit_field(TokenLimitField::MaxCompletionTokens);
 ```
 
-The default is `max_tokens`, because this dialect is reached only through an explicit `Client::new`, `Preset::OpenAi` is the Responses dialect, so by default it is serving one of the compatible vendors it exists for. Set the field when you point it at OpenAI itself.
+The default is `max_tokens`, because this dialect is reached only through an explicit `Client::new`, `Preset::OpenAI` is the Responses dialect, so by default it is serving one of the compatible vendors it exists for. Set the field when you point it at OpenAI itself.
 
 Both spellings were verified against `api.openai.com`: the default is rejected there, and `MaxCompletionTokens` is accepted.
 

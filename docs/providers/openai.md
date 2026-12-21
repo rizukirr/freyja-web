@@ -17,7 +17,7 @@ Implemented against the Responses API.
 | Source | `src/dialect/openai_responses/` |
 
 ```rust
-let client = Client::from_preset(Preset::OpenAi);
+let client = Client::from_preset(Preset::OpenAI);
 let agent = Agent::new(client);
 ```
 

@@ -30,16 +30,16 @@ Most hosted inference APIs do not invent a format. They copy OpenAI's Chat Compl
 
 | Dialect | Spoken by |
 |---|---|
-| `OpenAiChat` | DeepSeek, Groq, Together, OpenRouter, Ollama, vLLM, xAI, Mistral, and more |
+| `OpenAIChat` | DeepSeek, Groq, Together, OpenRouter, Ollama, vLLM, xAI, Mistral, and more |
 | `Anthropic` | Anthropic, plus several drop-in Claude gateways |
-| `OpenAiResponses` | OpenAI only |
+| `OpenAI` | OpenAI only, through the Responses API |
 | `Gemini` | Google only |
 
 Which is why reaching a new vendor is usually not a code change:
 
 ```rust
 let client = Client::new(
-    Dialect::OpenAiChat,               // which format
+    Dialect::OpenAIChat,               // which format
     "https://api.deepseek.com/v1",     // where
 )
 .api_key(api_key)

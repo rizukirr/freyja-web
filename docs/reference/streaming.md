@@ -128,7 +128,7 @@ let http = reqwest::Client::builder()
     .connect_timeout(Duration::from_secs(5))
     .build()?;
 
-let client = Client::from_preset(Preset::OpenAi).api_key(api_key).http_client(http);
+let client = Client::from_preset(Preset::OpenAI).api_key(api_key).http_client(http);
 ```
 
 `timeout` on a streaming request is a deadline for the whole response body, which for streaming is a deadline on how long the model is allowed to talk.

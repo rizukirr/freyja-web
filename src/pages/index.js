@@ -45,7 +45,7 @@ function StructuredData() {
 }
 
 const providers = [
-  {name: 'OpenAI', preset: 'OpenAi'},
+  {name: 'OpenAI', preset: 'OpenAI'},
   {name: 'Anthropic', preset: 'Anthropic'},
   {name: 'Gemini', preset: 'Gemini'}
 ]

@@ -33,7 +33,7 @@ pub fn new(dialect: Dialect, base_url: impl Into<String>) -> Self
 Creates a client for any endpoint, with no key. Builds a pooled `reqwest::Client` with a 120 second read timeout. That bounds the gap between bytes rather than the total duration of a request, so a long generation is not cut short and a stalled connection still fails. The endpoint is labelled with the URL's host and port, such as `localhost:8080`, until `label` names it.
 
 ```rust
-let client = Client::new(Dialect::OpenAiChat, "https://api.deepseek.com/v1")
+let client = Client::new(Dialect::OpenAIChat, "https://api.deepseek.com/v1")
     .api_key(std::env::var("DEEPSEEK_API_KEY")?)
     .label("DeepSeek")
     .default_model("deepseek-chat");
@@ -42,7 +42,7 @@ let client = Client::new(Dialect::OpenAiChat, "https://api.deepseek.com/v1")
 A local server such as llama.cpp or Ollama needs no key, so leave `api_key` out. Set the model with `Agent::model`:
 
 ```rust
-let client = Client::new(Dialect::OpenAiChat, "http://localhost:8080/v1");
+let client = Client::new(Dialect::OpenAIChat, "http://localhost:8080/v1");
 let agent = Agent::new(client).model("qwen3");
 ```
 
@@ -57,7 +57,7 @@ pub fn from_preset(preset: Preset) -> Self
 Creates a client for a provider Freyja ships, with its URL, dialect, name and default model. The key is read once, here, from the preset's usual variable, such as `ANTHROPIC_API_KEY`, when it is set and not empty. A client still without a key fails its first request with `Error::MissingApiKey` naming the variable, which lets you report a missing key rather than sending an unauthenticated request. An endpoint whose auth is `Auth::None` needs no key.
 
 ```rust
-let client = Client::from_preset(Preset::OpenAi);
+let client = Client::from_preset(Preset::OpenAI);
 ```
 
 ### `api_key`
@@ -88,7 +88,7 @@ Each method takes `self` and returns it, so calls chain after `Client::new` or `
 | `secret_query(name, value)` | A query parameter whose value is a credential |
 | `body(json)` | Body fields sent with every request, deep-merged into the wire body. Panics if it is not a JSON object |
 | `prompt_cache(on)` | Whether to ask the endpoint to cache the prompt. On by default, and only `Dialect::Anthropic` sends anything |
-| `token_limit_field(field)` | Which field carries the output cap on an `OpenAiChat` endpoint |
+| `token_limit_field(field)` | Which field carries the output cap on an `OpenAIChat` endpoint |
 | `http_client(http)` | Your own `reqwest::Client`, for timeouts, proxies, custom TLS, or a shared connection pool |
 
 ### `http_client`
@@ -107,7 +107,7 @@ let http = reqwest::Client::builder()
     .connect_timeout(Duration::from_secs(5))
     .build()?;
 
-let client = Client::from_preset(Preset::OpenAi).http_client(http);
+let client = Client::from_preset(Preset::OpenAI).http_client(http);
 ```
 
 The client you supply is used as it is, which means it also carries `reqwest`'s default redirect policy rather than Freyja's. Freyja's own client follows a redirect only when it stays on the same origin, because `reqwest` strips `Authorization` across an origin boundary and cannot strip an `x-api-key` it has no way to recognize, so an endpoint answering `307` with a `Location` elsewhere was handed the credential. If your endpoint takes its key through `Auth::Header`, set a policy of your own:
@@ -240,7 +240,7 @@ The converse is solid: an `Err` from `check` is an error `generate` would have r
 Because the answer depends on the request rather than on a fixed table, comparing endpoints means checking the same request against each:
 
 ```rust
-let usable: Vec<_> = [Preset::OpenAi, Preset::Gemini]
+let usable: Vec<_> = [Preset::OpenAI, Preset::Gemini]
     .into_iter()
     .filter(|kind| std::env::var(kind.api_key_env()).is_ok())
     .map(Client::from_preset)
@@ -266,7 +266,7 @@ Freyja splits *how* a request is serialized from *where* it is sent, because mos
 
 | Type | Answers |
 |---|---|
-| `Dialect` | Which wire format. `OpenAiResponses`, `OpenAiChat`, `Gemini`, `Anthropic` |
+| `Dialect` | Which wire format. `OpenAI`, `OpenAIChat`, `Gemini`, `Anthropic` |
 | `Client` | Which endpoint. Base URL, path, query, auth style, default model, extra headers |
 | `Preset` | A shipped endpoint that `Client::from_preset` turns into a client |
 
@@ -279,7 +279,7 @@ For pointing Freyja at an endpoint it does not ship, see [Custom endpoints](../p
 ```rust
 #[non_exhaustive]
 pub enum Preset {
-    OpenAi,     // OpenAiResponses
+    OpenAI,     // OpenAI Responses API
     Gemini,
     Anthropic,
 }
@@ -287,7 +287,7 @@ pub enum Preset {
 
 Derives `Debug`, `Clone`, `Copy`, `PartialEq`, `Eq`.
 
-Only first-party vendors appear here. Freyja implements a fourth dialect, `OpenAiChat`, with no preset at all, because every endpoint speaking it is third party. Reach those with `Client::new`, see [Custom endpoints](../providers/custom.md).
+Only first-party vendors appear here. Freyja implements a fourth dialect, `OpenAIChat`, with no preset at all, because every endpoint speaking it is third party. Reach those with `Client::new`, see [Custom endpoints](../providers/custom.md).
 
 ### `api_key_env`
 
@@ -312,7 +312,7 @@ One `reqwest::Client` is built per `Client` and reused for every request, so TLS
 ```rust
 use std::sync::Arc;
 
-let client = Arc::new(Client::from_preset(Preset::OpenAi));
+let client = Arc::new(Client::from_preset(Preset::OpenAI));
 
 for question in questions {
     let client = Arc::clone(&client);
