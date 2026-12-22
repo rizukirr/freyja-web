@@ -1,16 +1,16 @@
 ---
 title: MCP servers in Rust agents
 sidebar_label: MCP servers
-description: Connect a Freyja agent to an MCP server with the freyja-mcp crate, so it uses the server's tools with no tool code of your own.
+description: Connect a Freyja agent to an MCP server with the freyja-mcp crate, or serve your own Freyja tools as an MCP server for Claude Code and any other MCP client.
 ---
 
 # MCP servers
 
-[MCP](https://modelcontextprotocol.io) is an open protocol for offering tools to a model. Servers exist for files, GitHub, browsers, databases and much more. The `freyja-mcp` crate connects to one and hands its tools to an agent, so the agent uses them with no tool code of your own.
+[MCP](https://modelcontextprotocol.io) is an open protocol for offering tools to a model. Servers exist for files, GitHub, browsers, databases and much more. The `freyja-mcp` crate connects to one and hands its tools to an agent, so the agent uses them with no tool code of your own. It also works the other way: it serves your own Freyja tools as an MCP server.
 
 ```toml
 [dependencies]
-freyja-mcp = "0.10"
+freyja-mcp = "0.11"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -78,9 +78,61 @@ Every call passes through the agent like any other tool, so [guards](human-appro
 
 Only tools are supported. MCP's resources, prompts and sampling are not.
 
+## Serving your tools as an MCP server
+
+`Mcp::server` turns Freyja tools into an MCP server, so Claude Code, Claude Desktop or any other MCP client can call them. It needs `freyja-mcp` 0.12 or later. The same `#[tool]` functions work in an agent and in the server, with no rmcp code of your own:
+
+```rust
+use freyja::tool;
+use freyja_mcp::{Mcp, McpError};
+
+#[tool(description = "Adds two numbers")]
+fn add(a: i64, b: i64) -> i64 {
+    a + b
+}
+
+#[tool(description = "Multiplies two numbers")]
+fn multiply(a: i64, b: i64) -> i64 {
+    a * b
+}
+
+#[tokio::main]
+async fn main() -> Result<(), McpError> {
+    Mcp::server("calculator", "0.1.0")
+        .tool(add)
+        .tool(multiply)
+        .serve_stdio()
+        .await
+}
+```
+
+Build it, and a client runs the binary and talks to it over standard input and output. For Claude Code:
+
+```sh
+cargo build --release
+claude mcp add calculator ./target/release/calculator
+```
+
+Another Freyja program reaches it with `Mcp::spawn("./target/release/calculator", [] as [&str; 0])`.
+
+| Method | What it does |
+|---|---|
+| `Mcp::server(name, version)` | Starts a server. Clients see the name and version |
+| `.tool(t)` | Adds one tool, such as a `#[tool]` function |
+| `.tools(list)` | Adds `Arc<dyn Tool>` values, such as another server's tools from `Mcp::tools` |
+| `.context(cx)` | Gives every call the same `Context` an agent would, for shared state such as a database pool |
+| `.serve_stdio()` | Serves over standard input and output until the client disconnects |
+| `.serve(transport)` | Serves over any rmcp server transport, such as an in-memory pipe in a test |
+
+A tool with the same name as one added earlier replaces it. When a tool returns `Err`, the client gets an error result with the message, so its model can read it and recover. A call to a tool the server lacks is an invalid params error.
+
+Standard output carries the protocol, so a stdio server must not print to it. Write logs to standard error.
+
+The `server` feature carries this and is on by default, next to `stdio` and `http`. Serving over HTTP is not built yet, and only tools are served.
+
 ## Testing
 
-`Mcp::with_transport` connects over any rmcp transport, such as an in-memory pipe to a server written in the test with rmcp's `server` feature. That runs with no process and no network. The [testing guide](testing.md) covers scripting the agent's model, which pairs with it to test an agent's use of a server end to end.
+`Mcp::with_transport` connects over any rmcp transport, such as an in-memory pipe to a server made with `Mcp::server(...).serve(pipe)`. That runs with no process and no network. The [testing guide](testing.md) covers scripting the agent's model, which pairs with it to test an agent's use of a server end to end.
 
 ## See also
 

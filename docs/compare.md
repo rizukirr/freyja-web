@@ -20,7 +20,7 @@ The comparison was checked against each project's own README and docs.rs pages i
 | Runs the tool-calling loop | Yes | Yes | Not documented | Not documented |
 | Tools | `#[tool]` turns a Rust function into one | Yes | Function-calling types | Not documented |
 | Pause for human approval and resume later | Yes, even after a restart | Yes | Not documented | Not documented |
-| MCP tools | `freyja-mcp` crate | `rig-rmcp` crate | Not documented | Not documented |
+| MCP tools | `freyja-mcp` crate, as a client and a stdio server | `rig-rmcp` crate | Not documented | Not documented |
 | Vector stores | In memory, SQLite, Postgres with pgvector | About 11 companion crates | Not documented | OpenAI's hosted vector stores |
 | Keyword and hybrid search | Built in, in every bundled store | Not documented | Not documented | Not documented |
 | Retry | `Retry` | Yes | Not documented | Yes, on rate limits |
