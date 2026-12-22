@@ -18,10 +18,11 @@ Each tool's definition is sent with every request, so an agent with forty tools 
 
 ## A description that says when
 
-The description is where the model learns when to call the tool and what comes back. Write it for someone who has never seen your code:
+The description, a `#[tool]` function's doc comment, is where the model learns when to call the tool and what comes back. Write it for someone who has never seen your code:
 
 ```rust
-#[tool(description = "Looks up an order by the id the customer gave, and returns its status and total")]
+/// Looks up an order by the id the customer gave, and returns its status and total
+#[tool]
 fn lookup_order(order_id: String) -> String {
     // ...
 }
@@ -46,7 +47,8 @@ enum Speed {
     Express,
 }
 
-#[tool(description = "Quotes the shipping price for an order. Use it when the customer asks what shipping costs")]
+/// Quotes the shipping price for an order. Use it when the customer asks what shipping costs
+#[tool]
 fn quote_shipping(order_id: String, speed: Speed) -> Result<String, String> {
     // ...
 }
@@ -65,7 +67,8 @@ use freyja::{Context, ToolError};
 
 struct CustomerId(String);
 
-#[tool(description = "Lists the signed-in customer's orders")]
+/// Lists the signed-in customer's orders
+#[tool]
 fn my_orders(cx: &Context) -> Result<String, ToolError> {
     let customer = cx.require::<CustomerId>()?;
     Ok(format!("orders for {}: A1001, A1002", customer.0))

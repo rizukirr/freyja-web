@@ -42,7 +42,8 @@ use serde_json::json;
 /// The index of facts about the user this run belongs to.
 struct Facts(Index);
 
-#[tool(description = "Saves a short fact the user told you about themselves, to remember in later conversations")]
+/// Saves a short fact the user told you about themselves, to remember in later conversations
+#[tool]
 async fn remember(cx: &Context, fact: String) -> Result<String, ToolError> {
     let Facts(facts) = cx.require::<Facts>()?;
     facts

@@ -70,7 +70,8 @@ A tool is a Rust function with `#[tool]`. Freyja writes the JSON schema the mode
 ```rust
 use freyja::tool;
 
-#[tool(description = "Looks up an order by the id the customer gave, and returns its status and total")]
+/// Looks up an order by the id the customer gave, and returns its status and total
+#[tool]
 fn lookup_order(order_id: String) -> String {
     match order_id.as_str() {
         "A1001" => "A1001: shipped on 2 December, arriving 5 December, total $42.00".to_string(),
@@ -79,7 +80,8 @@ fn lookup_order(order_id: String) -> String {
     }
 }
 
-#[tool(description = "Refunds an order in full. A person approves every refund before it runs")]
+/// Refunds an order in full. A person approves every refund before it runs
+#[tool]
 fn refund_order(order_id: String, reason: String) -> String {
     format!("refund issued for {order_id}: {reason}")
 }

@@ -17,7 +17,7 @@ Or in `Cargo.toml` directly:
 
 ```toml
 [dependencies]
-freyja = "0.12"
+freyja = "0.13"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -97,7 +97,8 @@ This is the reason to use this library rather than a thinner one. Annotate a typ
 ```rust
 use freyja::{Agent, tool};
 
-#[tool(description = "adds two numbers together", strict = true)]
+/// adds two numbers together
+#[tool(strict = true)]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }

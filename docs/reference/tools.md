@@ -23,7 +23,8 @@ Steps 2 through 5 repeat as long as the model keeps asking for tools, which is w
 ```rust
 use freyja::{Agent, tool};
 
-#[tool(description = "adds two numbers together", strict = true)]
+/// adds two numbers together
+#[tool(strict = true)]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }
@@ -32,7 +33,7 @@ let agent = Agent::new(client).tool(add);
 let run = agent.ask("What is 20 + 22?").await?;
 ```
 
-The macro keeps your function and adds a same-named value whose type implements `Tool`. Its typed parameters generate the object schema, `description` tells the model when to use it, and `strict` defaults to `false`. `Tool::call` deserializes the model's JSON arguments, calls the original function, and sends the return value back as text when it serializes to a JSON string and as JSON otherwise.
+The macro keeps your function and adds a same-named value whose type implements `Tool`. Its typed parameters generate the object schema, its `///` doc comment is the description that tells the model when to use it, and `strict` defaults to `false`. A doc comment over several lines becomes one description, its lines joined by a space and its paragraphs by a blank line. A tool with no doc comment does not compile. `Tool::call` deserializes the model's JSON arguments, calls the original function, and sends the return value back as text when it serializes to a JSON string and as JSON otherwise.
 
 Supported functions are free functions, sync or `async fn`, with explicit types and simple identifier parameters. Methods with `self`, generics, and destructured parameters produce compile errors. Argument types must support serde deserialization and `schemars::JsonSchema`; return values must support serde serialization.
 
@@ -163,7 +164,8 @@ let run = agent.conversation(&mut messages).send("what's the weather?").context(
 A `#[tool]` function reaches the context by taking `cx: &Context` as its **first** parameter:
 
 ```rust
-#[tool(description = "names the user this run belongs to")]
+/// names the user this run belongs to
+#[tool]
 fn whoami(cx: &Context) -> Result<String, ToolError> {
     Ok(cx.require::<UserId>()?.0.clone())
 }
@@ -176,7 +178,8 @@ It is recognised by type, and only in first position. It is excluded from the ge
 If the last path segment of the return type *as you wrote it* is `Result`, the macro maps `Err(e)` to `ToolError::Execution(e.to_string())`. The error type only has to implement `Display`:
 
 ```rust
-#[tool(description = "opens the vault")]
+/// opens the vault
+#[tool]
 fn unseal(code: String) -> Result<String, String> {
     Err("the vault is sealed".to_string())
 }
@@ -189,7 +192,8 @@ The detection is textual, because a macro runs before name resolution and cannot
 ```rust
 type Outcome = Result<String, String>;
 
-#[tool(description = "opens the vault")]
+/// opens the vault
+#[tool]
 fn unseal(code: String) -> Outcome {
     Err("the vault is sealed".to_string())
 }

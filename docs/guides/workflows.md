@@ -106,7 +106,8 @@ use std::sync::Mutex;
 #[derive(Default)]
 struct Notes(Mutex<Vec<String>>);
 
-#[tool(description = "saves a fact for the final report")]
+/// saves a fact for the final report
+#[tool]
 fn note(cx: &Context, fact: String) -> Result<String, ToolError> {
     cx.require::<Notes>()?.0.lock().unwrap().push(fact);
     Ok("saved".into())

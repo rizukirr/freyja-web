@@ -45,7 +45,8 @@ The blocks below go into `src/main.rs` in order. The command tool uses `sh`, so 
 use freyja::tool;
 use std::{process::Stdio, time::Duration};
 
-#[tool(description = "Runs a shell command in the project folder and returns its output")]
+/// Runs a shell command in the project folder and returns its output
+#[tool]
 async fn run_command(command: String) -> Result<String, String> {
     let child = tokio::process::Command::new("sh")
         .args(["-c", &command])

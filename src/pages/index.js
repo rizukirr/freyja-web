@@ -177,7 +177,8 @@ export default function Home() {
             <Link className="text-action" to="/docs/reference/tools">Explore typed tools</Link>
           </div>
           <div className="agent-example">
-            <CodeBlock language="rust">{`#[tool(description = "adds two numbers")]
+            <CodeBlock language="rust">{`/// Adds two numbers
+#[tool]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }
