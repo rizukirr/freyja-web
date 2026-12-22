@@ -36,7 +36,8 @@ An agent that calls tools streams those too. A tool call arrives as `StreamEvent
 ```rust
 use freyja::{Agent, AgentEvent, StreamEvent, tool};
 
-#[tool(description = "adds two numbers")]
+/// adds two numbers
+#[tool]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }

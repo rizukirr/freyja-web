@@ -86,12 +86,14 @@ Only tools are supported. MCP's resources, prompts and sampling are not.
 use freyja::tool;
 use freyja_mcp::{Mcp, McpError};
 
-#[tool(description = "Adds two numbers")]
+/// Adds two numbers
+#[tool]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }
 
-#[tool(description = "Multiplies two numbers")]
+/// Multiplies two numbers
+#[tool]
 fn multiply(a: i64, b: i64) -> i64 {
     a * b
 }

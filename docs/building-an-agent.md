@@ -17,10 +17,8 @@ The model never runs anything. It asks, the agent executes your tool in your pro
 ```rust
 use freyja::{Agent, tool};
 
-#[tool(
-    description = "adds two numbers together. Use this instead of doing arithmetic yourself",
-    strict = true
-)]
+/// adds two numbers together. Use this instead of doing arithmetic yourself
+#[tool(strict = true)]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }
@@ -28,7 +26,7 @@ fn add(a: i64, b: i64) -> i64 {
 let agent = Agent::new(client).tool(add).max_turns(5);
 ```
 
-**The description is a prompt, not a comment.** It is the only thing the model reads when deciding whether this tool applies. Write it for the model. Say when to call it, not just what it does: "adds two numbers together" is weaker than "adds two numbers together. Use this instead of doing arithmetic yourself".
+**The doc comment is a prompt.** `#[tool]` sends the function's `///` comment to the model as the tool's description, and it is the only thing the model reads when deciding whether this tool applies. Write it for the model. Say when to call it, not just what it does: "adds two numbers together" is weaker than "adds two numbers together. Use this instead of doing arithmetic yourself".
 
 `strict` defaults to `false`. With `strict = true`, Freyja also rewrites the generated schema into the strict subset accepted by providers that enforce it.
 

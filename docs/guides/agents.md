@@ -64,7 +64,8 @@ A tool-using agent looks like this:
 ```rust
 use freyja::{Agent, tool};
 
-#[tool(description = "adds two numbers together", strict = true)]
+/// adds two numbers together
+#[tool(strict = true)]
 fn add(a: i64, b: i64) -> i64 {
     a + b
 }
