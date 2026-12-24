@@ -87,7 +87,7 @@ Two limits are specific to a file. It is read and written with blocking `std::fs
 
 ```toml
 [dependencies]
-freyja-sqlx = { version = "0.13", features = ["postgres"] }   # or "mysql", "sqlite"
+freyja-sqlx = { version = "0.14", features = ["postgres"] }   # or "mysql", "sqlite"
 sqlx = { version = "0.9", features = ["runtime-tokio"] }
 ```
 

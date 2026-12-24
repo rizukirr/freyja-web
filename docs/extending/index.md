@@ -43,10 +43,10 @@ Depend on `freyja` alone for the traits, with no features you do not need. The `
 
 ```toml
 [dependencies]
-freyja = "0.13"
+freyja = "0.14"
 ```
 
-Freyja is before 1.0. Cargo treats `"0.13"` as any 0.13.x release and not 0.14, because a 0.x minor release may break. Publish a new release of your crate for each Freyja minor release you support, and say in your README which one it is.
+Freyja is before 1.0. Cargo treats `"0.14"` as any 0.14.x release and not 0.15, because a 0.x minor release may break. Publish a new release of your crate for each Freyja minor release you support, and say in your README which one it is.
 
 ### Take traits, not types
 

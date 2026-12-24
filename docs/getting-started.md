@@ -17,7 +17,7 @@ Or in `Cargo.toml` directly:
 
 ```toml
 [dependencies]
-freyja = "0.13"
+freyja = "0.14"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

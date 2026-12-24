@@ -10,7 +10,7 @@ description: Connect a Freyja agent to an MCP server with the freyja-mcp crate, 
 
 ```toml
 [dependencies]
-freyja-mcp = "0.13"
+freyja-mcp = "0.14"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
