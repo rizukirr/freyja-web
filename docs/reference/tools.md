@@ -33,7 +33,13 @@ let agent = Agent::new(client).tool(add);
 let run = agent.ask("What is 20 + 22?").await?;
 ```
 
-The macro keeps your function and adds a same-named value whose type implements `Tool`. Its typed parameters generate the object schema, its `///` doc comment is the description that tells the model when to use it, and `strict` defaults to `false`. A doc comment over several lines becomes one description, its lines joined by a space and its paragraphs by a blank line. A tool with no doc comment does not compile. `Tool::call` deserializes the model's JSON arguments, calls the original function, and sends the return value back as text when it serializes to a JSON string and as JSON otherwise.
+The macro keeps your function and adds a same-named constant of type `FnTool`, which implements `Tool`. Its typed parameters generate the object schema, its `///` doc comment is the description that tells the model when to use it, and `strict` defaults to `false`. A doc comment over several lines becomes one description, its lines joined by a space and its paragraphs by a blank line. A tool with no doc comment does not compile. `Tool::call` deserializes the model's JSON arguments, calls the original function, and sends the return value back as text when it serializes to a JSON string and as JSON otherwise.
+
+Every `#[tool]` function has that one type, so several go to an agent in one array:
+
+```rust
+let agent = Agent::new(client).tools([add, multiply]);
+```
 
 Supported functions are free functions, sync or `async fn`, with explicit types and simple identifier parameters. Methods with `self`, generics, and destructured parameters produce compile errors. Argument types must support serde deserialization and `schemars::JsonSchema`; return values must support serde serialization.
 
@@ -228,7 +234,7 @@ let tools: Vec<Arc<dyn Tool>> = vec![Arc::new(Runtime { name })];
 let agent = Agent::new(client).tools(tools);
 ```
 
-`Agent::tool` takes any `impl Tool + 'static`, which covers `#[tool]` functions and hand-written structs alike. `Agent::tools` takes `IntoIterator<Item = Arc<dyn Tool>>`, for exactly the case above where something else already erased the types. It is not a bulk form of `tool`: `.tools([add, wait])` does not compile, because `#[tool]` gives each function its own type and those two cannot share an array. Write `.tool(add).tool(wait)`.
+`Agent::tool` takes any `impl Tool + 'static`, which covers `#[tool]` functions and hand-written structs alike. `Agent::tools` takes any iterator whose items convert into `Arc<dyn Tool>`: an array of `#[tool]` functions, as in `.tools([add, wait])`, or a list of `Arc<dyn Tool>` like the one above. An array holds one type, so it cannot mix `#[tool]` functions with hand-written structs. Add those with their own calls: `.tools([add, wait]).tool(counter)`. An empty list has to name its type, as in `Vec::<Arc<dyn Tool>>::new()`.
 
 There is deliberately no `from_fn` constructor. A closure would have to be higher-ranked over both the argument and the context lifetime *and* return a future borrowing both, which inference handles badly enough that every call site ends up annotating its way out. A struct is a few lines and always works.
 
@@ -303,7 +309,7 @@ if response.has_tool_calls() {
 
 Do not hand-assemble that turn. A `Message` you build yourself from the tool calls alone will be missing the reasoning parts, and Gemini rejects the request outright with `Request contains an invalid argument`. Anthropic behaves the same way with its signed `thinking` blocks. The assistant turn also has to come before the results, since providers correlate a result to a call by id.
 
-The full loop, with dispatch and the bound on rounds, is in [Calling the model directly](../calling-the-model-directly.md#your-own-tool-loop). Two tools of different types share one collection only once they are erased, hence `Vec<Arc<dyn Tool>>` there. A model can keep requesting tools indefinitely, so the bound is not optional.
+The full loop, with dispatch and the bound on rounds, is in [Calling the model directly](../calling-the-model-directly.md#your-own-tool-loop). The tools there are a `Vec<Arc<dyn Tool>>`, so the loop can hold `#[tool]` functions and hand-written structs together. A model can keep requesting tools indefinitely, so the bound is not optional.
 
 ## Returning errors to the model
 

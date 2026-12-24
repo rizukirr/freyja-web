@@ -38,7 +38,7 @@ Every method takes `self` and returns the agent, so they chain. The ones that co
 | Method | What it does |
 | --- | --- |
 | `tool(tool)` | Adds one tool. A second tool with the same name replaces the first. |
-| `tools(iter)` | Adds tools whose types are already erased, as an `IntoIterator<Item = Arc<dyn Tool>>`, for tools built at run time. |
+| `tools(iter)` | Adds several tools: an array of `#[tool]` functions, as in `.tools([read, write])`, or a list of `Arc<dyn Tool>`, for tools built at run time. |
 | `system(text)` | Sets a system instruction sent ahead of the transcript on every turn. It is never written to storage. |
 | `model(name)` | Sets the model every turn asks for. Unset, the endpoint's default is used. |
 | `max_tokens(n)` | Caps the tokens generated on each turn. |

@@ -10,7 +10,7 @@ description: Connect a Freyja agent to an MCP server with the freyja-mcp crate, 
 
 ```toml
 [dependencies]
-freyja-mcp = "0.13"
+freyja-mcp = "0.14"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -121,7 +121,7 @@ Another Freyja program reaches it with `Mcp::spawn("./target/release/calculator"
 |---|---|
 | `Mcp::server(name, version)` | Starts a server. Clients see the name and version |
 | `.tool(t)` | Adds one tool, such as a `#[tool]` function |
-| `.tools(list)` | Adds `Arc<dyn Tool>` values, such as another server's tools from `Mcp::tools` |
+| `.tools(list)` | Adds several tools: an array of `#[tool]` functions, as in `.tools([add, multiply])`, or `Arc<dyn Tool>` values, such as another server's tools from `Mcp::tools` |
 | `.context(cx)` | Gives every call the same `Context` an agent would, for shared state such as a database pool |
 | `.serve_stdio()` | Serves over standard input and output until the client disconnects |
 | `.serve(transport)` | Serves over any rmcp server transport, such as an in-memory pipe in a test |
