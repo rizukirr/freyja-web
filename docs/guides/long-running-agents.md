@@ -70,7 +70,7 @@ The model gets the start and the end of a long output, around a note:
 [... 163840 bytes of this tool output left out ...]
 ```
 
-English text is about four bytes a token, so 40,000 bytes is roughly 10,000 tokens. Both settings are off until you set them. The newest turn is never treated as old, because the model has not read it yet.
+English text is about four bytes a token, so 40,000 bytes is roughly 10,000 tokens. Both settings are off until you set them. The newest turn is never treated as old, because the model has not read it yet. A [skill](../recipes/agent-skills.md#a-skill-stays-for-the-whole-conversation) is never shortened.
 
 Storage keeps the whole output, and `AgentEvent::ToolResult` and the `after_tool` hook receive it whole.
 
