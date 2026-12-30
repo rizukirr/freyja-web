@@ -69,6 +69,13 @@ export default {
     theme: {customCss: './src/css/custom.css'},
     sitemap: {lastmod: 'date', changefreq: null, priority: null}
   }]],
+  themes: [['@easyops-cn/docusaurus-search-local', {
+    hashed: 'filename',
+    indexBlog: false,
+    indexPages: true,
+    highlightSearchTermsOnTargetPage: true,
+    searchResultLimits: 8
+  }]],
   themeConfig: {
     image: 'img/social-card.png',
     metadata: [

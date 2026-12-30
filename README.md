@@ -11,7 +11,7 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:3000/freyja-web/`. The homepage includes a keyboard-accessible provider switcher. Documentation is under `/docs/`, and articles are under `/blog/`.
+Open `http://localhost:3000/freyja-web/`. Search is built from the production build, so it returns no results under `npm start`. Use `npm run build && npm run serve` to try it. The homepage includes a keyboard-accessible provider switcher. Documentation is under `/docs/`, and articles are under `/blog/`.
 
 ## Documentation source
 

@@ -233,6 +233,15 @@ try {
   }
   console.log('PASS: all 14 diagrams render with accessible labels, unique IDs, and light/dark token colors.')
 
+  await page.goto(base, {waitUntil: 'networkidle0'})
+  await page.type('.navbar__search-input', 'hybrid search')
+  // The plugin uses CSS-module class names, so match the stable prefix.
+  const hit = '[class^="suggestion_"]'
+  await page.waitForSelector(hit, {timeout: 10000})
+  await Promise.all([page.waitForNavigation({waitUntil: 'networkidle0'}), page.click(hit)])
+  assert.ok(page.url().includes('/docs/'), `the first search hit must open a docs page, got ${page.url()}`)
+  console.log(`PASS: navbar search finds "hybrid search" and opens ${new URL(page.url()).pathname}.`)
+
   await page.setViewport({width: 375, height: 812})
   for (const route of ['', 'docs/getting-started/', 'blog/', ...DIAGRAM_ROUTES.map(([route]) => route)]) {
     await page.goto(new URL(route, base).href, {waitUntil: 'networkidle0'})
