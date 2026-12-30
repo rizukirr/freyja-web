@@ -28,7 +28,10 @@ A fourth header, `anthropic-beta`, gates preview features. Freyja sends none of 
   "model": "claude-opus-5",
   "max_tokens": 16000,
   "messages": [],
-  "system": "Be concise",
+  "system": [
+    { "type": "text", "text": "Be concise", "cache_control": { "type": "ephemeral" } }
+  ],
+  "cache_control": { "type": "ephemeral" },
   "temperature": 0.2,
   "top_p": 0.9,
   "output_config": { "effort": "high", "format": {} },
@@ -38,7 +41,7 @@ A fourth header, `anthropic-beta`, gates preview features. Freyja sends none of 
 }
 ```
 
-`model`, `max_tokens`, and `messages` are required. Freyja omits every unset optional field rather than sending null.
+`model`, `max_tokens`, and `messages` are required. Freyja omits every unset optional field rather than sending null. With `prompt_cache(false)`, `system` is plain text and neither `cache_control` is sent.
 
 **`thinking` is absent from that sample on purpose.** Freyja populates it in exactly one case: `ReasoningEffort::None` becomes `"thinking": {"type": "disabled"}`. Every other effort level goes to `output_config.effort` and leaves `thinking` unset. The two fields are never sent together, and Freyja never sends `{"type": "adaptive"}` or any `display` setting.
 

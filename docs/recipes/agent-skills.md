@@ -85,6 +85,17 @@ All the skills share one tool, `read_skill`. Its schema lists each name and desc
 })
 ```
 
+## A skill stays for the whole conversation
+
+Half of an instruction can say the opposite of the whole, so Freyja never cuts a skill the model has read:
+
+- [`tool_output_limit` and `old_tool_output_limit`](../guides/long-running-agents.md#shorten-tool-output) skip everything `read_skill` returns.
+- When a [window](../guides/memory.md) or a summary leaves out the message that loaded the skill, Freyja sends its instructions right after the system prompt instead. This also works after a restart, as long as your storage keeps that message.
+
+Another file of the skill can still be dropped by a window or a summary. The instructions stay and still mention it, so the model can read it again.
+
+A loaded skill therefore takes up context on every later request, on top of a window's own budget. Keep `SKILL.md` under about 5,000 tokens, and move details to other files. The price stays low, because providers read a prompt they have seen recently from their cache at about a tenth of the input price. See [Paying less](../guides/cost.md#paying-less).
+
 ## Review a skill before you add it
 
 A skill is an instruction to your agent. Freyja cannot tell whether that instruction is safe, and no scanner can prove it, so a person has to read it:
@@ -139,5 +150,4 @@ This shows that the skill loads and can be read. Whether a real model picks the 
 ## Things to know
 
 - `name` takes lowercase letters, digits and single hyphens, up to 64 characters. `description` takes up to 1024 characters, plain, quoted or folded over several lines. Freyja does not use the other header fields.
-- The text arrives as a tool result, so [`tool_output_limit`](../guides/long-running-agents.md#shorten-tool-output) can cut a long skill, and a window or a summary can drop it later in a long chat. The model can read it again.
 - To package skills together with tools, write a function that takes an `Agent` and returns one. There is no separate plugin type.

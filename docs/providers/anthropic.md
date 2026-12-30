@@ -125,6 +125,8 @@ Anthropic caches a prompt only when asked, so Freyja asks on every request with 
 "cache_control": { "type": "ephemeral" }
 ```
 
+That mark moves with the last message. Once a window drops older messages, nothing it cached matches, so Freyja puts a second mark at the end of the system prompt, which also covers the tools. In a chat with a 3,100 token system prompt and `Window::last(1)`, each request after the first read 3,101 of about 3,140 tokens from the cache, and none without the second mark.
+
 A cache write costs a quarter more than plain input, and a cache lasts five minutes unused. A single request never repeated pays that quarter for nothing, and so does an endpoint that speaks this dialect without caching. Turn it off for either:
 
 ```rust
@@ -168,7 +170,7 @@ Freyja normalizes this by summing all three prompt fields:
 |---|---|
 | `model` | `model`, defaulting to `claude-opus-5` |
 | `max_tokens` | `max_tokens`, defaulting to `16000` |
-| system and developer turns | `system`, joined with a blank line |
+| system and developer turns | `system`, joined with a blank line, as one text block with a cache mark, or as plain text with `prompt_cache(false)` |
 | other turns | `messages` |
 | `temperature` | `temperature` |
 | `top_p` | `top_p` |
