@@ -33,7 +33,7 @@ This example calls a real provider, so it needs a key and network access. `Clien
 
 ## The builder
 
-Every method takes `self` and returns the agent, so they chain. The ones that configure the request, `model`, `max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `tool_choice`, `response_format` and `extra_for`, set the same fields a [`GenerateRequest`](../reference/requests.md) has and apply them to every turn of every run.
+Every method takes `self` and returns the agent, so they chain. `skill` and `skills` return it in a `Result`, so put a `?` after them. The ones that configure the request, `model`, `max_tokens`, `temperature`, `top_p`, `reasoning_effort`, `tool_choice`, `response_format` and `extra_for`, set the same fields a [`GenerateRequest`](../reference/requests.md) has and apply them to every turn of every run.
 
 | Method | What it does |
 | --- | --- |
@@ -51,6 +51,7 @@ Every method takes `self` and returns the agent, so they chain. The ones that co
 | `max_turns(n)` | Sets how many requests one run may make. |
 | `token_budget(n)` | Ends a run once the tokens it has spent reach `n`. |
 | `memory(memory)` | Decides what the model sees of a long conversation. See [Memory](memory.md). |
+| `skill(folder)`, `skills(folders)` | Add `SKILL.md` folders the model reads through one tool, `read_skill`. Return a `Result`. See [Agent skills](../recipes/agent-skills.md). |
 | `guard(closure)` | Consulted before every tool call, and answers `Decision::Allow`, `Deny` or `Ask`. |
 | `hook(hook)` | Adds code that runs around every model call and tool call. Hooks run in the order they were added. |
 | `into_tool(name, description)` | Turns the agent into a tool another agent can call. |
